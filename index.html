@@ -10,8 +10,12 @@
           --grad:linear-gradient(135deg,#9945ff,#14f195); }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
-         font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+         font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
   body::before { content:""; display:block; height:4px; background:var(--grad); }
+  .hero-stats { display:flex; gap:36px; margin:20px 0 4px; flex-wrap:wrap; }
+  .hero-stats .stat b { font-size:22px; font-variant-numeric:tabular-nums; }
+  .hero-stats .stat span { display:block; font-size:11px; color:var(--muted);
+                          text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
   main { max-width:960px; margin:0 auto; padding:32px 16px 64px; }
   h1 { font-size:28px; margin:0 0 4px; }
   .grad { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
@@ -55,8 +59,17 @@
   .sec-head p { color:var(--muted); margin:6px 0 0; }
   .tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:16px; }
   .tile { background:var(--card); border-radius:12px; padding:14px 16px; }
-  .tile .num { font-size:20px; font-weight:700; overflow-wrap:anywhere; }
-  .tile .lbl { font-size:12px; color:var(--muted); margin-top:2px; }
+  .tile .num { font-size:20px; font-weight:700; overflow-wrap:anywhere;
+               font-variant-numeric:tabular-nums; }
+  .tile .lbl { font-size:11px; color:var(--muted); margin-top:2px;
+              text-transform:uppercase; letter-spacing:1px; }
+  td.num, th.num { font-variant-numeric:tabular-nums; text-align:right; }
+  .pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px;
+          border:1px solid #2e2e4d; color:var(--muted); margin-left:6px;
+          vertical-align:middle; }
+  .up { color:var(--green); font-weight:600; }
+  .down { color:var(--red); font-weight:600; }
+  .flat { color:var(--muted); }
   .steps { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:12px;
            align-items:stretch; margin-top:16px; }
   .step { background:var(--card); border-radius:12px; padding:16px; }
@@ -103,6 +116,12 @@
   <p class="sub">Paste a Solana token address. The agent checks live market data
   (CoinGecko API) and the chain itself (Solana RPC), then gives a verdict:
   <b>REAL</b> / <b>RISKY</b> / <b>SKIP</b> — with every number traceable to its source.</p>
+
+  <div class="hero-stats">
+    <div class="stat"><b>8</b><span>live checks per verdict</span></div>
+    <div class="stat"><b>4</b><span>data sources</span></div>
+    <div class="stat"><b>500K</b><span>CoinGecko API calls</span></div>
+  </div>
 
   <form id="form">
     <input id="mint" type="text" placeholder="Solana mint address, e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
@@ -194,7 +213,7 @@
     <p class="loading" id="freshLoading">Loading newest pools…</p>
     <p id="freshError" style="color:var(--red); display:none"></p>
     <table class="feed" id="freshTable" style="display:none">
-      <thead><tr><th>Pool</th><th>Liquidity</th><th></th></tr></thead>
+      <thead><tr><th>#</th><th>Pool</th><th>Age</th><th class="num">Market cap</th><th class="num">24h</th><th class="num">24h volume</th><th class="num">Liquidity</th><th></th></tr></thead>
       <tbody id="freshBody"></tbody>
     </table>
   </section>
@@ -221,6 +240,14 @@ function esc(s) {
 }
 function truncAddr(a) {
   return a && a.length > 14 ? a.slice(0, 6) + '…' + a.slice(-4) : (a || '—');
+}
+function ageLabel(iso) {
+  if (!iso) return '—';
+  const s = (Date.now() - Date.parse(iso)) / 1000;
+  if (isNaN(s) || s < 0) return '—';
+  if (s < 3600) return Math.max(1, Math.round(s / 60)) + 'm';
+  if (s < 86400) return Math.round(s / 3600) + 'h';
+  return Math.round(s / 86400) + 'd';
 }
 function sparkline(points) {
   // points: [[ts, price], ...] -> inline SVG polyline, green if up, red if down.
@@ -366,12 +393,21 @@ async function loadFresh() {
     if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
     const pools = data.pools || [];
     if (!pools.length) throw new Error('No pools returned.');
-    document.getElementById('freshBody').innerHTML = pools.map(p => {
-      const liq = p.liquidity_usd == null ? '—' : '$' + Math.round(p.liquidity_usd).toLocaleString('en-US');
+    document.getElementById('freshBody').innerHTML = pools.map((p, i) => {
+      const money = v => v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US');
+      const chg = p.change_24h_pct == null ? '—'
+        : p.change_24h_pct > 0 ? `<span class="up">▲ ${p.change_24h_pct.toFixed(1)}%</span>`
+        : p.change_24h_pct < 0 ? `<span class="down">▼ ${Math.abs(p.change_24h_pct).toFixed(1)}%</span>`
+        : `<span class="flat">0.0%</span>`;
       const name = esc(p.name || truncAddr(p.mint));
-      return `<tr><td><div>${name}</div>` +
+      const badge = p.launchpad ? `<span class="pill">${esc(p.launchpad)}</span>` : '';
+      return `<tr><td>${i + 1}</td><td><div><b>${name}</b>${badge}</div>` +
         `<div class="mint" style="color:var(--muted)">${esc(truncAddr(p.mint))}</div></td>` +
-        `<td>${liq}</td>` +
+        `<td>${ageLabel(p.pool_created_at)}</td>` +
+        `<td class="num">${money(p.market_cap_usd)}</td>` +
+        `<td class="num">${chg}</td>` +
+        `<td class="num">${money(p.volume_24h_usd)}</td>` +
+        `<td class="num">${money(p.liquidity_usd)}</td>` +
         `<td><button type="button" data-mint="${esc(p.mint)}">Check →</button></td></tr>`;
     }).join('');
     loadingEl.style.display = 'none';

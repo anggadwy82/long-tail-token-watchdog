@@ -421,10 +421,22 @@ def fetch_new_pools(api_key, api_base):
         dex = attrs.get("dex_id")
         if not dex and isinstance(attrs.get("dex"), dict):
             dex = attrs["dex"].get("id")
+        # Market cap is usually null for brand-new pools; FDV is the
+        # honest stand-in (same value while the full supply is out).
+        mc = _f(attrs.get("market_cap_usd"))
+        if mc is None:
+            mc = _f(attrs.get("fdv_usd"))
+        vol = attrs.get("volume_usd") or {}
+        chg = attrs.get("price_change_percentage") or {}
         out.append({
             "name": attrs.get("name"),
             "mint": mint,
             "liquidity_usd": _f(attrs.get("reserve_in_usd")),
+            "market_cap_usd": mc,
+            "volume_24h_usd": _f(vol.get("h24")),
+            "change_24h_pct": _f(chg.get("h24")),
+            "pool_created_at": attrs.get("pool_created_at"),
+            "launchpad": ("pump.fun" if mint.endswith("pump") else None),
             "dex": dex,
         })
     return out
