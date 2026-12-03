@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Token Watchdog — verify a Solana token before you ape in</title>
 <style>
-  :root { --bg:#0a0a14; --card:#141428; --text:#f4f2ff; --muted:#9d9abb;
-          --green:#14f195; --purple:#9945ff; --amber:#f5a524; --red:#f31260; --blue:#9945ff;
-          --grad:linear-gradient(135deg,#9945ff,#14f195); }
+  :root { --bg:#ffffff; --card:#ffffff; --text:#111827; --muted:#6b7280;
+          --green:#059669; --purple:#7c5cf6; --amber:#d97706; --red:#e11d48; --blue:#7c5cf6;
+          --grad:linear-gradient(135deg,#7c3aed,#a78bfa); }
   * { box-sizing:border-box; }
   @font-face { font-family:"Inter";
     src:url("/fonts/Inter-var.woff2") format("woff2");
@@ -24,15 +24,15 @@
   .grad { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
   p.sub { color:var(--muted); margin:0 0 24px; }
   form { display:flex; gap:8px; }
-  input { flex:1; padding:12px; border-radius:8px; border:1px solid #2e2e4d;
-          background:#0d0d1e; color:var(--text); font-size:15px;
+  input { flex:1; padding:12px; border-radius:8px; border:1px solid #d1d5db;
+          background:#ffffff; color:var(--text); font-size:15px;
           font-family:ui-monospace,monospace; }
   input:focus { outline:none; border-color:var(--purple); }
   button { padding:12px 20px; border:0; border-radius:999px; background:var(--grad);
            color:#fff; font-size:15px; font-weight:600; cursor:pointer; }
   button:disabled { opacity:.5; cursor:wait; }
   .examples { margin:10px 0 0; color:var(--muted); font-size:13px; }
-  .examples button { background:none; border:1px solid #2e2e4d; border-radius:999px;
+  .examples button { background:none; border:1px solid #d1d5db; border-radius:999px;
                      color:var(--blue); font-size:13px; padding:4px 12px; cursor:pointer; }
   #result { margin-top:24px; display:none; }
   .verdict { border-radius:12px; padding:20px; background:var(--card);
@@ -51,7 +51,7 @@
   table { width:100%; border-collapse:collapse; margin-top:16px;
           background:var(--card); border-radius:12px; overflow:hidden; }
   td, th { padding:10px 12px; text-align:left; font-size:14px;
-           border-bottom:1px solid #262640; vertical-align:top; }
+           border-bottom:1px solid #e5e7eb; vertical-align:top; }
   tr:last-child td { border-bottom:0; }
   td.src { color:var(--muted); font-size:12px; white-space:nowrap; }
   .dot { display:inline-block; width:10px; height:10px; border-radius:50%; }
@@ -68,7 +68,7 @@
               text-transform:uppercase; letter-spacing:1px; }
   td.num, th.num { font-variant-numeric:tabular-nums; text-align:right; }
   .pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px;
-          border:1px solid #2e2e4d; color:var(--muted); margin-left:6px;
+          border:1px solid #d1d5db; color:var(--muted); margin-left:6px;
           vertical-align:middle; }
   .up { color:var(--green); font-weight:600; }
   .down { color:var(--red); font-weight:600; }
@@ -111,6 +111,8 @@
   .loading { margin-top:16px; color:var(--muted); display:none; }
   footer { margin-top:32px; color:var(--muted); font-size:12px; line-height:1.6; }
   footer a { color:var(--blue); }
+  .verdict, table, .tile, .step, .card, .chart-wrap {
+    border:1px solid #e5e7eb; box-shadow:0 1px 3px rgba(17,24,39,.06); }
 </style>
 </head>
 <body>
@@ -264,7 +266,7 @@ function sparkline(points) {
     return x.toFixed(1) + ',' + y.toFixed(1);
   }).join(' ');
   const up = vals[vals.length - 1] >= vals[0];
-  const col = up ? '#2fbf71' : '#f31260';
+  const col = up ? '#059669' : '#e11d48';
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="90" role="img" ` +
     `aria-label="24h price chart"><polyline points="${xy}" fill="none" ` +
     `stroke="${col}" stroke-width="2"/></svg>`;
@@ -284,11 +286,11 @@ function bubbleChart(holders) {
     const r = Math.round(16 + Math.sqrt(h.pct) * 9);
     if (x + r * 2 > W && x > 0) { x = 0; y += rowH + GAP; rowH = 0; }
     const cx = x + r, cy = y + r;
-    const op = (0.45 + 0.55 * (h.pct / maxPct)).toFixed(2);
-    const stroke = h.insider ? ' stroke="#f31260" stroke-width="3"' : '';
+    const op = (0.65 + 0.35 * (h.pct / maxPct)).toFixed(2);
+    const stroke = h.insider ? ' stroke="#e11d48" stroke-width="3"' : '';
     const label = h.pct.toFixed(2) + '%';
     const who = esc((h.label ? h.label + ' · ' : '') + (h.address || ''));
-    parts.push(`<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#9945ff" ` +
+    parts.push(`<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#7c5cf6" ` +
       `fill-opacity="${op}"${stroke}/>` +
       `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" ` +
       `fill="#fff">${label}</text>` +
