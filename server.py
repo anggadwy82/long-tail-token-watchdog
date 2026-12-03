@@ -1,0 +1,93 @@
+"""Token Watchdog — tiny stdlib-only web server.
+
+Serves the one-page UI and the /api/check endpoint. No dependencies:
+python3 server.py, then open http://localhost:8000
+
+Config comes from .env (see .env.example) or environment variables:
+  COINGECKO_API_KEY   Analyst key from the hackathon access form (optional
+                      for a partial, on-chain-only verdict)
+  COINGECKO_API_BASE  default https://pro-api.coingecko.com/api/v3
+  SOLANA_RPC_URLS     comma-separated, default publicnode + mainnet-beta
+  PORT                default 8000
+"""
+
+import json
+import os
+import re
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+from watchdog import DEFAULT_RPC_URLS, check_token
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MINT_RE = re.compile(r"^[1-9A-HJ-NP-Za-km-z]{32,44}$")
+
+
+def load_dotenv():
+    path = os.path.join(BASE_DIR, ".env")
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+load_dotenv()
+API_KEY = os.environ.get("COINGECKO_API_KEY", "")
+API_BASE = os.environ.get("COINGECKO_API_BASE",
+                          "https://pro-api.coingecko.com/api/v3")
+RPC_URLS = [u.strip() for u in
+            os.environ.get("SOLANA_RPC_URLS", "").split(",")
+            if u.strip()] or DEFAULT_RPC_URLS
+PORT = int(os.environ.get("PORT", "8000"))
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):  # keep the console quiet
+        pass
+
+    def _send(self, status, body, ctype="application/json"):
+        data = body.encode() if isinstance(body, str) else body
+        self.send_response(status)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        parsed = urlparse(self.path)
+        if parsed.path in ("/", "/index.html"):
+            with open(os.path.join(BASE_DIR, "index.html"), "rb") as f:
+                self._send(200, f.read(), "text/html; charset=utf-8")
+            return
+        if parsed.path == "/api/check":
+            mint = (parse_qs(parsed.query).get("mint") or [""])[0].strip()
+            if not MINT_RE.match(mint):
+                self._send(400, json.dumps(
+                    {"error": "Invalid Solana mint address "
+                              "(base58, 32-44 chars)."}))
+                return
+            try:
+                result = check_token(mint, API_KEY, API_BASE, RPC_URLS)
+            except Exception as e:  # noqa: BLE001 - surface as JSON
+                self._send(502, json.dumps({"error": str(e)}))
+                return
+            self._send(200, json.dumps(result))
+            return
+        if parsed.path == "/api/status":
+            self._send(200, json.dumps({
+                "coingecko_key_configured": bool(API_KEY),
+                "rpc_urls": RPC_URLS,
+            }))
+            return
+        self._send(404, json.dumps({"error": "not found"}))
+
+
+if __name__ == "__main__":
+    print(f"Token Watchdog on http://localhost:{PORT}")
+    print(f"CoinGecko key configured: {'yes' if API_KEY else 'no (on-chain only)'}")
+    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

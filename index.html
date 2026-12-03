@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Watchdog — verify a Solana token before you ape in</title>
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --text:#e8eaf0; --muted:#9aa3b2;
+          --green:#2fbf71; --amber:#f5a524; --red:#f31260; --blue:#3b82f6; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; }
+  p.sub { color:var(--muted); margin:0 0 24px; }
+  form { display:flex; gap:8px; }
+  input { flex:1; padding:12px; border-radius:8px; border:1px solid #2a2f3a;
+          background:#0b0d12; color:var(--text); font-size:15px;
+          font-family:ui-monospace,monospace; }
+  button { padding:12px 20px; border:0; border-radius:8px; background:var(--blue);
+           color:#fff; font-size:15px; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .examples { margin:10px 0 0; color:var(--muted); font-size:13px; }
+  .examples button { background:none; border:0; color:var(--blue);
+                     font-size:13px; padding:0; cursor:pointer; }
+  #result { margin-top:24px; display:none; }
+  .verdict { border-radius:12px; padding:20px; background:var(--card);
+             border-left:6px solid var(--muted); }
+  .verdict.REAL { border-color:var(--green); }
+  .verdict.RISKY { border-color:var(--amber); }
+  .verdict.SKIP { border-color:var(--red); }
+  .verdict.PARTIAL { border-color:var(--blue); }
+  .verdict h2 { margin:0; font-size:32px; letter-spacing:1px; }
+  .verdict.REAL h2 { color:var(--green); }
+  .verdict.RISKY h2 { color:var(--amber); }
+  .verdict.SKIP h2 { color:var(--red); }
+  .verdict.PARTIAL h2 { color:var(--blue); }
+  .verdict .score { color:var(--muted); margin-top:2px; }
+  .verdict .memo { margin:12px 0 0; line-height:1.5; }
+  table { width:100%; border-collapse:collapse; margin-top:16px;
+          background:var(--card); border-radius:12px; overflow:hidden; }
+  td, th { padding:10px 12px; text-align:left; font-size:14px;
+           border-bottom:1px solid #232833; vertical-align:top; }
+  tr:last-child td { border-bottom:0; }
+  td.src { color:var(--muted); font-size:12px; white-space:nowrap; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; }
+  .dot.ok { background:var(--green); } .dot.warn { background:var(--amber); }
+  .dot.bad { background:var(--red); } .dot.info { background:var(--blue); }
+  #error { margin-top:16px; color:var(--red); display:none; }
+  .loading { margin-top:16px; color:var(--muted); display:none; }
+  footer { margin-top:32px; color:var(--muted); font-size:12px; line-height:1.6; }
+  footer a { color:var(--blue); }
+</style>
+</head>
+<body>
+<main>
+  <h1>🐕 Token Watchdog</h1>
+  <p class="sub">Paste a Solana token address. The agent checks live market data
+  (CoinGecko API) and the chain itself (Solana RPC), then gives a verdict:
+  <b>REAL</b> / <b>RISKY</b> / <b>SKIP</b> — with every number traceable to its source.</p>
+
+  <form id="form">
+    <input id="mint" type="text" placeholder="Solana mint address, e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+           autocomplete="off" spellcheck="false">
+    <button id="go" type="submit">Check token</button>
+  </form>
+  <p class="examples">Try:
+    <button type="button" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button> ·
+    <button type="button" data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</button> ·
+    <button type="button" data-mint="So11111111111111111111111111111111111111112">wSOL</button>
+  </p>
+
+  <p class="loading" id="loading">Checking market data + chain…</p>
+  <p id="error"></p>
+
+  <div id="result">
+    <div class="verdict" id="verdictCard">
+      <h2 id="verdictWord">—</h2>
+      <div class="score" id="verdictScore"></div>
+      <p class="memo" id="verdictMemo"></p>
+    </div>
+    <table>
+      <thead><tr><th></th><th>Check</th><th>Value</th><th>Source</th></tr></thead>
+      <tbody id="checks"></tbody>
+    </table>
+  </div>
+
+  <footer>
+    Market data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a>.
+    On-chain data from Solana RPC. Built for the Long Tail hackathon
+    (CoinGecko × Superteam, 1–15 Dec 2026), AI Agents track.
+    This is a research tool, not financial advice.
+  </footer>
+</main>
+<script>
+const form = document.getElementById('form');
+const input = document.getElementById('mint');
+const go = document.getElementById('go');
+const loading = document.getElementById('loading');
+const errorEl = document.getElementById('error');
+const resultEl = document.getElementById('result');
+
+document.querySelectorAll('.examples button').forEach(b => {
+  b.addEventListener('click', () => { input.value = b.dataset.mint; form.requestSubmit(); });
+});
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const mint = input.value.trim();
+  if (!mint) return;
+  errorEl.style.display = 'none';
+  resultEl.style.display = 'none';
+  loading.style.display = 'block';
+  go.disabled = true;
+  try {
+    const r = await fetch('/api/check?mint=' + encodeURIComponent(mint));
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
+    const card = document.getElementById('verdictCard');
+    card.className = 'verdict ' + data.verdict;
+    document.getElementById('verdictWord').textContent = data.verdict;
+    document.getElementById('verdictScore').textContent =
+      'Score ' + data.score + '/100 · ' + (data.market_available
+        ? 'market + on-chain data' : 'on-chain data only (no CoinGecko key)');
+    document.getElementById('verdictMemo').textContent = data.memo.join(' ');
+    document.getElementById('checks').innerHTML = data.checks.map(c =>
+      `<tr><td><span class="dot ${c.status}"></span></td><td>${c.label}</td>` +
+      `<td>${c.value}</td><td class="src">${c.source}</td></tr>`).join('');
+    resultEl.style.display = 'block';
+  } catch (err) {
+    errorEl.textContent = 'Check failed: ' + err.message;
+    errorEl.style.display = 'block';
+  } finally {
+    loading.style.display = 'none';
+    go.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
