@@ -5,19 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Token Watchdog — verify a Solana token before you ape in</title>
 <style>
-  :root { --bg:#0f1115; --card:#171a21; --text:#e8eaf0; --muted:#9aa3b2;
-          --green:#2fbf71; --amber:#f5a524; --red:#f31260; --blue:#3b82f6; }
+  :root { --bg:#0a0a14; --card:#141428; --text:#f4f2ff; --muted:#9d9abb;
+          --green:#14f195; --purple:#9945ff; --amber:#f5a524; --red:#f31260; --blue:#9945ff;
+          --grad:linear-gradient(135deg,#9945ff,#14f195); }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
          font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  body::before { content:""; display:block; height:4px; background:var(--grad); }
   main { max-width:720px; margin:0 auto; padding:32px 16px 64px; }
   h1 { font-size:28px; margin:0 0 4px; }
+  h1 .grad { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
   p.sub { color:var(--muted); margin:0 0 24px; }
   form { display:flex; gap:8px; }
-  input { flex:1; padding:12px; border-radius:8px; border:1px solid #2a2f3a;
-          background:#0b0d12; color:var(--text); font-size:15px;
+  input { flex:1; padding:12px; border-radius:8px; border:1px solid #2e2e4d;
+          background:#0d0d1e; color:var(--text); font-size:15px;
           font-family:ui-monospace,monospace; }
-  button { padding:12px 20px; border:0; border-radius:8px; background:var(--blue);
+  input:focus { outline:none; border-color:var(--purple); }
+  button { padding:12px 20px; border:0; border-radius:8px; background:var(--grad);
            color:#fff; font-size:15px; font-weight:600; cursor:pointer; }
   button:disabled { opacity:.5; cursor:wait; }
   .examples { margin:10px 0 0; color:var(--muted); font-size:13px; }
@@ -40,7 +44,7 @@
   table { width:100%; border-collapse:collapse; margin-top:16px;
           background:var(--card); border-radius:12px; overflow:hidden; }
   td, th { padding:10px 12px; text-align:left; font-size:14px;
-           border-bottom:1px solid #232833; vertical-align:top; }
+           border-bottom:1px solid #262640; vertical-align:top; }
   tr:last-child td { border-bottom:0; }
   td.src { color:var(--muted); font-size:12px; white-space:nowrap; }
   .dot { display:inline-block; width:10px; height:10px; border-radius:50%; }
@@ -65,7 +69,7 @@
 </head>
 <body>
 <main>
-  <h1>🐕 Token Watchdog</h1>
+  <h1>🐕 <span class="grad">Token Watchdog</span></h1>
   <p class="sub">Paste a Solana token address. The agent checks live market data
   (CoinGecko API) and the chain itself (Solana RPC), then gives a verdict:
   <b>REAL</b> / <b>RISKY</b> / <b>SKIP</b> — with every number traceable to its source.</p>
