@@ -9,6 +9,9 @@
           --green:#14f195; --purple:#9945ff; --amber:#f5a524; --red:#f31260; --blue:#9945ff;
           --grad:linear-gradient(135deg,#9945ff,#14f195); }
   * { box-sizing:border-box; }
+  @font-face { font-family:"Inter";
+    src:url("/fonts/Inter-var.woff2") format("woff2");
+    font-weight:100 900; font-display:swap; }
   body { margin:0; background:var(--bg); color:var(--text);
          font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
   body::before { content:""; display:block; height:4px; background:var(--grad); }

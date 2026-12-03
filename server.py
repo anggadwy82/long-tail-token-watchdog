@@ -93,6 +93,17 @@ class Handler(BaseHTTPRequestHandler):
                 "rpc_urls": RPC_URLS,
             }))
             return
+        if parsed.path.startswith("/fonts/"):
+            # Self-hosted Inter variable font (OFL). Only .woff2 under fonts/.
+            name = os.path.basename(parsed.path)
+            if name.endswith(".woff2"):
+                path = os.path.join(BASE_DIR, "fonts", name)
+                if os.path.isfile(path):
+                    with open(path, "rb") as f:
+                        self._send(200, f.read(), "font/woff2")
+                    return
+            self._send(404, json.dumps({"error": "not found"}))
+            return
         self._send(404, json.dumps({"error": "not found"}))
 
 
