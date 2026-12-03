@@ -270,7 +270,11 @@ def fetch_lp_lock(mint):
     out = {"available": False, "locked_usd": None,
            "total_liquidity_usd": None, "locked_pct": None,
            "lockers_count": 0, "score": None, "score_normalised": None,
-           "risks": [], "rugged": False, "error": None}
+           "risks": [], "rugged": False, "error": None,
+           "creator": None, "creator_pct": None,
+           "insider_networks": [], "graph_insiders": None,
+           "insider_addresses": [], "known_accounts": {},
+           "top_holders_rc": []}
     try:
         _, d = _http_json(
             f"https://api.rugcheck.xyz/v1/tokens/{mint}/report",
@@ -295,6 +299,41 @@ def fetch_lp_lock(mint):
     out["risks"] = [r.get("name") for r in (d.get("risks") or [])
                     if isinstance(r, dict) and r.get("name")]
     out["rugged"] = bool(d.get("rugged"))
+    # Creator + insider data ride on the same free RugCheck report —
+    # no extra API call. Creator balance and insider holdings are
+    # measured against the token's raw supply from the same report.
+    tok = d.get("token") or {}
+    supply_raw = _f(tok.get("supply"))
+    out["creator"] = d.get("creator")
+    cbal = _f(d.get("creatorBalance"))
+    if cbal is not None and supply_raw:
+        out["creator_pct"] = round(cbal / supply_raw * 100, 4)
+    nets = []
+    for n in (d.get("insiderNetworks") or []):
+        if not isinstance(n, dict):
+            continue
+        hold = _f(n.get("currentHolding"))
+        nets.append({
+            "size": n.get("size"),
+            "active_accounts": n.get("activeAccounts"),
+            "holding_pct": (round(hold / supply_raw * 100, 2)
+                            if hold is not None and supply_raw else None),
+        })
+    out["insider_networks"] = nets
+    out["graph_insiders"] = d.get("graphInsidersDetected")
+    rc_holders = []
+    for h in (d.get("topHolders") or []):
+        if isinstance(h, dict):
+            rc_holders.append({"address": h.get("address"),
+                               "pct": _f(h.get("pct")),
+                               "insider": bool(h.get("insider"))})
+    out["top_holders_rc"] = rc_holders
+    out["insider_addresses"] = [h["address"] for h in rc_holders
+                                if h["insider"]]
+    ka = d.get("knownAccounts") or {}
+    out["known_accounts"] = {a: (v or {}).get("name")
+                             for a, v in ka.items()
+                             if isinstance(v, dict) and v.get("name")}
     out["available"] = True
     return out
 
@@ -511,6 +550,54 @@ def verdict(market, onchain, lp_lock=None, sell_quote=None):
             add("LP lock", lp_lock.get("error") or "unavailable",
                 "warn", "RugCheck")
 
+    # --- creator holding + insider network (same RugCheck report) ---
+    if lp_lock:
+        if lp_lock.get("available"):
+            creator = lp_lock.get("creator")
+            cpct = lp_lock.get("creator_pct")
+            if creator and cpct is not None:
+                who = creator[:6] + "…" + creator[-4:]
+                if cpct > 20:
+                    add("Creator holding", f"{cpct:.2f}% · {who}",
+                        "bad", "RugCheck")
+                    score -= 15
+                elif cpct >= 5:
+                    add("Creator holding", f"{cpct:.2f}% · {who}",
+                        "warn", "RugCheck")
+                    score -= 5
+                else:
+                    add("Creator holding", f"{cpct:.2f}% · {who}",
+                        "ok", "RugCheck")
+            elif creator:
+                add("Creator holding",
+                    f"creator {creator[:6]}…{creator[-4:]} (balance n/a)",
+                    "info", "RugCheck")
+            else:
+                add("Creator holding", "creator not reported",
+                    "info", "RugCheck")
+            nets = lp_lock.get("insider_networks") or []
+            if nets:
+                total_pct = sum(n.get("holding_pct") or 0 for n in nets)
+                wallets = sum(n.get("size") or 0 for n in nets)
+                val = (f"{wallets} linked wallets hold "
+                       f"~{total_pct:.2f}% of supply")
+                if total_pct > 20:
+                    add("Insider network", val, "bad", "RugCheck")
+                    score -= 10
+                elif total_pct >= 5:
+                    add("Insider network", val, "warn", "RugCheck")
+                    score -= 5
+                else:
+                    add("Insider network", val, "ok", "RugCheck")
+            else:
+                add("Insider network",
+                    "No linked insider network detected", "ok", "RugCheck")
+        else:
+            add("Creator holding", lp_lock.get("error") or "unavailable",
+                "warn", "RugCheck")
+            add("Insider network", lp_lock.get("error") or "unavailable",
+                "warn", "RugCheck")
+
     # --- sell simulation (Jupiter quote, read-only) ---
     if sell_quote:
         if sell_quote.get("available"):
@@ -589,6 +676,16 @@ def check_token(mint, api_key, api_base, rpc_urls):
         chart = f_chart.result()
     label, score, checks, memo = verdict(market, onchain, lp_lock,
                                          sell_quote)
+    # Mark insider-linked holders + known-account names on the
+    # CoinGecko top-10 list (data: same RugCheck report).
+    holders = market.get("top_holders")
+    if holders and lp_lock.get("available"):
+        insiders = set(lp_lock.get("insider_addresses") or [])
+        known = lp_lock.get("known_accounts") or {}
+        for h in holders:
+            h["insider"] = h.get("address") in insiders
+            if not h.get("label") and h.get("address") in known:
+                h["label"] = known[h["address"]]
     return {
         "mint": mint,
         "verdict": label,
@@ -597,7 +694,7 @@ def check_token(mint, api_key, api_base, rpc_urls):
         "memo": memo,
         "market_available": bool(market.get("available")),
         "onchain_available": bool(onchain.get("available")),
-        "top_holders": market.get("top_holders"),
+        "top_holders": holders,
         "lp_lock": lp_lock,
         "sell_quote": sell_quote,
         "chart": chart,

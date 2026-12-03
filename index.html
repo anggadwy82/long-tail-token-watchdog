@@ -66,11 +66,14 @@
   .step h3 { margin:0 0 4px; font-size:15px; }
   .step p { margin:0; color:var(--muted); font-size:13px; line-height:1.5; }
   .arrow { align-self:center; color:var(--muted); font-size:20px; }
-  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px; }
+  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:16px; }
   .card { background:var(--card); border-radius:12px; padding:16px; }
   .card .tag { font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
   .card h3 { margin:6px 0 4px; font-size:15px; }
   .card p { margin:0; color:var(--muted); font-size:13px; line-height:1.5; }
+  @media (max-width:900px) {
+    .cards { grid-template-columns:repeat(2,1fr); }
+  }
   @media (max-width:640px) {
     .tiles { grid-template-columns:repeat(2,1fr); }
     .cards { grid-template-columns:1fr; }
@@ -139,6 +142,11 @@
           <tbody id="holders"></tbody>
         </table>
       </div>
+      <div id="bubblesWrap" style="display:none">
+        <h2 class="sec" style="margin-top:28px">Holder <span class="grad">bubbles</span></h2>
+        <p style="text-align:center; color:var(--muted); font-size:13px; margin:4px 0 0">Circle size = share of supply · red ring = insider-linked wallet (RugCheck)</p>
+        <div id="bubbleSvg" style="margin-top:12px"></div>
+      </div>
     </div>
   </div>
 
@@ -159,7 +167,7 @@
 
   <section class="sec-head">
     <h2 class="sec">What it <span class="grad">checks</span></h2>
-    <p>Six live checks behind every verdict. Nothing is guessed.</p>
+    <p>Eight live checks behind every verdict. Nothing is guessed.</p>
   </section>
   <div class="cards">
     <div class="card"><div class="tag">Solana RPC</div><h3>Mint authority</h3>
@@ -174,6 +182,10 @@
       <p>How much liquidity is locked, and by how many lockers.</p></div>
     <div class="card"><div class="tag">Jupiter</div><h3>Sell simulation</h3>
       <p>A real $1 sell quote — if no route exists, the token may be unsellable.</p></div>
+    <div class="card"><div class="tag">RugCheck</div><h3>Creator wallet</h3>
+      <p>Who launched it, and how much of the supply they still hold.</p></div>
+    <div class="card"><div class="tag">RugCheck</div><h3>Insider network</h3>
+      <p>Linked wallets moving together — how much supply they control.</p></div>
   </div>
 
   <section id="fresh">
@@ -226,6 +238,37 @@ function sparkline(points) {
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="90" role="img" ` +
     `aria-label="24h price chart"><polyline points="${xy}" fill="none" ` +
     `stroke="${col}" stroke-width="2"/></svg>`;
+}
+
+function bubbleChart(holders) {
+  // Top-10 holders as circles sized by share (sqrt scale), packed in
+  // rows. Insider-linked wallets get a red ring. No cluster analysis
+  // is claimed — this visualises the same top-10 list, nothing more.
+  const items = holders.filter(h => h.pct != null).slice(0, 10);
+  if (!items.length) return '';
+  const W = 640, GAP = 10;
+  const maxPct = Math.max(...items.map(h => h.pct));
+  let x = 0, y = 0, rowH = 0;
+  const parts = [];
+  for (const h of items) {
+    const r = Math.round(16 + Math.sqrt(h.pct) * 9);
+    if (x + r * 2 > W && x > 0) { x = 0; y += rowH + GAP; rowH = 0; }
+    const cx = x + r, cy = y + r;
+    const op = (0.45 + 0.55 * (h.pct / maxPct)).toFixed(2);
+    const stroke = h.insider ? ' stroke="#f31260" stroke-width="3"' : '';
+    const label = h.pct.toFixed(2) + '%';
+    const who = esc((h.label ? h.label + ' · ' : '') + (h.address || ''));
+    parts.push(`<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#9945ff" ` +
+      `fill-opacity="${op}"${stroke}/>` +
+      `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" ` +
+      `fill="#fff">${label}</text>` +
+      `<title>${who} — ${label}${h.insider ? ' · insider-linked' : ''}</title></g>`);
+    x += r * 2 + GAP;
+    rowH = Math.max(rowH, r * 2);
+  }
+  const H = y + rowH;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" ` +
+    `aria-label="Top holder bubbles">${parts.join('')}</svg>`;
 }
 
 document.querySelectorAll('.examples button').forEach(b => {
@@ -285,6 +328,7 @@ form.addEventListener('submit', async (e) => {
     // Top holders list.
     const holders = data.top_holders || [];
     const holdersWrap = document.getElementById('holdersWrap');
+    const bubblesWrap = document.getElementById('bubblesWrap');
     if (holders.length) {
       document.getElementById('holders').innerHTML = holders.map(h => {
         const pct = h.pct == null ? '—' : h.pct.toFixed(2) + '%';
@@ -295,8 +339,11 @@ form.addEventListener('submit', async (e) => {
           `<td>${bar}${pct}</td><td>${val}</td></tr>`;
       }).join('');
       holdersWrap.style.display = 'block';
+      document.getElementById('bubbleSvg').innerHTML = bubbleChart(holders);
+      bubblesWrap.style.display = 'block';
     } else {
       holdersWrap.style.display = 'none';
+      bubblesWrap.style.display = 'none';
     }
     extrasEl.style.display = 'block';
   } catch (err) {
