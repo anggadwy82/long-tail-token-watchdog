@@ -21,10 +21,14 @@ that checklist into one verdict card.
 
 ```
 mint address
-    ├─ CoinGecko API ── price, market cap, 24h volume, top DEX pool + liquidity
-    │                   (top holders, when the endpoint answers)
-    └─ Solana RPC ───── mint authority, freeze authority, supply, decimals,
-                        top-10 holder share (getTokenLargestAccounts)
+    ├─ CoinGecko API ── price, market cap, 24h volume, top DEX pool + liquidity,
+    │                   top-10 holders (address + % + value), 24h price chart,
+    │                   newest Solana pools ("Fresh on Solana" feed)
+    ├─ Solana RPC ───── mint authority, freeze authority, supply, decimals,
+    │                   top-10 holder share (getTokenLargestAccounts)
+    ├─ RugCheck ─────── LP lockers (locked USD vs total liquidity), score + risks
+    └─ Jupiter ───────── read-only sell quote ($1 → wSOL): proves an exit
+                        route exists, no swap is ever built or sent
          │
          ▼
    rule-based verdict: REAL (≥80) · RISKY (50–79) · SKIP (<50)
@@ -43,8 +47,13 @@ mint address
 | Top pool liquidity $10k–$50k | −5 |
 | 24h volume < $1k | −5 |
 | Market cap < $10k | −5 |
+| RugCheck flags an LP/lock/liquidity risk | −15 |
+| RugCheck flags the token as rugged | −40 |
+| No sell route on Jupiter (exit may be blocked) | −10 |
 
-Every deduction is shown on the verdict card with its source.
+Every deduction is shown on the verdict card with its source. The memo
+under the verdict names any flagged checks when the verdict is REAL but
+the score is below 100, so a "REAL 85" never claims "no red flags".
 
 Note: issuer-controlled tokens (e.g. USDC, with live mint + freeze
 authorities by design) score low on purpose — this tool is built for new
@@ -61,13 +70,39 @@ agent calls the onchain endpoints:
 - `GET /onchain/networks/solana/tokens/{address}/pools` — top DEX pool
   and its liquidity (the exit door)
 - `GET /onchain/networks/solana/tokens/{address}/top_holders` — holder
-  concentration (when available on the plan)
+  concentration: the actual top-10 list (address, % of supply, USD value).
+  Note: the response nests the list under `data.attributes.holders`, not
+  under `data` itself — the parser was fixed for this shape (3 Dec 2026).
+- `GET /coins/{id}/market_chart?vs_currency=usd&days=1` — 24h price
+  series for the sparkline. Used only when the token has a CoinGecko coin
+  id; the onchain OHLCV endpoint
+  (`/onchain/networks/solana/pools/{pool}/ohlcv`) returns **404 on the
+  Analyst plan** (verified 3 Dec 2026, all parameter variants), so the
+  chart shows "unavailable" for tokens without a coin id instead of
+  inventing data.
+- `GET /onchain/networks/solana/new_pools` — newest Solana pools for the
+  "Fresh on Solana" feed (each row runs the verdict with one tap).
 
 These endpoints need an API key — the public demo API answers 401 for
 them (verified 3 Dec 2026). The hackathon's complimentary **Analyst**
 plan key (500k calls, 500 RPM, free until 31 Dec) is the intended key.
 Market data is attributed wherever it is shown ("Market data by
 CoinGecko API").
+
+## Other data sources (secondary — CoinGecko stays the market core)
+
+- **RugCheck** (`api.rugcheck.xyz/v1/tokens/{mint}/report`, free, no key)
+  — LP lockers: locked USD summed across lockers vs total market
+  liquidity, locker count, score and risk names. Locked % alone never
+  condemns a token (established tokens keep most LP unlocked by design);
+  only an explicit LP risk or a rugged flag deducts score. Unreachable →
+  "unavailable", never faked.
+- **Jupiter** (`api.jup.ag/swap/v1/quote`, free, no key) — sell
+  simulation: a read-only quote to sell ~$1 of the token for wSOL. It
+  proves an exit route exists (output amount, route, price impact). No
+  swap is built, signed or sent. Note: `quote-api.jup.ag` is unreachable
+  from this VM (HTTP 000, verified 3 Dec 2026); the current
+  `api.jup.ag` Swap API v1 is used instead.
 
 ## How Solana is used
 
@@ -101,7 +136,9 @@ labelled **PARTIAL**.
 
 ## Screenshots
 
-_TODO: add 2–4 screenshots/GIFs of a verdict card before submission._
+![Empty state with Fresh on Solana feed](shots/watchdog-empty.png)
+![BONK verdict — REAL 100/100, with holders list, 24h chart, LP lock and sell simulation](shots/watchdog-bonk.png)
+![Fresh-pool check — a brand-new pump.fun token, REAL 85/100](shots/watchdog-fresh-check.png)
 
 ## Project
 

@@ -85,7 +85,8 @@ def fetch_market(mint, api_key, api_base):
     out = {"available": False, "error": None, "price_usd": None,
            "change_24h_pct": None, "market_cap_usd": None,
            "volume_24h_usd": None, "top_pool": None,
-           "top10_holder_pct": None}
+           "top10_holder_pct": None, "top_holders": None,
+           "coingecko_coin_id": None}
     if not api_key:
         out["error"] = ("No CoinGecko API key configured. Claim the free "
                         "Analyst key via the hackathon access form "
@@ -102,6 +103,7 @@ def fetch_market(mint, api_key, api_base):
         out["market_cap_usd"] = _f(attrs.get("market_cap_usd"))
         vol = attrs.get("volume_usd") or {}
         out["volume_24h_usd"] = _f(vol.get("h24"))
+        out["coingecko_coin_id"] = attrs.get("coingecko_coin_id")
         out["available"] = True
     except urllib.error.HTTPError as e:
         out["error"] = f"CoinGecko token endpoint HTTP {e.code}"
@@ -117,25 +119,42 @@ def fetch_market(mint, api_key, api_base):
             headers)
         plist = pools.get("data") or []
         if plist:
-            p = plist[0].get("attributes", {})
+            p0 = plist[0]
+            p = p0.get("attributes", {})
+            pool_id = p0.get("id") or ""
             out["top_pool"] = {
                 "name": p.get("name"),
                 "dex": (p.get("dex") or {}).get("id") if isinstance(
                     p.get("dex"), dict) else p.get("dex"),
                 "liquidity_usd": _f(p.get("reserve_in_usd")),
+                "pool_address": (pool_id[7:] if pool_id.startswith("solana_")
+                                 else pool_id),
             }
     except Exception:  # noqa: BLE001 - pool data is optional
         pass
 
     # Top holders (Analyst endpoint) — best effort, never fatal.
+    # Verified shape (3 Dec): {"data": {"type": "top_holder",
+    #   "attributes": {"holders": [{rank, address, label, amount,
+    #   percentage, value}, ...]}}} — NOT a list under "data".
     try:
         _, holders = _http_json(
             f"{base}/onchain/networks/solana/tokens/{mint}/top_holders",
             headers)
-        hlist = holders.get("data") or []
-        if hlist:
-            total = sum(_f(h.get("attributes", {}).get("percentage")) or 0
-                        for h in hlist[:10])
+        hlist = ((holders.get("data") or {}).get("attributes") or {}
+                 ).get("holders") or []
+        rows = []
+        for h in hlist[:10]:
+            rows.append({
+                "rank": h.get("rank"),
+                "address": h.get("address"),
+                "label": h.get("label"),
+                "pct": _f(h.get("percentage")),
+                "value_usd": _f(h.get("value")),
+            })
+        if rows:
+            out["top_holders"] = rows
+            total = sum(r["pct"] or 0 for r in rows)
             out["top10_holder_pct"] = round(total, 2) if total else None
     except Exception:  # noqa: BLE001 - holder data is optional
         pass
@@ -184,8 +203,195 @@ def fetch_onchain(mint, rpc_urls):
         pass
     return out
 
+# ---------------------------------------------------------------- extras
+# Best-effort feature fetches. Each returns a dict with "available" and
+# "error"; none of them ever raises, so a dead secondary source degrades
+# to an "unavailable" label instead of breaking the verdict.
+
+BROWSER_UA = {
+    "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                   "AppleWebKit/537.36 (KHTML, like Gecko) "
+                   "Chrome/120.0 Safari/537.36"),
+    "Accept": "application/json",
+}
+WSOL_MINT = "So11111111111111111111111111111111111111112"
+
+
+def fetch_chart(coin_id, api_key, api_base):
+    """24h price series for the sparkline.
+
+    NOTE: the onchain OHLCV endpoint
+    (/onchain/networks/solana/pools/{pool}/ohlcv) returns 404 on the
+    Analyst plan (verified 3 Dec 2026, all parameter variants), so the
+    chart uses the base /coins/{id}/market_chart endpoint instead. It
+    only works for tokens that have a CoinGecko coin id; new long-tail
+    tokens without one report "unavailable" — never invented data.
+    """
+    out = {"available": False, "points": [], "change_24h_pct": None,
+           "error": None}
+    if not coin_id or not api_key:
+        out["error"] = "No CoinGecko coin id for this token."
+        return out
+    try:
+        _, data = _http_json(
+            f"{api_base.rstrip('/')}/coins/{coin_id}/market_chart"
+            f"?vs_currency=usd&days=1",
+            {"x-cg-pro-api-key": api_key, "Accept": "application/json"},
+            timeout=15)
+        prices = data.get("prices") or []
+        if len(prices) < 2:
+            out["error"] = "Not enough price points."
+            return out
+        step = max(1, len(prices) // 48)
+        pts = [[p[0], p[1]] for p in prices[::step]]
+        if pts[-1] != prices[-1]:
+            pts.append(prices[-1])
+        out["points"] = pts
+        first, last = prices[0][1], prices[-1][1]
+        if first:
+            out["change_24h_pct"] = round((last - first) / first * 100, 2)
+        out["available"] = True
+    except urllib.error.HTTPError as e:
+        out["error"] = f"CoinGecko market_chart HTTP {e.code}"
+    except Exception as e:  # noqa: BLE001
+        out["error"] = f"CoinGecko market_chart failed: {e}"
+    return out
+
+
+def fetch_lp_lock(mint):
+    """LP lock / burn signal from RugCheck (free public API, no key).
+
+    Returns locked USD (sum of all lockers), total market liquidity,
+    locked % and the RugCheck score + risk names. Locked % alone never
+    condemns a token (established tokens keep most LP unlocked by
+    design); only an explicit RugCheck LP risk or a rugged flag deducts
+    score. If RugCheck is unreachable, the check is "unavailable".
+    """
+    out = {"available": False, "locked_usd": None,
+           "total_liquidity_usd": None, "locked_pct": None,
+           "lockers_count": 0, "score": None, "score_normalised": None,
+           "risks": [], "rugged": False, "error": None}
+    try:
+        _, d = _http_json(
+            f"https://api.rugcheck.xyz/v1/tokens/{mint}/report",
+            dict(BROWSER_UA), timeout=15)
+    except urllib.error.HTTPError as e:
+        out["error"] = f"RugCheck HTTP {e.code}"
+        return out
+    except Exception as e:  # noqa: BLE001
+        out["error"] = f"RugCheck failed: {e}"
+        return out
+    lockers = d.get("lockers") or {}
+    locked = sum(float(v.get("usdcLocked") or 0)
+                 for v in lockers.values() if isinstance(v, dict))
+    total_liq = _f(d.get("totalMarketLiquidity"))
+    out["locked_usd"] = round(locked, 2)
+    out["total_liquidity_usd"] = total_liq
+    out["lockers_count"] = len(lockers)
+    if total_liq:
+        out["locked_pct"] = round(locked / total_liq * 100, 2)
+    out["score"] = d.get("score")
+    out["score_normalised"] = d.get("score_normalised")
+    out["risks"] = [r.get("name") for r in (d.get("risks") or [])
+                    if isinstance(r, dict) and r.get("name")]
+    out["rugged"] = bool(d.get("rugged"))
+    out["available"] = True
+    return out
+
+
+def fetch_sell_quote(mint, price_usd, decimals):
+    """Sell simulation: READ-ONLY Jupiter quote, token -> wSOL.
+
+    Requests a quote to sell ~$1 worth of the token. No swap is built,
+    signed or sent — the quote request alone proves whether an exit
+    route exists. Uses api.jup.ag (Swap API v1): quote-api.jup.ag is
+    unreachable from this VM (verified 3 Dec 2026, HTTP 000 while
+    google.com returns 200). A "no route" answer is a real warning
+    signal; a network failure is reported as "unavailable".
+    """
+    out = {"available": False, "out_sol": None, "price_impact_pct": None,
+           "route_labels": [], "error": None}
+    if not price_usd or decimals is None:
+        out["error"] = "No live price/decimals to size the sell."
+        return out
+    try:
+        amount = int((1.0 / price_usd) * (10 ** int(decimals)))
+    except Exception:  # noqa: BLE001
+        out["error"] = "Could not size the sell amount."
+        return out
+    if amount <= 0:
+        out["error"] = "Could not size the sell amount."
+        return out
+    url = (f"https://api.jup.ag/swap/v1/quote?inputMint={mint}"
+           f"&outputMint={WSOL_MINT}&amount={amount}&slippageBps=100")
+    try:
+        _, d = _http_json(url, dict(BROWSER_UA), timeout=15)
+    except urllib.error.HTTPError as e:
+        try:
+            body = e.read().decode("utf-8", "replace")
+        except Exception:  # noqa: BLE001
+            body = ""
+        if "route" in body.lower():
+            out["error"] = "no-route"
+        else:
+            out["error"] = f"Jupiter quote HTTP {e.code}"
+        return out
+    except Exception as e:  # noqa: BLE001
+        out["error"] = f"Jupiter quote failed: {e}"
+        return out
+    if d.get("outAmount") is None:
+        out["error"] = "no-route"
+        return out
+    try:
+        out["out_sol"] = int(d["outAmount"]) / 1e9
+    except (TypeError, ValueError):
+        out["error"] = "no-route"
+        return out
+    out["price_impact_pct"] = _f(d.get("priceImpactPct"))
+    labels = []
+    for leg in (d.get("routePlan") or []):
+        info = leg.get("swapInfo") or {}
+        if info.get("label"):
+            labels.append(info["label"])
+    out["route_labels"] = labels
+    out["available"] = True
+    return out
+
+
+def fetch_new_pools(api_key, api_base):
+    """Newest Solana pools from CoinGecko (for the 'Fresh on Solana'
+    feed). Returns a list of {name, mint, liquidity_usd, dex}; empty
+    list on any failure — the feed just shows 'unavailable'."""
+    if not api_key:
+        return []
+    try:
+        _, data = _http_json(
+            f"{api_base.rstrip('/')}/onchain/networks/solana/new_pools"
+            f"?page=1",
+            {"x-cg-pro-api-key": api_key, "Accept": "application/json"},
+            timeout=15)
+    except Exception:  # noqa: BLE001
+        return []
+    out = []
+    for p in (data.get("data") or [])[:10]:
+        attrs = p.get("attributes") or {}
+        rels = p.get("relationships") or {}
+        base_tok = ((rels.get("base_token") or {}).get("data") or {}
+                    ).get("id", "")
+        mint = base_tok[7:] if base_tok.startswith("solana_") else base_tok
+        dex = attrs.get("dex_id")
+        if not dex and isinstance(attrs.get("dex"), dict):
+            dex = attrs["dex"].get("id")
+        out.append({
+            "name": attrs.get("name"),
+            "mint": mint,
+            "liquidity_usd": _f(attrs.get("reserve_in_usd")),
+            "dex": dex,
+        })
+    return out
+
 # ---------------------------------------------------------------- verdict
-def verdict(market, onchain):
+def verdict(market, onchain, lp_lock=None, sell_quote=None):
     """Rule-based verdict. Returns (verdict, score, checks, memo)."""
     score = 100
     checks = []  # {label, value, status: ok|warn|bad|info, source}
@@ -271,6 +477,60 @@ def verdict(market, onchain):
         add("Market data", market.get("error") or "unavailable", "warn",
             "CoinGecko API")
 
+    # --- LP lock (RugCheck, best effort) ---
+    if lp_lock:
+        if lp_lock.get("available"):
+            if lp_lock.get("rugged"):
+                add("LP lock", "RugCheck flags this token as RUGGED",
+                    "bad", "RugCheck")
+                score -= 40
+            else:
+                lp_risks = [r for r in (lp_lock.get("risks") or [])
+                            if any(k in r.lower() for k in
+                                   ("lp", "liquidity", "lock", "unlock"))]
+                locked = lp_lock.get("locked_usd")
+                pct = lp_lock.get("locked_pct")
+                total = lp_lock.get("total_liquidity_usd")
+                if pct is not None and total:
+                    val = (f"${locked:,.0f} locked ({pct}% of "
+                           f"${total:,.0f} liquidity) · "
+                           f"{lp_lock.get('lockers_count')} lockers")
+                elif locked is not None:
+                    val = (f"${locked:,.0f} locked · "
+                           f"{lp_lock.get('lockers_count')} lockers")
+                else:
+                    val = "No locker data"
+                if lp_risks:
+                    add("LP lock",
+                        f"{val} — RugCheck: {', '.join(lp_risks)}",
+                        "warn", "RugCheck")
+                    score -= 15
+                else:
+                    add("LP lock", val, "info", "RugCheck")
+        else:
+            add("LP lock", lp_lock.get("error") or "unavailable",
+                "warn", "RugCheck")
+
+    # --- sell simulation (Jupiter quote, read-only) ---
+    if sell_quote:
+        if sell_quote.get("available"):
+            impact = sell_quote.get("price_impact_pct")
+            route = ", ".join(sell_quote.get("route_labels") or [])
+            val = (f"Sell $1 → ~{sell_quote['out_sol']:.4f} SOL"
+                   f" via {route or 'Jupiter'}")
+            if impact is not None:
+                val += f" (impact {impact:.2f}%)"
+            add("Sell simulation", val, "ok", "Jupiter")
+        elif sell_quote.get("error") == "no-route":
+            add("Sell simulation",
+                "No sell route on Jupiter — exit may be blocked",
+                "bad", "Jupiter")
+            score -= 10
+        else:
+            add("Sell simulation",
+                sell_quote.get("error") or "unavailable",
+                "warn", "Jupiter")
+
     score = max(0, min(100, score))
     if not market.get("available"):
         label = "PARTIAL"
@@ -282,9 +542,15 @@ def verdict(market, onchain):
         label = "SKIP"
 
     memo = []
+    flagged = [c["label"] for c in checks if c["status"] in ("bad", "warn")]
     if label == "REAL":
-        memo.append("No red flags found: authorities revoked, holders "
-                    "spread out, real liquidity.")
+        if flagged:
+            memo.append("Mostly clean: authorities revoked and a sell route "
+                        "exists — but watch the flagged checks above: "
+                        + ", ".join(flagged) + ".")
+        else:
+            memo.append("No red flags found: authorities revoked, holders "
+                        "spread out, real liquidity.")
     elif label == "RISKY":
         memo.append("Usable with caution: at least one material risk — "
                     "see the flagged checks above.")
@@ -302,7 +568,27 @@ def check_token(mint, api_key, api_base, rpc_urls):
     """Full check for one mint address. Returns a JSON-able dict."""
     market = fetch_market(mint, api_key, api_base)
     onchain = fetch_onchain(mint, rpc_urls)
-    label, score, checks, memo = verdict(market, onchain)
+    # Best-effort extras in parallel (bounded, never fatal to the verdict).
+    from concurrent.futures import ThreadPoolExecutor
+
+    def _safe(fn, *args):
+        try:
+            return fn(*args)
+        except Exception as e:  # noqa: BLE001
+            return {"available": False, "error": str(e)}
+
+    with ThreadPoolExecutor(max_workers=3) as ex:
+        f_lp = ex.submit(_safe, fetch_lp_lock, mint)
+        f_sell = ex.submit(_safe, fetch_sell_quote, mint,
+                           market.get("price_usd"), onchain.get("decimals"))
+        f_chart = ex.submit(_safe, fetch_chart,
+                            market.get("coingecko_coin_id"), api_key,
+                            api_base)
+        lp_lock = f_lp.result()
+        sell_quote = f_sell.result()
+        chart = f_chart.result()
+    label, score, checks, memo = verdict(market, onchain, lp_lock,
+                                         sell_quote)
     return {
         "mint": mint,
         "verdict": label,
@@ -311,4 +597,8 @@ def check_token(mint, api_key, api_base, rpc_urls):
         "memo": memo,
         "market_available": bool(market.get("available")),
         "onchain_available": bool(onchain.get("available")),
+        "top_holders": market.get("top_holders"),
+        "lp_lock": lp_lock,
+        "sell_quote": sell_quote,
+        "chart": chart,
     }

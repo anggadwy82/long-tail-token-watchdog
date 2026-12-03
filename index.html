@@ -46,6 +46,17 @@
   .dot { display:inline-block; width:10px; height:10px; border-radius:50%; }
   .dot.ok { background:var(--green); } .dot.warn { background:var(--amber); }
   .dot.bad { background:var(--red); } .dot.info { background:var(--blue); }
+  h2.sec { font-size:18px; margin:28px 0 8px; }
+  .chart-wrap { background:var(--card); border-radius:12px; padding:16px;
+                margin-top:16px; }
+  .chart-wrap .chg { font-size:14px; color:var(--muted); }
+  td.addr, td.mint { font-family:ui-monospace,monospace; font-size:13px; }
+  .bar { display:inline-block; height:8px; border-radius:4px;
+         background:var(--blue); vertical-align:middle; margin-right:6px; }
+  .feed button { background:none; border:0; color:var(--blue); font-size:13px;
+                 padding:0; cursor:pointer; font-weight:600; }
+  #fresh { margin-top:32px; }
+  #fresh p.sub { margin-bottom:8px; }
   #error { margin-top:16px; color:var(--red); display:none; }
   .loading { margin-top:16px; color:var(--muted); display:none; }
   footer { margin-top:32px; color:var(--muted); font-size:12px; line-height:1.6; }
@@ -83,7 +94,32 @@
       <thead><tr><th></th><th>Check</th><th>Value</th><th>Source</th></tr></thead>
       <tbody id="checks"></tbody>
     </table>
+
+    <div id="extras" style="display:none">
+      <div id="chartWrap" class="chart-wrap" style="display:none">
+        <div><b>Price — last 24h</b> <span class="chg" id="chartChg"></span></div>
+        <div id="chartSvg" style="margin-top:8px"></div>
+      </div>
+      <div id="holdersWrap" style="display:none">
+        <h2 class="sec">Top holders</h2>
+        <table>
+          <thead><tr><th>#</th><th>Holder</th><th>Share</th><th>Value</th></tr></thead>
+          <tbody id="holders"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
+
+  <section id="fresh">
+    <h2 class="sec">Fresh on Solana</h2>
+    <p class="sub">Newest pools on CoinGecko — tap Check to run the verdict on one.</p>
+    <p class="loading" id="freshLoading">Loading newest pools…</p>
+    <p id="freshError" style="color:var(--red); display:none"></p>
+    <table class="feed" id="freshTable" style="display:none">
+      <thead><tr><th>Pool</th><th>Liquidity</th><th></th></tr></thead>
+      <tbody id="freshBody"></tbody>
+    </table>
+  </section>
 
   <footer>
     Market data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a>.
@@ -99,6 +135,32 @@ const go = document.getElementById('go');
 const loading = document.getElementById('loading');
 const errorEl = document.getElementById('error');
 const resultEl = document.getElementById('result');
+const extrasEl = document.getElementById('extras');
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g,
+    c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function truncAddr(a) {
+  return a && a.length > 14 ? a.slice(0, 6) + '…' + a.slice(-4) : (a || '—');
+}
+function sparkline(points) {
+  // points: [[ts, price], ...] -> inline SVG polyline, green if up, red if down.
+  const vals = points.map(p => p[1]);
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const W = 640, H = 90, PAD = 4;
+  const span = (max - min) || 1;
+  const xy = points.map((p, i) => {
+    const x = PAD + (i / (points.length - 1)) * (W - 2 * PAD);
+    const y = PAD + (1 - (p[1] - min) / span) * (H - 2 * PAD);
+    return x.toFixed(1) + ',' + y.toFixed(1);
+  }).join(' ');
+  const up = vals[vals.length - 1] >= vals[0];
+  const col = up ? '#2fbf71' : '#f31260';
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="90" role="img" ` +
+    `aria-label="24h price chart"><polyline points="${xy}" fill="none" ` +
+    `stroke="${col}" stroke-width="2"/></svg>`;
+}
 
 document.querySelectorAll('.examples button').forEach(b => {
   b.addEventListener('click', () => { input.value = b.dataset.mint; form.requestSubmit(); });
@@ -110,6 +172,7 @@ form.addEventListener('submit', async (e) => {
   if (!mint) return;
   errorEl.style.display = 'none';
   resultEl.style.display = 'none';
+  extrasEl.style.display = 'none';
   loading.style.display = 'block';
   go.disabled = true;
   try {
@@ -124,9 +187,38 @@ form.addEventListener('submit', async (e) => {
         ? 'market + on-chain data' : 'on-chain data only (no CoinGecko key)');
     document.getElementById('verdictMemo').textContent = data.memo.join(' ');
     document.getElementById('checks').innerHTML = data.checks.map(c =>
-      `<tr><td><span class="dot ${c.status}"></span></td><td>${c.label}</td>` +
-      `<td>${c.value}</td><td class="src">${c.source}</td></tr>`).join('');
+      `<tr><td><span class="dot ${c.status}"></span></td><td>${esc(c.label)}</td>` +
+      `<td>${esc(c.value)}</td><td class="src">${esc(c.source)}</td></tr>`).join('');
     resultEl.style.display = 'block';
+    // 24h chart (only when the token has a CoinGecko coin id).
+    const chart = data.chart || {};
+    const chartWrap = document.getElementById('chartWrap');
+    if (chart.available && (chart.points || []).length > 1) {
+      const chg = chart.change_24h_pct;
+      document.getElementById('chartChg').textContent =
+        chg == null ? '' : (chg >= 0 ? '▲ +' : '▼ ') + chg.toFixed(2) + '% · CoinGecko API';
+      document.getElementById('chartSvg').innerHTML = sparkline(chart.points);
+      chartWrap.style.display = 'block';
+    } else {
+      chartWrap.style.display = 'none';
+    }
+    // Top holders list.
+    const holders = data.top_holders || [];
+    const holdersWrap = document.getElementById('holdersWrap');
+    if (holders.length) {
+      document.getElementById('holders').innerHTML = holders.map(h => {
+        const pct = h.pct == null ? '—' : h.pct.toFixed(2) + '%';
+        const val = h.value_usd == null ? '—' : '$' + Math.round(h.value_usd).toLocaleString('en-US');
+        const who = esc(h.label ? h.label + ' · ' + truncAddr(h.address) : truncAddr(h.address));
+        const bar = h.pct == null ? '' : `<span class="bar" style="width:${Math.min(60, h.pct * 3)}px"></span>`;
+        return `<tr><td>${h.rank == null ? '' : h.rank}</td><td class="addr">${who}</td>` +
+          `<td>${bar}${pct}</td><td>${val}</td></tr>`;
+      }).join('');
+      holdersWrap.style.display = 'block';
+    } else {
+      holdersWrap.style.display = 'none';
+    }
+    extrasEl.style.display = 'block';
   } catch (err) {
     errorEl.textContent = 'Check failed: ' + err.message;
     errorEl.style.display = 'block';
@@ -135,6 +227,42 @@ form.addEventListener('submit', async (e) => {
     go.disabled = false;
   }
 });
+
+// Fresh on Solana — newest pools, loaded once on page load.
+async function loadFresh() {
+  const loadingEl = document.getElementById('freshLoading');
+  const errEl = document.getElementById('freshError');
+  const tableEl = document.getElementById('freshTable');
+  try {
+    const r = await fetch('/api/new-pools');
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
+    const pools = data.pools || [];
+    if (!pools.length) throw new Error('No pools returned.');
+    document.getElementById('freshBody').innerHTML = pools.map(p => {
+      const liq = p.liquidity_usd == null ? '—' : '$' + Math.round(p.liquidity_usd).toLocaleString('en-US');
+      const name = esc(p.name || truncAddr(p.mint));
+      return `<tr><td><div>${name}</div>` +
+        `<div class="mint" style="color:var(--muted)">${esc(truncAddr(p.mint))}</div></td>` +
+        `<td>${liq}</td>` +
+        `<td><button type="button" data-mint="${esc(p.mint)}">Check →</button></td></tr>`;
+    }).join('');
+    loadingEl.style.display = 'none';
+    tableEl.style.display = 'table';
+    document.querySelectorAll('#freshBody button').forEach(b => {
+      b.addEventListener('click', () => {
+        input.value = b.dataset.mint;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        form.requestSubmit();
+      });
+    });
+  } catch (err) {
+    loadingEl.style.display = 'none';
+    errEl.textContent = 'Fresh pools unavailable: ' + err.message;
+    errEl.style.display = 'block';
+  }
+}
+loadFresh();
 </script>
 </body>
 </html>
