@@ -48,6 +48,18 @@ def _rpc(rpc_url, method, params):
         return json.load(r)
 
 
+def _fmt_price(p):
+    """Human price: never scientific notation (meme-coin prices like
+    $0.00000209 must read as decimals, not 2.09e-06)."""
+    if p is None:
+        return "—"
+    if p >= 1:
+        return f"${p:,.2f}"
+    if p >= 0.01:
+        return f"${p:,.4f}"
+    return f"${f'{p:.10f}'.rstrip('0').rstrip('.')}"
+
+
 def _rpc_first(method, params, rpc_urls):
     """Try each RPC URL in order; return the first successful result."""
     last_err = None
@@ -218,7 +230,7 @@ def verdict(market, onchain):
     # --- market checks (need the CoinGecko key) ---
     if market.get("available"):
         if market.get("price_usd") is not None:
-            add("Price (USD)", f"${market['price_usd']:.8g}", "info",
+            add("Price (USD)", _fmt_price(market["price_usd"]), "info",
                 "CoinGecko API")
         if market.get("market_cap_usd") is not None:
             mc = market["market_cap_usd"]
