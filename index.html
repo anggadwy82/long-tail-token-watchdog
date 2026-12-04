@@ -10,60 +10,111 @@
 <div class="bg-glow" aria-hidden="true"></div>
 
 <header class="site-header">
-  <div class="mx-auto flex h-[68px] max-w-[1280px] items-center justify-between px-4">
-    <a href="#" class="flex items-center gap-2 font-display text-[17px] font-extrabold tracking-[-0.01em] text-white">🐕 Token Watchdog</a>
-    <nav class="hidden items-center gap-8 text-[15px] md:flex">
-      <a class="nav-link" href="#check">Check</a>
-      <a class="nav-link" href="#fresh">Fresh</a>
-      <a class="nav-link" href="#how">How it works</a>
+  <div class="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between px-4">
+    <a href="#" class="flex items-center gap-2 font-display text-[20px] font-extrabold tracking-[-0.01em] text-white">🐶 Token Watchdog</a>
+    <nav class="nav-pill hidden md:flex">
+      <a class="active" href="#check">Check</a>
+      <a href="#fresh">Fresh</a>
+      <a href="#how">How it works</a>
     </nav>
     <button type="button" class="btn-outline" onclick="document.getElementById('check').scrollIntoView({behavior:'smooth'});document.getElementById('mint').focus()">Check token</button>
   </div>
 </header>
 
-<main class="relative z-10 mx-auto max-w-[1200px] px-4 pb-16">
-  <section id="check" class="pb-10 pt-16 text-center md:pt-20">
-    <span class="hero-badge">Solana · CoinGecko API · 8 live checks</span>
-    <h1 class="hero-title mt-6">Every token.<br><span class="text-grad">One verdict.</span></h1>
-    <p class="mx-auto mt-5 max-w-[640px] text-[18px] leading-relaxed text-body">Paste a Solana token address. The agent checks live market data
-    (CoinGecko API) and the chain itself (Solana RPC), then gives a verdict:
-    <b class="font-semibold text-white">REAL</b> / <b class="font-semibold text-white">RISKY</b> / <b class="font-semibold text-white">SKIP</b> — with every number traceable to its source.</p>
+<main class="relative z-10 mx-auto max-w-[1320px] px-4 pb-16">
+  <section id="check" class="hero">
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <div class="hero-grid">
+      <div>
+        <span class="hero-badge">●&nbsp; Token Watchdog &nbsp;·&nbsp; Live now</span>
+        <h1 class="hero-title">Every token.<br><span class="text-gold">One verdict.</span></h1>
+        <p class="hero-sub">Paste a Solana token address. The agent checks live market data
+        (CoinGecko API) and the chain itself (Solana RPC), then gives a verdict:
+        <b>REAL</b> / <b>RISKY</b> / <b>SKIP</b> — with every number traceable to its source.</p>
 
-    <form id="form" class="chat-box mx-auto mt-8 max-w-[720px]">
-      <input id="mint" class="field" type="text" placeholder="Solana mint address, e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
-             autocomplete="off" spellcheck="false">
-      <button id="go" type="submit" class="btn-primary" aria-label="Check token" title="Check token">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-    </form>
-    <p class="examples mt-4 text-[13px] text-muted">Try:
-      <button type="button" class="chip" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>
-      <button type="button" class="chip" data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</button>
-      <button type="button" class="chip" data-mint="So11111111111111111111111111111111111111112">wSOL</button>
-    </p>
+        <form id="form" class="chat-box mt-8">
+          <input id="mint" class="field" type="text" placeholder="Solana mint address, e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+                 autocomplete="off" spellcheck="false">
+          <button id="go" type="submit" class="btn-primary" aria-label="Check token" title="Check token">Check token →</button>
+        </form>
+        <p class="examples mt-4 text-[13px] text-muted">Try:
+          <button type="button" class="chip" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>
+          <button type="button" class="chip" data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</button>
+          <button type="button" class="chip" data-mint="So11111111111111111111111111111111111111112">wSOL</button>
+        </p>
 
-    <div class="mx-auto mt-12 grid max-w-[880px] grid-cols-2 gap-6 md:grid-cols-4 md:divide-x md:divide-[#1e1e28]">
-      <div><div class="stat-num">8</div><div class="stat-lbl">live checks per verdict</div></div>
-      <div><div class="stat-num">4</div><div class="stat-lbl">data sources</div></div>
-      <div><div class="stat-num">500K</div><div class="stat-lbl">CoinGecko API calls</div></div>
-      <div><div class="stat-num">3</div><div class="stat-lbl">verdicts · REAL / RISKY / SKIP</div></div>
+        <div class="sources">
+          <span>DATA:</span>
+          <span class="src-pill"><i style="background:#4cc38a"></i>CoinGecko</span>
+          <span class="src-pill"><i style="background:#9945ff"></i>Solana</span>
+          <span class="src-pill"><i style="background:#d6d6ce"></i>RugCheck</span>
+          <span class="src-pill"><i style="background:#1f5cff"></i>Jupiter</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b>8</b><span>live checks per verdict</span></div>
+          <div class="stat"><b>4</b><span>data sources</span></div>
+          <div class="stat"><b>500K</b><span>CoinGecko API calls</span></div>
+          <div class="stat gold"><b>3</b><span>verdicts · REAL / RISKY / SKIP</span></div>
+        </div>
+
+        <div class="live-row" id="liveRow" style="display:none"><span class="pulse"></span>Live · <b>checked just now</b></div>
+
+        <p class="mt-8 text-muted" id="loading" style="display:none">Checking market data + chain…</p>
+        <p id="error" class="mt-8 text-skip" style="display:none"></p>
+      </div>
+
+      <div>
+        <div class="verdict" id="verdictCard">
+          <div class="badge-live">● LIVE NOW</div>
+          <div class="passport-top">
+            <div class="wordmark">🐶 TOKEN WATCHDOG</div>
+            <h2 id="verdictWord">—</h2>
+          </div>
+          <div id="tokenLine" class="flex flex-wrap items-baseline gap-x-3 gap-y-1" style="display:none">
+            <span id="tokenSymbol" class="font-display text-[28px] font-extrabold tracking-[-0.02em] text-white"></span>
+            <span id="tokenName" class="text-muted"></span>
+            <span id="tokenMint" class="font-mono text-[13px] text-muted"></span>
+          </div>
+          <div class="venues">
+            <div class="venue" style="background:#1d7a4f">CG</div>
+            <div class="venue" style="background:#6d28d9">SOL</div>
+            <div class="venue" style="background:#3a3a34">RC</div>
+            <div class="venue" style="background:#1f5cff">JUP</div>
+            <div class="venue more">+4</div>
+          </div>
+          <div class="passport-bottom">
+            <div>
+              <div class="big-label">Score</div>
+              <div class="big" id="verdictBig">—</div>
+            </div>
+            <div class="verified" id="verdictMark" style="display:none">✓ VERIFIED</div>
+          </div>
+          <div class="score" id="verdictScore"></div>
+          <p class="memo" id="verdictMemo"></p>
+        </div>
+
+        <div class="secure-box">
+          <div class="head">
+            <div class="shield">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="M9 11.5l2 2 4-4"/></svg>
+            </div>
+            <div>
+              <h3>Secure and private by design</h3>
+              <p>Your address stays yours. We only read public chain and market data.</p>
+            </div>
+          </div>
+          <div class="minis">
+            <div class="mini"><b><i>◈</i> On-chain only</b><span>Reads public data — nothing to connect.</span></div>
+            <div class="mini"><b><i>◈</i> No wallet connect</b><span>Paste an address, get a verdict.</span></div>
+            <div class="mini"><b><i>◈</i> Free to check</b><span>Every check costs you nothing.</span></div>
+          </div>
+        </div>
+      </div>
     </div>
-
-    <p class="mt-8 text-muted" id="loading" style="display:none">Checking market data + chain…</p>
-    <p id="error" class="mt-8 text-skip" style="display:none"></p>
   </section>
 
   <div id="result" class="mt-2" style="display:none">
-    <div class="verdict" id="verdictCard">
-      <div id="tokenLine" class="flex flex-wrap items-baseline gap-x-3 gap-y-1" style="display:none">
-        <span id="tokenSymbol" class="font-display text-[28px] font-extrabold tracking-[-0.02em] text-white"></span>
-        <span id="tokenName" class="text-muted"></span>
-        <span id="tokenMint" class="font-mono text-[13px] text-muted"></span>
-      </div>
-      <h2 id="verdictWord" class="font-display font-extrabold">—</h2>
-      <div class="score" id="verdictScore"></div>
-      <p class="memo" id="verdictMemo"></p>
-    </div>
     <div id="tiles" class="mt-4 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4" style="display:none"></div>
     <div class="surface mt-4 overflow-x-auto">
       <table class="tbl">
@@ -160,6 +211,9 @@ const loading = document.getElementById('loading');
 const errorEl = document.getElementById('error');
 const resultEl = document.getElementById('result');
 const extrasEl = document.getElementById('extras');
+const liveRow = document.getElementById('liveRow');
+const verdictMark = document.getElementById('verdictMark');
+const verdictBig = document.getElementById('verdictBig');
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g,
@@ -212,10 +266,10 @@ function bubbleChart(holders) {
     const stroke = h.insider ? ' stroke="#f43f5e" stroke-width="3"' : '';
     const label = h.pct.toFixed(2) + '%';
     const who = esc((h.label ? h.label + ' · ' : '') + (h.address || ''));
-    parts.push(`<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#7c5cf6" ` +
+    parts.push(`<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#eec25e" ` +
       `fill-opacity="${op}"${stroke}/>` +
       `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" ` +
-      `fill="#fff">${label}</text>` +
+      `fill="#111">${label}</text>` +
       `<title>${who} — ${label}${h.insider ? ' · insider-linked' : ''}</title></g>`);
     x += r * 2 + GAP;
     rowH = Math.max(rowH, r * 2);
@@ -236,6 +290,10 @@ form.addEventListener('submit', async (e) => {
   errorEl.style.display = 'none';
   resultEl.style.display = 'none';
   extrasEl.style.display = 'none';
+  liveRow.style.display = 'none';
+  verdictMark.style.display = 'none';
+  verdictBig.textContent = '…';
+  document.getElementById('verdictWord').textContent = '…';
   loading.style.display = 'block';
   go.disabled = true;
   try {
@@ -259,6 +317,11 @@ form.addEventListener('submit', async (e) => {
       data.mint.slice(0, 4) + '…' + data.mint.slice(-4);
     document.getElementById('tokenLine').style.display = 'flex';
     document.getElementById('verdictWord').textContent = data.verdict;
+    verdictBig.textContent = data.score + '/100';
+    const marks = { REAL: '✓ VERIFIED', RISKY: '⚠ REVIEW', SKIP: '✕ NOT SAFE', PARTIAL: '◐ PARTIAL' };
+    verdictMark.textContent = marks[data.verdict] || '';
+    verdictMark.style.display = 'flex';
+    liveRow.style.display = 'flex';
     document.getElementById('verdictScore').textContent =
       'Score ' + data.score + '/100 · ' + (data.market_available
         ? 'market + on-chain data' : 'on-chain data only (no CoinGecko key)');
@@ -370,6 +433,98 @@ async function loadFresh() {
   }
 }
 loadFresh();
+</script>
+<script>
+// Sigrex-style dot terrain behind the lower hero: a perspective grid with
+// idle sway + one gold hill that follows the cursor. Only gold + dim grey
+// ever change colour near the cursor (green is reserved for the live dot).
+(function () {
+  var cv = document.getElementById('wave');
+  if (!cv) return;
+  var hero = cv.parentElement;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0;
+  var ctx = cv.getContext('2d');
+  var COLS = 84, ROWS = 26;
+  var horizonY = 40;
+  var mx = 0.5, my = 0.30, tx = 0.5, ty = 0.30; // hill position (fractions)
+  var hasMouse = false;
+  var t0 = performance.now();
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function size() {
+    W = hero.offsetWidth;
+    H = cv.offsetHeight;
+    cv.width = W * dpr;
+    cv.height = H * dpr;
+    cv.style.width = W + 'px';
+    cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  size();
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { size(); if (reduced) draw(performance.now()); }, 150);
+  });
+  hero.addEventListener('mousemove', function (e) {
+    var r = cv.getBoundingClientRect();
+    if (r.height > 0) {
+      tx = (e.clientX - r.left) / r.width;
+      ty = (e.clientY - r.top) / r.height;
+      hasMouse = true;
+    }
+  });
+  hero.addEventListener('mouseleave', function () { hasMouse = false; });
+
+  function idle(x, t) {
+    // gentle idle: two low hills at the edges + soft sine swell
+    var edge = 14 * Math.exp(-Math.pow((x - W * 0.08) / 220, 2))
+             + 14 * Math.exp(-Math.pow((x - W * 0.92) / 220, 2));
+    return edge + 7 * Math.sin(x * 0.006 + t * 0.9) + 4 * Math.sin(x * 0.013 - t * 0.6);
+  }
+  function draw(now) {
+    var t = (now - t0) / 1000;
+    // ease the hill toward the cursor (or back to centre when it leaves)
+    var gx = hasMouse ? tx : 0.5, gy = hasMouse ? ty : 0.30;
+    mx += (gx - mx) * 0.06;
+    my += (gy - my) * 0.06;
+    var cx = mx * W, cy = my * H;
+    var sigmaX = 320, sigmaY = 220; // hill width (~1/4 of page, Sigrex-like)
+    ctx.clearRect(0, 0, W, H);
+    for (var r = 0; r < ROWS; r++) {
+      var tr = r / (ROWS - 1);                    // 0 = horizon, 1 = foreground
+      var yBase = horizonY + (H - horizonY) * Math.pow(tr, 1.55);
+      var scale = 0.35 + 0.65 * tr;
+      var rad = (0.9 + 2.1 * tr);
+      for (var c = 0; c < COLS; c++) {
+        var x = (c + 0.5) * (W / COLS);
+        var h = idle(x, t);
+        // gold hill under the cursor (local 2-D bump, Sigrex-like)
+        var dx = (x - cx) / sigmaX;
+        var dy = (yBase - cy) / sigmaY;
+        var bump = 48 * Math.exp(-(dx * dx + dy * dy)) * (0.75 + 0.25 * Math.sin(t * 1.2));
+        var total = h + bump;
+        var y = yBase - total * scale;
+        var peak = Math.max(0, (total - 26) / 34); // 0..1 near the gold peak
+        if (peak > 0.02) {
+          ctx.fillStyle = 'rgba(238,194,94,' + (0.35 + 0.6 * peak).toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.arc(x, y, rad * (1 + 0.9 * peak), 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          var a = 0.07 + 0.13 * tr + 0.08 * Math.min(1, total / 30);
+          ctx.fillStyle = 'rgba(214,214,206,' + a.toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.arc(x, y, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    if (!reduced) requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
 </script>
 </body>
 </html>
