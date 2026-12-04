@@ -4,8 +4,8 @@
    Page bg #0d0908 · cards #17100b · borders #3a241a · hairlines #2e1d14.
    Primary ember #FF6B1A · deep ember #FF8A3D · light ember #FFB37A · warm white #FFF5EE.
    Headline gradient #FFB347 → #FF6B1A → #F43F5E.
-   Status: REAL #22C55E · RISKY #f59e0b · SKIP #f43f5e · info #A78BFA.
-   Green is used ONLY for live/safe signals, never as decoration.
+   Status: REAL #a3e635 · RISKY #f59e0b · SKIP #f43f5e · info #A78BFA.
+   Lime is used ONLY for live/safe signals, never as decoration.
    Red appears only in the headline gradient + ember sparks, never as a
    status colour (SKIP red is a status, unchanged).
    Display font Archivo 800. Body Inter, mono JetBrains Mono. */
@@ -22,7 +22,7 @@
   --color-brand-deep: #ff8a3d;
   --color-brand-light: #ffb37a;
   --color-link: #ff8a3d;
-  --color-real: #22c55e;
+  --color-real: #a3e635;
   --color-risky: #f59e0b;
   --color-skip: #f43f5e;
   --font-display: "Archivo", "Inter", system-ui, sans-serif;
@@ -291,7 +291,7 @@
   .chip:hover { border-color: var(--color-brand); background: rgba(255, 107, 26, 0.10); }
   .chip:focus-visible { outline: 2px solid #ff6b1a; outline-offset: 2px; }
 
-  /* ---- Data-source pills (brand dots: CoinGecko green, Solana purple,
+  /* ---- Data-source pills (brand dots: CoinGecko lime, Solana purple,
          RugCheck grey, Jupiter blue — the only non-ember colours on the page) ---- */
   .sources {
     margin-top: 18px;
@@ -351,7 +351,7 @@
     .stat + .stat { padding-left: 22px; }
   }
 
-  /* ---- Live status row (green pulse = the only green on the page) ---- */
+  /* ---- Live status row (lime pulse = the only green on the page) ---- */
   .live-row {
     margin-top: 20px;
     font-size: 14px;
@@ -365,8 +365,8 @@
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: #22c55e;
-    box-shadow: 0 0 10px #22c55e;
+    background: #a3e635;
+    box-shadow: 0 0 10px #a3e635;
     animation: pulse 2s ease-in-out infinite;
   }
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
@@ -494,11 +494,11 @@
   .verdict .score { color: var(--color-muted); margin-top: 2px; font-size: 14px; }
   .verdict .memo { margin: 12px 0 0; line-height: 1.5; color: var(--color-body); font-size: 14px; }
 
-  /* ---- "Secure and private by design" box (green-black, under the passport) ---- */
+  /* ---- "Secure and private by design" box (lime-black, under the passport) ---- */
   .secure-box {
     margin-top: 18px;
-    background: #101410;
-    border: 1px solid #1e2e1e;
+    background: #141507;
+    border: 1px solid #26301a;
     border-radius: 18px;
     padding: 20px 22px;
   }
@@ -507,26 +507,26 @@
     width: 40px;
     height: 40px;
     border-radius: 12px;
-    background: rgba(34, 197, 94, 0.12);
-    border: 1px solid rgba(34, 197, 94, 0.35);
+    background: rgba(163, 230, 53, 0.12);
+    border: 1px solid rgba(163, 230, 53, 0.35);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }
   .secure-box h3 { font-size: 16px; color: #fff; font-weight: 700; margin: 0; }
-  .secure-box p { font-size: 13.5px; color: #9db09b; margin: 3px 0 0; line-height: 1.5; }
+  .secure-box p { font-size: 13.5px; color: #a9b18c; margin: 3px 0 0; line-height: 1.5; }
   .secure-box .minis {
     margin-top: 16px;
     padding-top: 14px;
-    border-top: 1px solid #1e2e1e;
+    border-top: 1px solid #26301a;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 12px;
   }
   .mini b { display: block; font-size: 13px; color: #fff; }
-  .mini span { font-size: 12px; color: #9db09b; line-height: 1.45; display: block; margin-top: 2px; }
-  .mini i { color: #22c55e; font-style: normal; }
+  .mini span { font-size: 12px; color: #a9b18c; line-height: 1.45; display: block; margin-top: 2px; }
+  .mini i { color: #a3e635; font-style: normal; }
   @media (max-width: 640px) {
     .secure-box .minis { grid-template-columns: 1fr; }
   }

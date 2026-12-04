@@ -28,7 +28,7 @@
     --color-brand-deep: #ff8a3d;
     --color-brand-light: #ffb37a;
     --color-link: #ff8a3d;
-    --color-real: #22c55e;
+    --color-real: #a3e635;
     --color-risky: #f59e0b;
     --color-skip: #f43f5e;
     --font-display: "Archivo", "Inter", system-ui, sans-serif;
@@ -808,8 +808,8 @@
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: #22c55e;
-    box-shadow: 0 0 10px #22c55e;
+    background: #a3e635;
+    box-shadow: 0 0 10px #a3e635;
     animation: pulse 2s ease-in-out infinite;
   }
   @keyframes pulse {
@@ -977,8 +977,8 @@
   }
   .secure-box {
     margin-top: 18px;
-    background: #101410;
-    border: 1px solid #1e2e1e;
+    background: #141507;
+    border: 1px solid #26301a;
     border-radius: 18px;
     padding: 20px 22px;
   }
@@ -991,8 +991,8 @@
     width: 40px;
     height: 40px;
     border-radius: 12px;
-    background: rgba(34, 197, 94, 0.12);
-    border: 1px solid rgba(34, 197, 94, 0.35);
+    background: rgba(163, 230, 53, 0.12);
+    border: 1px solid rgba(163, 230, 53, 0.35);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1006,14 +1006,14 @@
   }
   .secure-box p {
     font-size: 13.5px;
-    color: #9db09b;
+    color: #a9b18c;
     margin: 3px 0 0;
     line-height: 1.5;
   }
   .secure-box .minis {
     margin-top: 16px;
     padding-top: 14px;
-    border-top: 1px solid #1e2e1e;
+    border-top: 1px solid #26301a;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 12px;
@@ -1025,13 +1025,13 @@
   }
   .mini span {
     font-size: 12px;
-    color: #9db09b;
+    color: #a9b18c;
     line-height: 1.45;
     display: block;
     margin-top: 2px;
   }
   .mini i {
-    color: #22c55e;
+    color: #a3e635;
     font-style: normal;
   }
   @media (max-width: 640px) {

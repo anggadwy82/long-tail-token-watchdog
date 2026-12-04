@@ -46,7 +46,7 @@
 
         <div class="sources">
           <span>DATA:</span>
-          <span class="src-pill"><i style="background:#4cc38a"></i>CoinGecko</span>
+          <span class="src-pill"><i style="background:#a3e635"></i>CoinGecko</span>
           <span class="src-pill"><i style="background:#9945ff"></i>Solana</span>
           <span class="src-pill"><i style="background:#d6d6ce"></i>RugCheck</span>
           <span class="src-pill"><i style="background:#1f5cff"></i>Jupiter</span>
@@ -98,7 +98,7 @@
         <div class="secure-box">
           <div class="head">
             <div class="shield">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="M9 11.5l2 2 4-4"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a3e635" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="M9 11.5l2 2 4-4"/></svg>
             </div>
             <div>
               <h3>Secure and private by design</h3>
@@ -232,7 +232,7 @@ function ageLabel(iso) {
   return Math.round(s / 86400) + 'd';
 }
 function sparkline(points) {
-  // points: [[ts, price], ...] -> inline SVG polyline, green if up, red if down.
+  // points: [[ts, price], ...] -> inline SVG polyline, lime if up, red if down.
   const vals = points.map(p => p[1]);
   const min = Math.min(...vals), max = Math.max(...vals);
   const W = 640, H = 90, PAD = 4;
@@ -243,7 +243,7 @@ function sparkline(points) {
     return x.toFixed(1) + ',' + y.toFixed(1);
   }).join(' ');
   const up = vals[vals.length - 1] >= vals[0];
-  const col = up ? '#22c55e' : '#f43f5e';
+  const col = up ? '#a3e635' : '#f43f5e';
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="90" role="img" ` +
     `aria-label="24h price chart"><polyline points="${xy}" fill="none" ` +
     `stroke="${col}" stroke-width="2"/></svg>`;
@@ -438,7 +438,7 @@ loadFresh();
 <script>
 // Sigrex-style dot terrain behind the lower hero: a perspective grid with
 // idle sway + one ember hill that follows the cursor. Only ember orange +
-// dim warm grey ever change colour near the cursor (green is reserved for
+// dim warm grey ever change colour near the cursor (lime is reserved for
 // the live dot).
 (function () {
   var cv = document.getElementById('wave');
