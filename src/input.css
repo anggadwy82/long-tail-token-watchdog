@@ -1,22 +1,30 @@
 @import "tailwindcss";
 
-/* Token Watchdog design tokens — one source of truth.
-   Light theme: white bg, ink text, muted secondary text.
-   Purple gradient #7c3aed → #a78bfa (title, Check button, top hairline).
-   Status: REAL #059669 · RISKY #d97706 · SKIP #e11d48 · info #7c5cf6. */
+/* Token Watchdog design tokens — Moralis style (dark).
+   Page bg #0A0A0E · cards #12121A · borders #232330 · hairlines #1E1E28.
+   Primary blue #2E6BFF · gradient #7AA8FF → #A78BFA → #E879F9.
+   Status: REAL #22C55E · RISKY #f59e0b · SKIP #f43f5e · info #A78BFA.
+   Display font Archivo 800 (legal stand-in for Moralis's proprietary
+   Gottak — Gottak itself is NEVER used). Body Inter, mono JetBrains Mono. */
 @theme {
-  --color-ink: #111827;
-  --color-muted: #6b7280;
-  --color-line: #e5e7eb;
-  --color-brand: #7c5cf6;
-  --color-brand-deep: #7c3aed;
+  --color-bg: #0a0a0e;
+  --color-panel: #12121a;
+  --color-panel-deep: #0e0e13;
+  --color-ink: #ffffff;
+  --color-body: #c7cbd6;
+  --color-muted: #8a8f9e;
+  --color-line: #232330;
+  --color-line-soft: #1e1e28;
+  --color-brand: #2e6bff;
+  --color-brand-deep: #2563eb;
   --color-brand-light: #a78bfa;
-  --color-real: #059669;
-  --color-risky: #d97706;
-  --color-skip: #e11d48;
+  --color-link: #5b8def;
+  --color-real: #22c55e;
+  --color-risky: #f59e0b;
+  --color-skip: #f43f5e;
   --font-display: "Archivo", "Inter", system-ui, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
@@ -33,109 +41,212 @@
     font-stretch: 62% 125%;
     font-display: swap;
   }
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url("/fonts/JetBrainsMono-var.woff2") format("woff2");
+    font-weight: 100 800;
+    font-display: swap;
+  }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: #fff;
-    color: var(--color-ink);
+    background: var(--color-bg);
+    color: var(--color-body);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
-  /* 4px purple-gradient hairline at the very top of the page. */
-  body::before {
-    content: "";
-    display: block;
-    height: 4px;
-    background: linear-gradient(135deg, #7c3aed, #a78bfa);
-  }
-  ::selection { background: #ede9fe; }
+  ::selection { background: #312e81; color: #fff; }
 }
 
 @layer components {
-  /* ---- One card style for the whole page ---- */
+  /* ---- Sticky header (Moralis: dark + blur, hairline bottom border) ---- */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(10, 10, 14, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--color-line-soft);
+  }
+  .nav-link { color: #a6abb8; text-decoration: none; transition: color 0.15s ease; }
+  .nav-link:hover { color: #fff; }
+
+  /* ---- Outline button (header CTA) ---- */
+  .btn-outline {
+    background: transparent;
+    border: 1px solid #3a3a45;
+    color: #fff;
+    border-radius: 10px;
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .btn-outline:hover { border-color: var(--color-link); background: rgba(91, 141, 239, 0.08); }
+  .btn-outline:focus-visible { outline: 2px solid #2e6bff; outline-offset: 2px; }
+
+  /* ---- Soft blue/purple radial glows (Moralis: glow, not hard shadow) ---- */
+  .bg-glow {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background:
+      radial-gradient(640px 420px at 50% 2%, rgba(124, 58, 237, 0.20), transparent 70%),
+      radial-gradient(820px 520px at 50% 16%, rgba(46, 107, 255, 0.12), transparent 70%);
+  }
+
+  /* ---- Hero badge pill ---- */
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid #2a2a35;
+    color: var(--color-brand-light);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+
+  /* ---- Giant 2-line hero headline (Moralis: ~86px, tight, negative tracking) ---- */
+  .hero-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(44px, 7.2vw, 76px);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    color: #fff;
+    margin: 0;
+  }
+
+  /* ---- One card style for the whole page (dark) ---- */
   .surface {
-    background: #fff;
+    background: var(--color-panel);
     border: 1px solid var(--color-line);
-    border-radius: 12px;
-    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.06);
+    border-radius: 16px;
   }
 
   /* ---- Gradient keyword (titles, section headers) ---- */
   .text-grad {
-    background: linear-gradient(135deg, #7c3aed, #a78bfa);
+    background: linear-gradient(135deg, #7aa8ff, #a78bfa, #e879f9);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  /* ---- Primary action: gradient pill button ---- */
-  .btn-primary {
-    padding: 12px 20px;
-    border: 0;
-    border-radius: 999px;
-    background: linear-gradient(135deg, #7c3aed, #a78bfa);
-    color: #fff;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: box-shadow 0.15s ease, filter 0.15s ease;
+  /* ---- Chat box: big dark input box with blue glow below it ---- */
+  .chat-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #14141a;
+    border: 1px solid #2a2a35;
+    border-radius: 20px;
+    padding: 8px 8px 8px 20px;
+    box-shadow:
+      0 24px 70px -20px rgba(124, 58, 237, 0.45),
+      0 8px 30px -12px rgba(46, 107, 255, 0.35);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
-  .btn-primary:hover { filter: brightness(1.06); box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35); }
-  .btn-primary:disabled { opacity: 0.5; cursor: wait; }
-  .btn-primary:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+  .chat-box:focus-within {
+    border-color: var(--color-brand);
+    box-shadow:
+      0 0 0 3px rgba(46, 107, 255, 0.15),
+      0 24px 70px -20px rgba(124, 58, 237, 0.5),
+      0 8px 30px -12px rgba(46, 107, 255, 0.4);
+  }
 
-  /* ---- Mint input ---- */
+  /* ---- Mint input (borderless inside the chat box) ---- */
   .field {
     flex: 1;
     min-width: 0;
-    padding: 12px 14px;
-    border-radius: 10px;
-    border: 1px solid #d1d5db;
-    background: #fff;
-    color: var(--color-ink);
+    padding: 12px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
     font-size: 15px;
     font-family: var(--font-mono);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
-  .field::placeholder { color: #9ca3af; }
-  .field:focus { outline: none; border-color: var(--color-brand); box-shadow: 0 0 0 3px rgba(124, 92, 246, 0.18); }
+  .field::placeholder { color: #6b7280; }
+  .field:focus { outline: none; }
 
-  /* ---- Example chips (BONK / USDC / wSOL) ---- */
+  /* ---- Circular blue Send button (Moralis chat-box send) ---- */
+  .btn-primary {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-brand);
+    color: #fff;
+    cursor: pointer;
+    transition: filter 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-primary:hover { filter: brightness(1.12); box-shadow: 0 4px 16px rgba(46, 107, 255, 0.5); }
+  .btn-primary:disabled { opacity: 0.5; cursor: wait; }
+  .btn-primary:focus-visible { outline: 2px solid #7aa8ff; outline-offset: 2px; }
+
+  /* ---- Suggestion pills under the chat box (BONK / USDC / wSOL) ---- */
   .chip {
-    background: none;
-    border: 1px solid #d1d5db;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid #2a2a35;
     border-radius: 999px;
-    color: var(--color-brand);
+    color: var(--color-brand-light);
     font-size: 13px;
     font-weight: 600;
-    padding: 4px 12px;
+    padding: 5px 13px;
     cursor: pointer;
     transition: border-color 0.15s ease, background 0.15s ease;
   }
-  .chip:hover { border-color: var(--color-brand); background: #f5f3ff; }
-  .chip:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+  .chip:hover { border-color: var(--color-brand); background: rgba(46, 107, 255, 0.12); }
+  .chip:focus-visible { outline: 2px solid #2e6bff; outline-offset: 2px; }
+
+  /* ---- Hero stats strip: big white numbers + small gray labels ---- */
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .stat-lbl { font-size: 13px; color: var(--color-muted); margin-top: 4px; }
 
   /* ---- Verdict card (className is swapped by JS: "verdict REAL" etc.) ---- */
   .verdict {
-    border-radius: 12px;
-    padding: 20px;
-    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    background: var(--color-panel);
     border: 1px solid var(--color-line);
-    border-left: 6px solid var(--color-muted);
-    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.06);
   }
-  .verdict.REAL { border-left-color: var(--color-real); }
-  .verdict.RISKY { border-left-color: var(--color-risky); }
-  .verdict.SKIP { border-left-color: var(--color-skip); }
-  .verdict.PARTIAL { border-left-color: var(--color-brand); }
-  .verdict h2 { margin: 0; font-size: 32px; letter-spacing: -0.02em; }
+  .verdict.REAL {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(#12121a, #12121a) padding-box,
+      linear-gradient(135deg, #3b82f6, #a78bfa, #e879f9) border-box;
+  }
+  .verdict.RISKY { border-color: rgba(245, 158, 11, 0.55); }
+  .verdict.SKIP { border-color: rgba(244, 63, 94, 0.55); }
+  .verdict.PARTIAL { border-color: var(--color-brand-light); }
+  .verdict h2 { margin: 0; font-size: 36px; letter-spacing: -0.02em; }
   .verdict.REAL h2 { color: var(--color-real); }
   .verdict.RISKY h2 { color: var(--color-risky); }
   .verdict.SKIP h2 { color: var(--color-skip); }
-  .verdict.PARTIAL h2 { color: var(--color-brand); }
+  .verdict.PARTIAL h2 { color: var(--color-brand-light); }
   .verdict .score { color: var(--color-muted); margin-top: 2px; }
-  .verdict .memo { margin: 12px 0 0; line-height: 1.5; }
+  .verdict .memo { margin: 12px 0 0; line-height: 1.5; color: var(--color-body); }
 
   /* ---- Tables (checks, holders, fresh feed) ---- */
   .tbl { width: 100%; border-collapse: collapse; }
@@ -143,8 +254,9 @@
     padding: 10px 12px;
     text-align: left;
     font-size: 14px;
-    border-bottom: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line-soft);
     vertical-align: top;
+    color: var(--color-body);
   }
   .tbl tr:last-child td { border-bottom: 0; }
   .tbl thead th {
@@ -155,29 +267,30 @@
     font-weight: 600;
   }
   .tbl tbody tr { transition: background 0.12s ease; }
-  .tbl tbody tr:hover { background: #faf9ff; }
+  .tbl tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
   .tbl td.num, .tbl th.num { font-variant-numeric: tabular-nums; text-align: right; }
   .tbl td.src { color: var(--color-muted); font-size: 12px; white-space: nowrap; }
   .tbl td.addr, .tbl td.mint { font-family: var(--font-mono); font-size: 13px; }
+  .tbl td b { color: #fff; font-weight: 600; }
 
   /* ---- Status dots (check table, rendered by JS) ---- */
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
   .dot.ok { background: var(--color-real); }
   .dot.warn { background: var(--color-risky); }
   .dot.bad { background: var(--color-skip); }
-  .dot.info { background: var(--color-brand); }
+  .dot.info { background: var(--color-brand-light); }
 
   /* ---- Key-number tiles (rendered by JS into #tiles) ---- */
-  .tile { background: #fff; border: 1px solid var(--color-line); border-radius: 12px;
-          padding: 14px 16px; box-shadow: 0 1px 3px rgba(17, 24, 39, 0.06); }
-  .tile .num { font-size: 20px; font-weight: 700; overflow-wrap: anywhere;
-               font-variant-numeric: tabular-nums; }
+  .tile { background: var(--color-panel); border: 1px solid var(--color-line); border-radius: 16px;
+          padding: 16px 18px; }
+  .tile .num { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: #fff;
+               overflow-wrap: anywhere; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
   .tile .lbl { font-size: 11px; color: var(--color-muted); margin-top: 2px;
                text-transform: uppercase; letter-spacing: 1px; }
 
   /* ---- Pills, deltas, holder bars (rendered by JS) ---- */
   .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px;
-          border: 1px solid #d1d5db; color: var(--color-muted); margin-left: 6px;
+          border: 1px solid #2a2a35; color: var(--color-muted); margin-left: 6px;
           vertical-align: middle; }
   .up { color: var(--color-real); font-weight: 600; }
   .down { color: var(--color-skip); font-weight: 600; }
@@ -190,7 +303,7 @@
     display: inline-flex;
     width: 28px; height: 28px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #7c3aed, #a78bfa);
+    background: var(--color-brand);
     color: #fff; font-weight: 700; font-size: 14px;
     align-items: center; justify-content: center;
     margin-bottom: 8px;
@@ -202,14 +315,10 @@
 
   /* ---- Fresh feed Check buttons (rendered by JS) ---- */
   .feed button {
-    background: none; border: 0; color: var(--color-brand);
+    background: none; border: 0; color: var(--color-link);
     font-size: 13px; padding: 0; cursor: pointer; font-weight: 600;
     white-space: nowrap;
   }
   .feed button:hover { text-decoration: underline; }
-  .feed button:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
-
-  /* ---- Background decor: dense concentric blue rings (kept from v5) ---- */
-  .bg-decor { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-  .bg-decor svg { width: 100%; height: 100%; display: block; }
+  .feed button:focus-visible { outline: 2px solid #2e6bff; outline-offset: 2px; }
 }
