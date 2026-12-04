@@ -1,0 +1,23 @@
+{
+  "name": "long-tail-token-watchdog",
+  "version": "1.0.0",
+  "description": "An AI agent that verifies a new Solana token before you ape in. Paste a token address; the agent gathers live market data and checks the chain itself, then gives a verdict — **REAL / RISKY / SKIP** — with every number traceable to its source.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anggadwy82/long-tail-token-watchdog.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/anggadwy82/long-tail-token-watchdog/issues"
+  },
+  "homepage": "https://github.com/anggadwy82/long-tail-token-watchdog#readme",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5"
+  }
+}

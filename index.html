@@ -4,119 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Token Watchdog — verify a Solana token before you ape in</title>
-<style>
-  :root { --bg:#ffffff; --card:#ffffff; --text:#111827; --muted:#6b7280;
-          --green:#059669; --purple:#7c5cf6; --amber:#d97706; --red:#e11d48; --blue:#7c5cf6;
-          --grad:linear-gradient(135deg,#7c3aed,#a78bfa); }
-  * { box-sizing:border-box; }
-  @font-face { font-family:"Inter";
-    src:url("/fonts/Inter-var.woff2") format("woff2");
-    font-weight:100 900; font-display:swap; }
-  body { margin:0; background:var(--bg); color:var(--text);
-         font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  body::before { content:""; display:block; height:4px; background:var(--grad); }
-  .bg-decor { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
-  .bg-decor svg { width:100%; height:100%; display:block; }
-  main { position:relative; z-index:1; }
-  .hero-stats { display:flex; gap:36px; margin:20px 0 4px; flex-wrap:wrap; }
-  .hero-stats .stat b { font-size:22px; font-variant-numeric:tabular-nums; }
-  .hero-stats .stat span { display:block; font-size:11px; color:var(--muted);
-                          text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
-  main { max-width:960px; margin:0 auto; padding:32px 16px 64px; }
-  h1 { font-size:28px; margin:0 0 4px; }
-  .grad { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  p.sub { color:var(--muted); margin:0 0 24px; }
-  form { display:flex; gap:8px; }
-  input { flex:1; padding:12px; border-radius:8px; border:1px solid #d1d5db;
-          background:#ffffff; color:var(--text); font-size:15px;
-          font-family:ui-monospace,monospace; }
-  input:focus { outline:none; border-color:var(--purple); }
-  button { padding:12px 20px; border:0; border-radius:999px; background:var(--grad);
-           color:#fff; font-size:15px; font-weight:600; cursor:pointer; }
-  button:disabled { opacity:.5; cursor:wait; }
-  .examples { margin:10px 0 0; color:var(--muted); font-size:13px; }
-  .examples button { background:none; border:1px solid #d1d5db; border-radius:999px;
-                     color:var(--blue); font-size:13px; padding:4px 12px; cursor:pointer; }
-  #result { margin-top:24px; display:none; }
-  .verdict { border-radius:12px; padding:20px; background:var(--card);
-             border-left:6px solid var(--muted); }
-  .verdict.REAL { border-color:var(--green); }
-  .verdict.RISKY { border-color:var(--amber); }
-  .verdict.SKIP { border-color:var(--red); }
-  .verdict.PARTIAL { border-color:var(--blue); }
-  .verdict h2 { margin:0; font-size:32px; letter-spacing:1px; }
-  .verdict.REAL h2 { color:var(--green); }
-  .verdict.RISKY h2 { color:var(--amber); }
-  .verdict.SKIP h2 { color:var(--red); }
-  .verdict.PARTIAL h2 { color:var(--blue); }
-  .verdict .score { color:var(--muted); margin-top:2px; }
-  .verdict .memo { margin:12px 0 0; line-height:1.5; }
-  table { width:100%; border-collapse:collapse; margin-top:16px;
-          background:var(--card); border-radius:12px; overflow:hidden; }
-  td, th { padding:10px 12px; text-align:left; font-size:14px;
-           border-bottom:1px solid #e5e7eb; vertical-align:top; }
-  tr:last-child td { border-bottom:0; }
-  td.src { color:var(--muted); font-size:12px; white-space:nowrap; }
-  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; }
-  .dot.ok { background:var(--green); } .dot.warn { background:var(--amber); }
-  .dot.bad { background:var(--red); } .dot.info { background:var(--blue); }
-  h2.sec { font-size:24px; margin:0; text-align:center; }
-  .sec-head { text-align:center; margin:44px 0 4px; }
-  .sec-head p { color:var(--muted); margin:6px 0 0; }
-  .tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:16px; }
-  .tile { background:var(--card); border-radius:12px; padding:14px 16px; }
-  .tile .num { font-size:20px; font-weight:700; overflow-wrap:anywhere;
-               font-variant-numeric:tabular-nums; }
-  .tile .lbl { font-size:11px; color:var(--muted); margin-top:2px;
-              text-transform:uppercase; letter-spacing:1px; }
-  td.num, th.num { font-variant-numeric:tabular-nums; text-align:right; }
-  .pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px;
-          border:1px solid #d1d5db; color:var(--muted); margin-left:6px;
-          vertical-align:middle; }
-  .up { color:var(--green); font-weight:600; }
-  .down { color:var(--red); font-weight:600; }
-  .flat { color:var(--muted); }
-  .steps { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:12px;
-           align-items:stretch; margin-top:16px; }
-  .step { background:var(--card); border-radius:12px; padding:16px; }
-  .step .n { display:inline-block; width:28px; height:28px; border-radius:50%;
-             background:var(--grad); color:#fff; font-weight:700; text-align:center;
-             line-height:28px; font-size:14px; margin-bottom:8px; }
-  .step h3 { margin:0 0 4px; font-size:15px; }
-  .step p { margin:0; color:var(--muted); font-size:13px; line-height:1.5; }
-  .arrow { align-self:center; color:var(--muted); font-size:20px; }
-  .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:16px; }
-  .card { background:var(--card); border-radius:12px; padding:16px; }
-  .card .tag { font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
-  .card h3 { margin:6px 0 4px; font-size:15px; }
-  .card p { margin:0; color:var(--muted); font-size:13px; line-height:1.5; }
-  @media (max-width:900px) {
-    .cards { grid-template-columns:repeat(2,1fr); }
-  }
-  @media (max-width:640px) {
-    .tiles { grid-template-columns:repeat(2,1fr); }
-    .cards { grid-template-columns:1fr; }
-    .steps { grid-template-columns:1fr; }
-    .arrow { transform:rotate(90deg); justify-self:center; }
-  }
-  .chart-wrap { background:var(--card); border-radius:12px; padding:16px;
-                margin-top:16px; }
-  .chart-wrap .chg { font-size:14px; color:var(--muted); }
-  td.addr, td.mint { font-family:ui-monospace,monospace; font-size:13px; }
-  .bar { display:inline-block; height:8px; border-radius:4px;
-         background:var(--blue); vertical-align:middle; margin-right:6px; }
-  .feed button { background:none; border:0; color:var(--blue); font-size:13px;
-                 padding:0; cursor:pointer; font-weight:600; }
-  #fresh { margin-top:32px; text-align:center; }
-  #fresh table { text-align:left; }
-  #fresh p.sub { margin-bottom:8px; }
-  #error { margin-top:16px; color:var(--red); display:none; }
-  .loading { margin-top:16px; color:var(--muted); display:none; }
-  footer { margin-top:32px; color:var(--muted); font-size:12px; line-height:1.6; }
-  footer a { color:var(--blue); }
-  .verdict, table, .tile, .step, .card, .chart-wrap {
-    border:1px solid #e5e7eb; box-shadow:0 1px 3px rgba(17,24,39,.06); }
-</style>
+<link rel="stylesheet" href="/static/tailwind.css">
 </head>
 <body>
 <div class="bg-decor" aria-hidden="true">
@@ -182,115 +70,121 @@
     <rect width="1200" height="800" fill="url(#ringCore)"/>
   </svg>
 </div>
-<main>
-  <h1>🐕 <span class="grad">Token Watchdog</span></h1>
-  <p class="sub">Paste a Solana token address. The agent checks live market data
+<main class="relative z-10 mx-auto max-w-[960px] px-4 pt-8 pb-16">
+  <h1 class="m-0 mb-1 font-display text-[30px] font-extrabold leading-tight tracking-[-0.02em]">🐕 <span class="text-grad">Token Watchdog</span></h1>
+  <p class="m-0 mb-6 text-[15px] leading-relaxed text-muted">Paste a Solana token address. The agent checks live market data
   (CoinGecko API) and the chain itself (Solana RPC), then gives a verdict:
-  <b>REAL</b> / <b>RISKY</b> / <b>SKIP</b> — with every number traceable to its source.</p>
+  <b class="font-semibold text-ink">REAL</b> / <b class="font-semibold text-ink">RISKY</b> / <b class="font-semibold text-ink">SKIP</b> — with every number traceable to its source.</p>
 
-  <div class="hero-stats">
-    <div class="stat"><b>8</b><span>live checks per verdict</span></div>
-    <div class="stat"><b>4</b><span>data sources</span></div>
-    <div class="stat"><b>500K</b><span>CoinGecko API calls</span></div>
+  <div class="my-5 flex flex-wrap gap-9">
+    <div><b class="font-display text-[22px] font-extrabold tabular-nums">8</b><span class="mt-0.5 block text-[11px] uppercase tracking-[1px] text-muted">live checks per verdict</span></div>
+    <div><b class="font-display text-[22px] font-extrabold tabular-nums">4</b><span class="mt-0.5 block text-[11px] uppercase tracking-[1px] text-muted">data sources</span></div>
+    <div><b class="font-display text-[22px] font-extrabold tabular-nums">500K</b><span class="mt-0.5 block text-[11px] uppercase tracking-[1px] text-muted">CoinGecko API calls</span></div>
   </div>
 
-  <form id="form">
-    <input id="mint" type="text" placeholder="Solana mint address, e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+  <form id="form" class="flex gap-2">
+    <input id="mint" class="field" type="text" placeholder="Solana mint address, e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
            autocomplete="off" spellcheck="false">
-    <button id="go" type="submit">Check token</button>
+    <button id="go" type="submit" class="btn-primary">Check token</button>
   </form>
-  <p class="examples">Try:
-    <button type="button" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button> ·
-    <button type="button" data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</button> ·
-    <button type="button" data-mint="So11111111111111111111111111111111111111112">wSOL</button>
+  <p class="examples mt-2.5 text-[13px] text-muted">Try:
+    <button type="button" class="chip" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button> ·
+    <button type="button" class="chip" data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</button> ·
+    <button type="button" class="chip" data-mint="So11111111111111111111111111111111111111112">wSOL</button>
   </p>
 
-  <p class="loading" id="loading">Checking market data + chain…</p>
-  <p id="error"></p>
+  <p class="mt-4 text-muted" id="loading" style="display:none">Checking market data + chain…</p>
+  <p id="error" class="mt-4 text-skip" style="display:none"></p>
 
-  <div id="result">
+  <div id="result" class="mt-6" style="display:none">
     <div class="verdict" id="verdictCard">
-      <h2 id="verdictWord">—</h2>
+      <h2 id="verdictWord" class="font-display font-extrabold">—</h2>
       <div class="score" id="verdictScore"></div>
       <p class="memo" id="verdictMemo"></p>
     </div>
-    <div id="tiles" class="tiles" style="display:none"></div>
-    <table>
-      <thead><tr><th></th><th>Check</th><th>Value</th><th>Source</th></tr></thead>
-      <tbody id="checks"></tbody>
-    </table>
+    <div id="tiles" class="mt-4 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4" style="display:none"></div>
+    <div class="surface mt-4 overflow-x-auto">
+      <table class="tbl">
+        <thead><tr><th></th><th>Check</th><th>Value</th><th>Source</th></tr></thead>
+        <tbody id="checks"></tbody>
+      </table>
+    </div>
 
     <div id="extras" style="display:none">
-      <div id="chartWrap" class="chart-wrap" style="display:none">
-        <div><b>Price — last 24h</b> <span class="chg" id="chartChg"></span></div>
-        <div id="chartSvg" style="margin-top:8px"></div>
+      <div id="chartWrap" class="surface mt-4 p-4" style="display:none">
+        <div><b>Price — last 24h</b> <span class="text-sm text-muted" id="chartChg"></span></div>
+        <div id="chartSvg" class="mt-2"></div>
       </div>
       <div id="holdersWrap" style="display:none">
-        <h2 class="sec" style="margin-top:28px">Top <span class="grad">holders</span></h2>
-        <table>
-          <thead><tr><th>#</th><th>Holder</th><th>Share</th><th>Value</th></tr></thead>
-          <tbody id="holders"></tbody>
-        </table>
+        <h2 class="mt-7 text-center font-display text-2xl font-extrabold tracking-[-0.02em]">Top <span class="text-grad">holders</span></h2>
+        <div class="surface mt-4 overflow-x-auto">
+          <table class="tbl">
+            <thead><tr><th>#</th><th>Holder</th><th>Share</th><th>Value</th></tr></thead>
+            <tbody id="holders"></tbody>
+          </table>
+        </div>
       </div>
       <div id="bubblesWrap" style="display:none">
-        <h2 class="sec" style="margin-top:28px">Holder <span class="grad">bubbles</span></h2>
-        <p style="text-align:center; color:var(--muted); font-size:13px; margin:4px 0 0">Circle size = share of supply · red ring = insider-linked wallet (RugCheck)</p>
-        <div id="bubbleSvg" style="margin-top:12px"></div>
+        <h2 class="mt-7 text-center font-display text-2xl font-extrabold tracking-[-0.02em]">Holder <span class="text-grad">bubbles</span></h2>
+        <p class="mt-1 text-center text-[13px] text-muted">Circle size = share of supply · red ring = insider-linked wallet (RugCheck)</p>
+        <div id="bubbleSvg" class="mt-3"></div>
       </div>
     </div>
   </div>
 
-  <section class="sec-head">
-    <h2 class="sec">How it <span class="grad">works</span></h2>
-    <p>Three steps. Every number traceable to its source.</p>
+  <section class="mt-11 text-center">
+    <h2 class="font-display text-2xl font-extrabold tracking-[-0.02em]">How it <span class="text-grad">works</span></h2>
+    <p class="mt-1.5 text-muted">Three steps. Every number traceable to its source.</p>
   </section>
-  <div class="steps">
-    <div class="step"><div class="n">1</div><h3>Paste a mint</h3>
-      <p>Any Solana token address — or tap a fresh pool below.</p></div>
-    <div class="arrow">→</div>
-    <div class="step"><div class="n">2</div><h3>Agent checks live</h3>
-      <p>CoinGecko market data, Solana RPC, RugCheck and Jupiter — in parallel.</p></div>
-    <div class="arrow">→</div>
-    <div class="step"><div class="n">3</div><h3>Verdict + evidence</h3>
-      <p>REAL, RISKY or SKIP with a score — and every check listed with its source.</p></div>
+  <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-stretch">
+    <div class="surface p-4"><div class="step-num">1</div><h3 class="mb-1 text-[15px] font-bold">Paste a mint</h3>
+      <p class="m-0 text-[13px] leading-relaxed text-muted">Any Solana token address — or tap a fresh pool below.</p></div>
+    <div class="rotate-90 justify-self-center text-xl text-muted md:rotate-0 md:self-center">→</div>
+    <div class="surface p-4"><div class="step-num">2</div><h3 class="mb-1 text-[15px] font-bold">Agent checks live</h3>
+      <p class="m-0 text-[13px] leading-relaxed text-muted">CoinGecko market data, Solana RPC, RugCheck and Jupiter — in parallel.</p></div>
+    <div class="rotate-90 justify-self-center text-xl text-muted md:rotate-0 md:self-center">→</div>
+    <div class="surface p-4"><div class="step-num">3</div><h3 class="mb-1 text-[15px] font-bold">Verdict + evidence</h3>
+      <p class="m-0 text-[13px] leading-relaxed text-muted">REAL, RISKY or SKIP with a score — and every check listed with its source.</p></div>
   </div>
 
-  <section class="sec-head">
-    <h2 class="sec">What it <span class="grad">checks</span></h2>
-    <p>Eight live checks behind every verdict. Nothing is guessed.</p>
+  <section class="mt-11 text-center">
+    <h2 class="font-display text-2xl font-extrabold tracking-[-0.02em]">What it <span class="text-grad">checks</span></h2>
+    <p class="mt-1.5 text-muted">Eight live checks behind every verdict. Nothing is guessed.</p>
   </section>
-  <div class="cards">
-    <div class="card"><div class="tag">Solana RPC</div><h3>Mint authority</h3>
-      <p>Can the dev mint more tokens out of thin air? Revoked is safe.</p></div>
-    <div class="card"><div class="tag">Solana RPC</div><h3>Freeze authority</h3>
-      <p>Can anyone freeze your tokens? Revoked means no one can.</p></div>
-    <div class="card"><div class="tag">CoinGecko API</div><h3>Top holders</h3>
-      <p>How much of the supply the top 10 wallets control — and who they are.</p></div>
-    <div class="card"><div class="tag">CoinGecko API</div><h3>Liquidity</h3>
-      <p>Real pool depth and 24h volume — can you actually sell?</p></div>
-    <div class="card"><div class="tag">RugCheck</div><h3>LP lock</h3>
-      <p>How much liquidity is locked, and by how many lockers.</p></div>
-    <div class="card"><div class="tag">Jupiter</div><h3>Sell simulation</h3>
-      <p>A real $1 sell quote — if no route exists, the token may be unsellable.</p></div>
-    <div class="card"><div class="tag">RugCheck</div><h3>Creator wallet</h3>
-      <p>Who launched it, and how much of the supply they still hold.</p></div>
-    <div class="card"><div class="tag">RugCheck</div><h3>Insider network</h3>
-      <p>Linked wallets moving together — how much supply they control.</p></div>
+  <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="surface p-4"><div class="card-tag">Solana RPC</div><h3 class="mb-1 mt-1.5 text-[15px] font-bold">Mint authority</h3>
+      <p class="m-0 text-[13px] leading-relaxed text-muted">Can the dev mint more tokens out of thin air? Revoked is safe.</p></div>
+    <div class="surface p-4"><div class="card-tag">Solana RPC</div><h3 class="mb-1 mt-1.5 text-[15px] font-bold">Freeze authority</h3>
+      <p class="m-0 text-[13px] leading-relaxed text-muted">Can anyone freeze your tokens? Revoked means no one can.</p></div>
+    <div class="surface p-4"><div class="card-tag">CoinGecko API</div><h3 class="mb-1 mt-1.5 text-[15px] font-bold">Top holders</h3>
+      <p class="m-0 text-[13px] leading-relaxed text-muted">How much of the supply the top 10 wallets control — and who they are.</p></div>
+    <div class="surface p-4"><div class="card-tag">CoinGecko API</div><h3 class="mb-1 mt-1.5 text-[15px] font-bold">Liquidity</h3>
+      <p class="m-0 text-[13px] leading-relaxed text-muted">Real pool depth and 24h volume — can you actually sell?</p></div>
+    <div class="surface p-4"><div class="card-tag">RugCheck</div><h3 class="mb-1 mt-1.5 text-[15px] font-bold">LP lock</h3>
+      <p class="m-0 text-[13px] leading-relaxed text-muted">How much liquidity is locked, and by how many lockers.</p></div>
+    <div class="surface p-4"><div class="card-tag">Jupiter</div><h3 class="mb-1 mt-1.5 text-[15px] font-bold">Sell simulation</h3>
+      <p class="m-0 text-[13px] leading-relaxed text-muted">A real $1 sell quote — if no route exists, the token may be unsellable.</p></div>
+    <div class="surface p-4"><div class="card-tag">RugCheck</div><h3 class="mb-1 mt-1.5 text-[15px] font-bold">Creator wallet</h3>
+      <p class="m-0 text-[13px] leading-relaxed text-muted">Who launched it, and how much of the supply they still hold.</p></div>
+    <div class="surface p-4"><div class="card-tag">RugCheck</div><h3 class="mb-1 mt-1.5 text-[15px] font-bold">Insider network</h3>
+      <p class="m-0 text-[13px] leading-relaxed text-muted">Linked wallets moving together — how much supply they control.</p></div>
   </div>
 
-  <section id="fresh">
-    <h2 class="sec">Fresh on <span class="grad">Solana</span></h2>
-    <p class="sub">Newest pools on CoinGecko — tap Check to run the verdict on one.</p>
-    <p class="loading" id="freshLoading">Loading newest pools…</p>
-    <p id="freshError" style="color:var(--red); display:none"></p>
-    <table class="feed" id="freshTable" style="display:none">
-      <thead><tr><th>#</th><th>Pool</th><th>Age</th><th class="num">Market cap</th><th class="num">24h</th><th class="num">24h volume</th><th class="num">Liquidity</th><th></th></tr></thead>
-      <tbody id="freshBody"></tbody>
-    </table>
+  <section id="fresh" class="mt-8 text-center">
+    <h2 class="font-display text-2xl font-extrabold tracking-[-0.02em]">Fresh on <span class="text-grad">Solana</span></h2>
+    <p class="mb-2 mt-1.5 text-muted">Newest pools on CoinGecko — tap Check to run the verdict on one.</p>
+    <p class="mt-4 text-muted" id="freshLoading" style="display:none">Loading newest pools…</p>
+    <p id="freshError" class="mt-4 text-skip" style="display:none"></p>
+    <div id="freshTableWrap" class="surface mt-2 overflow-x-auto" style="display:none">
+      <table class="tbl feed text-left" id="freshTable" style="display:none">
+        <thead><tr><th>#</th><th>Pool</th><th>Age</th><th class="num">Market cap</th><th class="num">24h</th><th class="num">24h volume</th><th class="num">Liquidity</th><th></th></tr></thead>
+        <tbody id="freshBody"></tbody>
+      </table>
+    </div>
   </section>
 
-  <footer>
-    Market data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a>.
+  <footer class="mt-8 text-xs leading-relaxed text-muted">
+    Market data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener" class="text-brand hover:underline">CoinGecko API</a>.
     On-chain data from Solana RPC. Built for the Long Tail hackathon
     (CoinGecko × Superteam, 1–15 Dec 2026), AI Agents track.
     This is a research tool, not financial advice.
@@ -458,6 +352,7 @@ async function loadFresh() {
   const loadingEl = document.getElementById('freshLoading');
   const errEl = document.getElementById('freshError');
   const tableEl = document.getElementById('freshTable');
+  const wrapEl = document.getElementById('freshTableWrap');
   try {
     const r = await fetch('/api/new-pools');
     const data = await r.json();
@@ -473,7 +368,7 @@ async function loadFresh() {
       const name = esc(p.name || truncAddr(p.mint));
       const badge = p.launchpad ? `<span class="pill">${esc(p.launchpad)}</span>` : '';
       return `<tr><td>${i + 1}</td><td><div><b>${name}</b>${badge}</div>` +
-        `<div class="mint" style="color:var(--muted)">${esc(truncAddr(p.mint))}</div></td>` +
+        `<div class="mint" style="color:#6b7280">${esc(truncAddr(p.mint))}</div></td>` +
         `<td>${ageLabel(p.pool_created_at)}</td>` +
         `<td class="num">${money(p.market_cap_usd)}</td>` +
         `<td class="num">${chg}</td>` +
@@ -482,6 +377,7 @@ async function loadFresh() {
         `<td><button type="button" data-mint="${esc(p.mint)}">Check →</button></td></tr>`;
     }).join('');
     loadingEl.style.display = 'none';
+    wrapEl.style.display = 'block';
     tableEl.style.display = 'table';
     document.querySelectorAll('#freshBody button').forEach(b => {
       b.addEventListener('click', () => {
@@ -492,6 +388,7 @@ async function loadFresh() {
     });
   } catch (err) {
     loadingEl.style.display = 'none';
+    wrapEl.style.display = 'none';
     errEl.textContent = 'Fresh pools unavailable: ' + err.message;
     errEl.style.display = 'block';
   }

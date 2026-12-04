@@ -125,7 +125,12 @@ depend on any third-party indexer:
 cp .env.example .env
 # edit .env and paste your COINGECKO_API_KEY
 
-# 3. Run (Python 3.10+, no dependencies — stdlib only):
+# 3. Build the frontend CSS (Tailwind v4, local CLI — no CDN):
+#    edit src/input.css, then rebuild the committed static file:
+./node_modules/.bin/tailwindcss -i ./src/input.css -o ./static/tailwind.css
+#    (first time only: npm install -D @tailwindcss/cli)
+
+# 4. Run (Python 3.10+, no dependencies — stdlib only):
 python3 server.py
 # open http://localhost:8000
 ```

@@ -104,6 +104,17 @@ class Handler(BaseHTTPRequestHandler):
                     return
             self._send(404, json.dumps({"error": "not found"}))
             return
+        if parsed.path.startswith("/static/"):
+            # Built Tailwind CSS (committed). Only .css under static/.
+            name = os.path.basename(parsed.path)
+            if name.endswith(".css"):
+                path = os.path.join(BASE_DIR, "static", name)
+                if os.path.isfile(path):
+                    with open(path, "rb") as f:
+                        self._send(200, f.read(), "text/css; charset=utf-8")
+                    return
+            self._send(404, json.dumps({"error": "not found"}))
+            return
         self._send(404, json.dumps({"error": "not found"}))
 
 

@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+/* Token Watchdog design tokens — one source of truth.
+   Light theme: white bg, ink text, muted secondary text.
+   Purple gradient #7c3aed → #a78bfa (title, Check button, top hairline).
+   Status: REAL #059669 · RISKY #d97706 · SKIP #e11d48 · info #7c5cf6. */
+@theme {
+  --color-ink: #111827;
+  --color-muted: #6b7280;
+  --color-line: #e5e7eb;
+  --color-brand: #7c5cf6;
+  --color-brand-deep: #7c3aed;
+  --color-brand-light: #a78bfa;
+  --color-real: #059669;
+  --color-risky: #d97706;
+  --color-skip: #e11d48;
+  --font-display: "Archivo", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  @font-face {
+    font-family: "Inter";
+    src: url("/fonts/Inter-var.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Archivo";
+    src: url("/fonts/Archivo-var.woff2") format("woff2");
+    font-weight: 100 900;
+    font-stretch: 62% 125%;
+    font-display: swap;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: #fff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* 4px purple-gradient hairline at the very top of the page. */
+  body::before {
+    content: "";
+    display: block;
+    height: 4px;
+    background: linear-gradient(135deg, #7c3aed, #a78bfa);
+  }
+  ::selection { background: #ede9fe; }
+}
+
+@layer components {
+  /* ---- One card style for the whole page ---- */
+  .surface {
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.06);
+  }
+
+  /* ---- Gradient keyword (titles, section headers) ---- */
+  .text-grad {
+    background: linear-gradient(135deg, #7c3aed, #a78bfa);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ---- Primary action: gradient pill button ---- */
+  .btn-primary {
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #7c3aed, #a78bfa);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: box-shadow 0.15s ease, filter 0.15s ease;
+  }
+  .btn-primary:hover { filter: brightness(1.06); box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35); }
+  .btn-primary:disabled { opacity: 0.5; cursor: wait; }
+  .btn-primary:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+
+  /* ---- Mint input ---- */
+  .field {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #d1d5db;
+    background: #fff;
+    color: var(--color-ink);
+    font-size: 15px;
+    font-family: var(--font-mono);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .field::placeholder { color: #9ca3af; }
+  .field:focus { outline: none; border-color: var(--color-brand); box-shadow: 0 0 0 3px rgba(124, 92, 246, 0.18); }
+
+  /* ---- Example chips (BONK / USDC / wSOL) ---- */
+  .chip {
+    background: none;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    color: var(--color-brand);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 12px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .chip:hover { border-color: var(--color-brand); background: #f5f3ff; }
+  .chip:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+
+  /* ---- Verdict card (className is swapped by JS: "verdict REAL" etc.) ---- */
+  .verdict {
+    border-radius: 12px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-left: 6px solid var(--color-muted);
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.06);
+  }
+  .verdict.REAL { border-left-color: var(--color-real); }
+  .verdict.RISKY { border-left-color: var(--color-risky); }
+  .verdict.SKIP { border-left-color: var(--color-skip); }
+  .verdict.PARTIAL { border-left-color: var(--color-brand); }
+  .verdict h2 { margin: 0; font-size: 32px; letter-spacing: -0.02em; }
+  .verdict.REAL h2 { color: var(--color-real); }
+  .verdict.RISKY h2 { color: var(--color-risky); }
+  .verdict.SKIP h2 { color: var(--color-skip); }
+  .verdict.PARTIAL h2 { color: var(--color-brand); }
+  .verdict .score { color: var(--color-muted); margin-top: 2px; }
+  .verdict .memo { margin: 12px 0 0; line-height: 1.5; }
+
+  /* ---- Tables (checks, holders, fresh feed) ---- */
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th, .tbl td {
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 14px;
+    border-bottom: 1px solid var(--color-line);
+    vertical-align: top;
+  }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl thead th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-muted);
+    font-weight: 600;
+  }
+  .tbl tbody tr { transition: background 0.12s ease; }
+  .tbl tbody tr:hover { background: #faf9ff; }
+  .tbl td.num, .tbl th.num { font-variant-numeric: tabular-nums; text-align: right; }
+  .tbl td.src { color: var(--color-muted); font-size: 12px; white-space: nowrap; }
+  .tbl td.addr, .tbl td.mint { font-family: var(--font-mono); font-size: 13px; }
+
+  /* ---- Status dots (check table, rendered by JS) ---- */
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+  .dot.ok { background: var(--color-real); }
+  .dot.warn { background: var(--color-risky); }
+  .dot.bad { background: var(--color-skip); }
+  .dot.info { background: var(--color-brand); }
+
+  /* ---- Key-number tiles (rendered by JS into #tiles) ---- */
+  .tile { background: #fff; border: 1px solid var(--color-line); border-radius: 12px;
+          padding: 14px 16px; box-shadow: 0 1px 3px rgba(17, 24, 39, 0.06); }
+  .tile .num { font-size: 20px; font-weight: 700; overflow-wrap: anywhere;
+               font-variant-numeric: tabular-nums; }
+  .tile .lbl { font-size: 11px; color: var(--color-muted); margin-top: 2px;
+               text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ---- Pills, deltas, holder bars (rendered by JS) ---- */
+  .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px;
+          border: 1px solid #d1d5db; color: var(--color-muted); margin-left: 6px;
+          vertical-align: middle; }
+  .up { color: var(--color-real); font-weight: 600; }
+  .down { color: var(--color-skip); font-weight: 600; }
+  .flat { color: var(--color-muted); }
+  .bar { display: inline-block; height: 8px; border-radius: 4px;
+         background: var(--color-brand); vertical-align: middle; margin-right: 6px; }
+
+  /* ---- "How it works" step number ---- */
+  .step-num {
+    display: inline-flex;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7c3aed, #a78bfa);
+    color: #fff; font-weight: 700; font-size: 14px;
+    align-items: center; justify-content: center;
+    margin-bottom: 8px;
+  }
+
+  /* ---- Micro uppercase label on "What it checks" cards ---- */
+  .card-tag { font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+              color: var(--color-muted); font-weight: 600; }
+
+  /* ---- Fresh feed Check buttons (rendered by JS) ---- */
+  .feed button {
+    background: none; border: 0; color: var(--color-brand);
+    font-size: 13px; padding: 0; cursor: pointer; font-weight: 600;
+    white-space: nowrap;
+  }
+  .feed button:hover { text-decoration: underline; }
+  .feed button:focus-visible { outline: 2px solid #7c3aed; outline-offset: 2px; }
+
+  /* ---- Background decor: dense concentric blue rings (kept from v5) ---- */
+  .bg-decor { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .bg-decor svg { width: 100%; height: 100%; display: block; }
+}
