@@ -55,6 +55,11 @@
 
   <div id="result" class="mt-2" style="display:none">
     <div class="verdict" id="verdictCard">
+      <div id="tokenLine" class="flex flex-wrap items-baseline gap-x-3 gap-y-1" style="display:none">
+        <span id="tokenSymbol" class="font-display text-[28px] font-extrabold tracking-[-0.02em] text-white"></span>
+        <span id="tokenName" class="text-muted"></span>
+        <span id="tokenMint" class="font-mono text-[13px] text-muted"></span>
+      </div>
       <h2 id="verdictWord" class="font-display font-extrabold">—</h2>
       <div class="score" id="verdictScore"></div>
       <p class="memo" id="verdictMemo"></p>
@@ -239,6 +244,20 @@ form.addEventListener('submit', async (e) => {
     if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
     const card = document.getElementById('verdictCard');
     card.className = 'verdict ' + data.verdict;
+    // Token identity, straight from CoinGecko (symbol + name as listed
+    // there); falls back to the mint address when CoinGecko has no record.
+    const sym = (data.symbol || '').trim();
+    const nm = (data.name || '').trim();
+    // CoinGecko sometimes returns the same string for symbol and name
+    // (e.g. Bonk/Bonk) — show the name only when it actually differs.
+    const shownName = (nm && sym &&
+      nm.toLowerCase() !== sym.toLowerCase()) ? nm : '';
+    document.getElementById('tokenSymbol').textContent =
+      sym || 'Unknown token';
+    document.getElementById('tokenName').textContent = shownName;
+    document.getElementById('tokenMint').textContent =
+      data.mint.slice(0, 4) + '…' + data.mint.slice(-4);
+    document.getElementById('tokenLine').style.display = 'flex';
     document.getElementById('verdictWord').textContent = data.verdict;
     document.getElementById('verdictScore').textContent =
       'Score ' + data.score + '/100 · ' + (data.market_available
