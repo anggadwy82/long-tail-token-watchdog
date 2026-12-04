@@ -10,13 +10,15 @@
 <div class="bg-glow" aria-hidden="true"></div>
 
 <header class="site-header">
-  <div class="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between px-4">
+  <div class="header-bar mx-auto flex max-w-[1320px] items-center justify-between px-4">
     <a href="#" class="flex items-center gap-2 font-display text-[20px] font-extrabold tracking-[-0.01em] text-white">🐶 Token Watchdog</a>
-    <nav class="nav-pill hidden md:flex">
-      <a class="active" href="#check">Check</a>
-      <a href="#fresh">Fresh</a>
-      <a href="#how">How it works</a>
-    </nav>
+    <div class="header-checks" id="headerChecks">
+      <div class="checks-pills" id="checksPills"></div>
+      <div class="checks-more">
+        <button type="button" class="check-pill more-pill" id="moreBtn" aria-haspopup="true" aria-expanded="false" disabled>More <span class="chev">▾</span></button>
+        <div class="checks-dropdown" id="moreDropdown" role="menu" hidden></div>
+      </div>
+    </div>
     <button type="button" class="btn-outline" onclick="document.getElementById('check').scrollIntoView({behavior:'smooth'});document.getElementById('mint').focus()">Check token</button>
   </div>
 </header>
@@ -115,13 +117,10 @@
     </div>
   </section>
 
-  <div id="result" class="mt-2" style="display:none">
+  <div id="result" class="mt-2">
     <div id="tiles" class="mt-4 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4" style="display:none"></div>
-    <div class="surface mt-4 overflow-x-auto">
-      <table class="tbl">
-        <thead><tr><th></th><th>Check</th><th>Value</th><th>Source</th></tr></thead>
-        <tbody id="checks"></tbody>
-      </table>
+    <div class="check-detail surface" id="checkDetail">
+      <p class="check-empty">Paste a mint and check to see the details.</p>
     </div>
 
     <div id="extras" style="display:none">
@@ -198,6 +197,11 @@
   </section>
 
   <footer class="mt-12 text-xs leading-relaxed text-muted">
+    <nav class="footer-nav" aria-label="Site sections">
+      <a href="#check">Check</a>
+      <a href="#fresh">Fresh</a>
+      <a href="#how">How it works</a>
+    </nav>
     Market data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener" class="text-link hover:underline">CoinGecko API</a>.
     On-chain data from Solana RPC. Built for the Long Tail hackathon
     (CoinGecko × Superteam, 1–15 Dec 2026), AI Agents track.
@@ -210,7 +214,6 @@ const input = document.getElementById('mint');
 const go = document.getElementById('go');
 const loading = document.getElementById('loading');
 const errorEl = document.getElementById('error');
-const resultEl = document.getElementById('result');
 const extrasEl = document.getElementById('extras');
 const liveRow = document.getElementById('liveRow');
 const verdictMark = document.getElementById('verdictMark');
@@ -280,6 +283,173 @@ function bubbleChart(holders) {
     `aria-label="Top holder bubbles">${parts.join('')}</svg>`;
 }
 
+// ---- Checks menu: 5 main pills + More dropdown, one detail card ----
+// The old 11-row table became a menu. The 5 pills are the checks that
+// decide the verdict (each can cut the score: mint −40, freeze −25,
+// top-10 −20, liquidity −15, sell −10); the other 6 live under More.
+// Clicking a pill shows that check's value + source + what it means.
+// Pills carry the check's status dot, so a warn is visible at a glance.
+const CHECK_DEFS = [
+  { key: 'mint', labels: ['Mint authority'], short: 'Mint authority',
+    blurb: 'Can the dev mint more tokens out of thin air? Revoked is safe.' },
+  { key: 'freeze', labels: ['Freeze authority'], short: 'Freeze authority',
+    blurb: 'Can anyone freeze your tokens? Revoked means no one can.' },
+  { key: 'liquidity', labels: ['Top pool liquidity'], short: 'Top pool liquidity',
+    blurb: 'Real pool depth and 24h volume — can you actually sell?' },
+  { key: 'top10', labels: ['Top-10 holders', 'Top-10 holders (CoinGecko)'], short: 'Top-10 holders',
+    blurb: 'How much of the supply the top 10 wallets control — and who they are.' },
+  { key: 'sell', labels: ['Sell simulation'], short: 'Sell simulation',
+    blurb: 'A real $1 sell quote — if no route exists, the token may be unsellable.' },
+  { key: 'price', labels: ['Price (USD)'], short: 'Price (USD)', more: true,
+    blurb: 'Live USD price per token, from CoinGecko.' },
+  { key: 'mcap', labels: ['Market cap'], short: 'Market cap', more: true,
+    blurb: 'Total value of all tokens in circulation.' },
+  { key: 'vol', labels: ['Volume 24h'], short: 'Volume 24h', more: true,
+    blurb: 'How much was traded in the last 24 hours.' },
+  { key: 'lplock', labels: ['LP lock'], short: 'LP lock', more: true,
+    blurb: 'How much liquidity is locked, and by how many lockers.' },
+  { key: 'creator', labels: ['Creator holding'], short: 'Creator holding', more: true,
+    blurb: 'Who launched it, and how much of the supply they still hold.' },
+  { key: 'insider', labels: ['Insider network'], short: 'Insider network', more: true,
+    blurb: 'Linked wallets moving together — how much supply they control.' },
+];
+const MAIN_DEFS = CHECK_DEFS.filter(d => !d.more);
+const MORE_DEFS = CHECK_DEFS.filter(d => d.more);
+const checksPillsEl = document.getElementById('checksPills');
+const moreBtn = document.getElementById('moreBtn');
+const moreDropdown = document.getElementById('moreDropdown');
+const checkDetailEl = document.getElementById('checkDetail');
+let checkData = null;    // last data.checks array, or null before any check
+let extraDefs = [];      // fallback rows the API adds (e.g. "Market data")
+let activeCheckKey = null;
+
+function findCheckDef(key) {
+  return CHECK_DEFS.find(d => d.key === key) ||
+    extraDefs.find(d => d.key === key) || null;
+}
+function findCheckRow(def) {
+  return checkData ? checkData.find(c => def.labels.includes(c.label)) : null;
+}
+function pillHtml(d, row) {
+  return `<button type="button" class="check-pill" data-key="${d.key}"${row ? '' : ' disabled'}>` +
+    `<span class="dot${row ? ' ' + row.status : ''}"></span>${esc(d.short)}</button>`;
+}
+function renderChecksMenu() {
+  checksPillsEl.innerHTML = MAIN_DEFS.map(d => pillHtml(d, null)).join('');
+  moreDropdown.innerHTML = MORE_DEFS.map(d => pillHtml(d, null)).join('');
+  checksPillsEl.querySelectorAll('button').forEach(b =>
+    b.addEventListener('click', () => selectCheck(b.dataset.key, { scroll: true })));
+  moreDropdown.querySelectorAll('button').forEach(b =>
+    b.addEventListener('click', () => { selectCheck(b.dataset.key, { scroll: true }); closeMore(); }));
+}
+function selectCheck(key, opts) {
+  const def = findCheckDef(key);
+  const row = def && findCheckRow(def);
+  if (!def || !row) return;
+  activeCheckKey = key;
+  checksPillsEl.querySelectorAll('button').forEach(b =>
+    b.classList.toggle('active', b.dataset.key === key));
+  moreBtn.classList.toggle('active', !!def.more);
+  moreDropdown.querySelectorAll('button').forEach(b =>
+    b.classList.toggle('active', b.dataset.key === key));
+  checkDetailEl.innerHTML =
+    `<div class="cd-head"><span class="dot ${row.status}"></span>` +
+    `<h3>${esc(row.label)}</h3><span class="cd-src">${esc(row.source)}</span></div>` +
+    `<div class="cd-value">${esc(row.value)}</div>` +
+    `<p class="cd-blurb">${esc(def.blurb)}</p>`;
+  // Only scroll on a real user click, not on the automatic default pick.
+  if (opts && opts.scroll) {
+    checkDetailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+function setChecksData(checks) {
+  checkData = checks || [];
+  // Fallback rows the API can add when data is missing (e.g. "Market data"
+  // when CoinGecko is unreachable) get a dropdown entry so no warn hides.
+  const known = new Set(CHECK_DEFS.flatMap(d => d.labels));
+  extraDefs = checkData.filter(c => !known.has(c.label)).map(c => ({
+    key: 'extra:' + c.label, labels: [c.label], short: c.label, more: true,
+    blurb: c.label === 'Market data' ? 'Market data was unavailable for this check.'
+      : c.label === 'On-chain checks' ? 'On-chain data was unavailable for this check.'
+      : 'Reported by the data source.',
+  }));
+  moreDropdown.innerHTML = [...MORE_DEFS, ...extraDefs].map(d => {
+    const row = checkData.find(c => d.labels.includes(c.label));
+    return pillHtml(d, row || null);
+  }).join('');
+  moreDropdown.querySelectorAll('button').forEach(b =>
+    b.addEventListener('click', () => { selectCheck(b.dataset.key, { scroll: true }); closeMore(); }));
+  checksPillsEl.querySelectorAll('button').forEach(b => {
+    const def = CHECK_DEFS.find(d => d.key === b.dataset.key);
+    const row = def && checkData.find(c => def.labels.includes(c.label));
+    b.disabled = !row;
+    const dot = b.querySelector('.dot');
+    if (dot) dot.className = 'dot' + (row ? ' ' + row.status : '');
+  });
+  moreBtn.disabled = false;
+  // Default: Mint authority (first main pill), else first available check.
+  const first = MAIN_DEFS.find(d => checkData.some(c => d.labels.includes(c.label)))
+    || [...MORE_DEFS, ...extraDefs].find(d => checkData.some(c => d.labels.includes(c.label)));
+  if (first) selectCheck(first.key);
+  else showChecksEmpty();
+}
+function showChecksEmpty(msg) {
+  checkData = null;
+  extraDefs = [];
+  activeCheckKey = null;
+  checksPillsEl.querySelectorAll('button').forEach(b => {
+    b.disabled = true;
+    b.classList.remove('active');
+    const dot = b.querySelector('.dot');
+    if (dot) dot.className = 'dot';
+  });
+  moreBtn.disabled = true;
+  moreBtn.classList.remove('active');
+  closeMore();
+  checkDetailEl.innerHTML =
+    `<p class="check-empty">${esc(msg || 'Paste a mint and check to see the details.')}</p>`;
+}
+function positionMoreDropdown() {
+  // The dropdown is position:fixed (it must escape the header's horizontal
+  // scroll row), so anchor it to the More button's viewport rect, clamped
+  // inside the viewport.
+  const r = moreBtn.getBoundingClientRect();
+  const w = moreDropdown.offsetWidth || 230;
+  let left = r.right - w;
+  left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+  moreDropdown.style.left = left + 'px';
+  moreDropdown.style.top = (r.bottom + 6) + 'px';
+}
+function openMore() {
+  moreDropdown.hidden = false;
+  moreBtn.setAttribute('aria-expanded', 'true');
+  positionMoreDropdown();
+}
+function closeMore() {
+  moreDropdown.hidden = true;
+  moreBtn.setAttribute('aria-expanded', 'false');
+}
+moreBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (moreBtn.disabled) return;
+  if (moreDropdown.hidden) openMore(); else closeMore();
+});
+document.addEventListener('click', (e) => {
+  if (!moreDropdown.hidden && !e.target.closest('.checks-more')) closeMore();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !moreDropdown.hidden) closeMore();
+});
+// Keep the fixed dropdown glued to the More button.
+const headerChecksEl = document.getElementById('headerChecks');
+window.addEventListener('resize', () => {
+  if (!moreDropdown.hidden) positionMoreDropdown();
+});
+headerChecksEl.addEventListener('scroll', () => {
+  if (!moreDropdown.hidden) closeMore();
+});
+renderChecksMenu();
+
 document.querySelectorAll('.examples button').forEach(b => {
   b.addEventListener('click', () => { input.value = b.dataset.mint; form.requestSubmit(); });
 });
@@ -289,7 +459,6 @@ form.addEventListener('submit', async (e) => {
   const mint = input.value.trim();
   if (!mint) return;
   errorEl.style.display = 'none';
-  resultEl.style.display = 'none';
   extrasEl.style.display = 'none';
   liveRow.style.display = 'none';
   verdictMark.style.display = 'none';
@@ -297,6 +466,7 @@ form.addEventListener('submit', async (e) => {
   document.getElementById('verdictWord').textContent = '…';
   loading.style.display = 'block';
   go.disabled = true;
+  showChecksEmpty('Checking market data + chain…');
   try {
     const r = await fetch('/api/check?mint=' + encodeURIComponent(mint));
     const data = await r.json();
@@ -327,9 +497,7 @@ form.addEventListener('submit', async (e) => {
       'Score ' + data.score + '/100 · ' + (data.market_available
         ? 'market + on-chain data' : 'on-chain data only (no CoinGecko key)');
     document.getElementById('verdictMemo').textContent = data.memo.join(' ');
-    document.getElementById('checks').innerHTML = data.checks.map(c =>
-      `<tr><td><span class="dot ${c.status}"></span></td><td>${esc(c.label)}</td>` +
-      `<td>${esc(c.value)}</td><td class="src">${esc(c.source)}</td></tr>`).join('');
+    setChecksData(data.checks || []);
     // Key-number tiles (stats strip, real check data only).
     const tileDefs = [
       ['Price (USD)', 'Price'], ['Market cap', 'Market cap'],
@@ -344,7 +512,6 @@ form.addEventListener('submit', async (e) => {
     }).join('');
     tilesEl.innerHTML = tiles;
     tilesEl.style.display = tiles ? 'grid' : 'none';
-    resultEl.style.display = 'block';
     // 24h chart (only when the token has a CoinGecko coin id).
     const chart = data.chart || {};
     const chartWrap = document.getElementById('chartWrap');
@@ -379,6 +546,7 @@ form.addEventListener('submit', async (e) => {
     }
     extrasEl.style.display = 'block';
   } catch (err) {
+    showChecksEmpty();
     errorEl.textContent = 'Check failed: ' + err.message;
     errorEl.style.display = 'block';
   } finally {
