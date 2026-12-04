@@ -18,6 +18,7 @@
         <button type="button" class="check-pill more-pill" id="moreBtn" aria-haspopup="true" aria-expanded="false" disabled>More <span class="chev">▾</span></button>
         <div class="checks-dropdown" id="moreDropdown" role="menu" hidden></div>
       </div>
+      <button type="button" class="check-pill fresh-pill" id="freshPill">Fresh</button>
     </div>
     <button type="button" class="btn-outline" onclick="document.getElementById('check').scrollIntoView({behavior:'smooth'});document.getElementById('mint').focus()">Check token</button>
   </div>
@@ -128,20 +129,6 @@
         <div><b class="text-white">Price — last 24h</b> <span class="text-sm text-muted" id="chartChg"></span></div>
         <div id="chartSvg" class="mt-2"></div>
       </div>
-      <div id="holdersWrap" style="display:none">
-        <h2 class="mt-12 font-display text-[32px] font-extrabold tracking-[-0.02em] text-white">Top <span class="text-grad">holders</span></h2>
-        <div class="surface mt-4 overflow-x-auto">
-          <table class="tbl">
-            <thead><tr><th>#</th><th>Holder</th><th>Share</th><th>Value</th></tr></thead>
-            <tbody id="holders"></tbody>
-          </table>
-        </div>
-      </div>
-      <div id="bubblesWrap" style="display:none">
-        <h2 class="mt-12 font-display text-[32px] font-extrabold tracking-[-0.02em] text-white">Holder <span class="text-grad">bubbles</span></h2>
-        <p class="mt-1 text-[13px] text-muted">Circle size = share of supply · red ring = insider-linked wallet (RugCheck)</p>
-        <div id="bubbleSvg" class="mt-3"></div>
-      </div>
     </div>
   </div>
 
@@ -183,23 +170,10 @@
     </div>
   </section>
 
-  <section id="fresh" class="mt-16">
-    <h2 class="font-display text-[32px] font-extrabold tracking-[-0.02em] text-white">Fresh on <span class="text-grad">Solana</span></h2>
-    <p class="mb-2 mt-2 text-body">Newest pools on CoinGecko — tap Check to run the verdict on one.</p>
-    <p class="mt-4 text-muted" id="freshLoading" style="display:none">Loading newest pools…</p>
-    <p id="freshError" class="mt-4 text-skip" style="display:none"></p>
-    <div id="freshTableWrap" class="surface mt-4 overflow-x-auto" style="display:none">
-      <table class="tbl feed text-left" id="freshTable" style="display:none">
-        <thead><tr><th>#</th><th>Pool</th><th>Age</th><th class="num">Market cap</th><th class="num">24h</th><th class="num">24h volume</th><th class="num">Liquidity</th><th></th></tr></thead>
-        <tbody id="freshBody"></tbody>
-      </table>
-    </div>
-  </section>
-
   <footer class="mt-12 text-xs leading-relaxed text-muted">
     <nav class="footer-nav" aria-label="Site sections">
       <a href="#check">Check</a>
-      <a href="#fresh">Fresh</a>
+      <a href="#" id="footerFresh">Fresh</a>
       <a href="#how">How it works</a>
     </nav>
     Market data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener" class="text-link hover:underline">CoinGecko API</a>.
@@ -319,9 +293,25 @@ const checksPillsEl = document.getElementById('checksPills');
 const moreBtn = document.getElementById('moreBtn');
 const moreDropdown = document.getElementById('moreDropdown');
 const checkDetailEl = document.getElementById('checkDetail');
+const freshPill = document.getElementById('freshPill');
 let checkData = null;    // last data.checks array, or null before any check
 let extraDefs = [];      // fallback rows the API adds (e.g. "Market data")
 let activeCheckKey = null;
+let lastHolders = [];    // last data.top_holders array, reused by the detail card
+let freshActive = false; // the Fresh panel is showing in the detail card
+let lastFreshPools = null; // last /api/new-pools result, or null while loading
+let freshLoadError = null; // set when /api/new-pools fails
+
+function holdersRowsHtml(holders) {
+  return holders.map(h => {
+    const pct = h.pct == null ? '—' : h.pct.toFixed(2) + '%';
+    const val = h.value_usd == null ? '—' : '$' + Math.round(h.value_usd).toLocaleString('en-US');
+    const who = esc(h.label ? h.label + ' · ' + truncAddr(h.address) : truncAddr(h.address));
+    const bar = h.pct == null ? '' : `<span class="bar" style="width:${Math.min(60, h.pct * 3)}px"></span>`;
+    return `<tr><td>${h.rank == null ? '' : h.rank}</td><td class="addr">${who}</td>` +
+      `<td>${bar}${pct}</td><td>${val}</td></tr>`;
+  }).join('');
+}
 
 function findCheckDef(key) {
   return CHECK_DEFS.find(d => d.key === key) ||
@@ -347,6 +337,8 @@ function selectCheck(key, opts) {
   const row = def && findCheckRow(def);
   if (!def || !row) return;
   activeCheckKey = key;
+  freshActive = false;
+  freshPill.classList.remove('active');
   checksPillsEl.querySelectorAll('button').forEach(b =>
     b.classList.toggle('active', b.dataset.key === key));
   moreBtn.classList.toggle('active', !!def.more);
@@ -356,12 +348,94 @@ function selectCheck(key, opts) {
     `<div class="cd-head"><span class="dot ${row.status}"></span>` +
     `<h3>${esc(row.label)}</h3><span class="cd-src">${esc(row.source)}</span></div>` +
     `<div class="cd-value">${esc(row.value)}</div>` +
-    `<p class="cd-blurb">${esc(def.blurb)}</p>`;
+    `<p class="cd-blurb">${esc(def.blurb)}</p>` +
+    // One pill = its own content only. Top-10 holders -> the table only;
+    // Insider network -> the bubbles only. Never both under one pill.
+    (key === 'top10' ? (lastHolders.length
+      ? `<div class="cd-holders"><h4>Top holders</h4>` +
+        `<div class="tbl-wrap"><table class="tbl">` +
+        `<thead><tr><th>#</th><th>Holder</th><th>Share</th><th>Value</th></tr></thead>` +
+        `<tbody>${holdersRowsHtml(lastHolders)}</tbody></table></div></div>`
+      : `<p class="cd-blurb">Top holder list unavailable for this token.</p>`)
+    : key === 'insider' ? (lastHolders.length
+      ? `<div class="cd-holders"><h4>Holder bubbles</h4>` +
+        `<p class="cd-blurb">Circle size = share of supply · red ring = insider-linked wallet (RugCheck)</p>` +
+        `<div class="mt-2">${bubbleChart(lastHolders)}</div></div>`
+      : `<p class="cd-blurb">Holder data unavailable for this token.</p>`)
+    : '');
   // Only scroll on a real user click, not on the automatic default pick.
   if (opts && opts.scroll) {
     checkDetailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 }
+
+// ---- Fresh panel: same detail card, no check pill active ----
+// Fresh is not a check (no status dot), but it follows the same per-menu
+// rule: the newest-pools table lives only in the detail card, shown when
+// the Fresh pill is clicked. Clicking any check pill hides it again.
+function freshRowHtml(p, i) {
+  const money = v => v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US');
+  const chg = p.change_24h_pct == null ? '—'
+    : p.change_24h_pct > 0 ? `<span class="up">▲ ${p.change_24h_pct.toFixed(1)}%</span>`
+    : p.change_24h_pct < 0 ? `<span class="down">▼ ${Math.abs(p.change_24h_pct).toFixed(1)}%</span>`
+    : `<span class="flat">0.0%</span>`;
+  const name = esc(p.name || truncAddr(p.mint));
+  const badge = p.launchpad ? `<span class="pill">${esc(p.launchpad)}</span>` : '';
+  return `<tr><td>${i + 1}</td><td><div><b>${name}</b>${badge}</div>` +
+    `<div class="mint" style="color:#8a8f9e">${esc(truncAddr(p.mint))}</div></td>` +
+    `<td>${ageLabel(p.pool_created_at)}</td>` +
+    `<td class="num">${money(p.market_cap_usd)}</td>` +
+    `<td class="num">${chg}</td>` +
+    `<td class="num">${money(p.volume_24h_usd)}</td>` +
+    `<td class="num">${money(p.liquidity_usd)}</td>` +
+    `<td><button type="button" data-mint="${esc(p.mint)}">Check →</button></td></tr>`;
+}
+function renderFreshDetail() {
+  const head =
+    `<div class="cd-head"><h3>Fresh on Solana</h3><span class="cd-src">CoinGecko API</span></div>` +
+    `<p class="cd-blurb">Newest pools on CoinGecko — tap Check to run the verdict on one.</p>`;
+  if (freshLoadError) {
+    checkDetailEl.innerHTML = head +
+      `<p class="cd-blurb">Fresh pools unavailable: ${esc(freshLoadError)}</p>`;
+    return;
+  }
+  if (!lastFreshPools) {
+    checkDetailEl.innerHTML = head +
+      `<p class="cd-blurb">Loading newest pools…</p>`;
+    return;
+  }
+  checkDetailEl.innerHTML = head +
+    `<div class="cd-holders"><div class="tbl-wrap"><table class="tbl feed wide">` +
+    `<thead><tr><th>#</th><th>Pool</th><th>Age</th><th class="num">Market cap</th>` +
+    `<th class="num">24h</th><th class="num">24h volume</th><th class="num">Liquidity</th><th></th></tr></thead>` +
+    `<tbody>${lastFreshPools.map(freshRowHtml).join('')}</tbody></table></div></div>`;
+}
+function selectFresh(opts) {
+  freshActive = true;
+  activeCheckKey = null;
+  checksPillsEl.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  moreBtn.classList.remove('active');
+  moreDropdown.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  freshPill.classList.add('active');
+  renderFreshDetail();
+  if (opts && opts.scroll) {
+    checkDetailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+freshPill.addEventListener('click', () => selectFresh({ scroll: true }));
+document.getElementById('footerFresh').addEventListener('click', (e) => {
+  e.preventDefault();
+  selectFresh({ scroll: true });
+});
+// Fresh "Check →" buttons live inside the detail card (rendered by JS),
+// so one delegated listener covers every fresh table render.
+checkDetailEl.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-mint]');
+  if (!b) return;
+  input.value = b.dataset.mint;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  form.requestSubmit();
+});
 function setChecksData(checks) {
   checkData = checks || [];
   // Fallback rows the API can add when data is missing (e.g. "Market data"
@@ -397,6 +471,9 @@ function showChecksEmpty(msg) {
   checkData = null;
   extraDefs = [];
   activeCheckKey = null;
+  lastHolders = [];
+  freshActive = false;
+  freshPill.classList.remove('active');
   checksPillsEl.querySelectorAll('button').forEach(b => {
     b.disabled = true;
     b.classList.remove('active');
@@ -497,6 +574,10 @@ form.addEventListener('submit', async (e) => {
       'Score ' + data.score + '/100 · ' + (data.market_available
         ? 'market + on-chain data' : 'on-chain data only (no CoinGecko key)');
     document.getElementById('verdictMemo').textContent = data.memo.join(' ');
+    // Top holders list — stored for the detail card, before setChecksData
+    // picks the default pill (so a default Top-10 holders pick would
+    // already render with fresh data). Shown only when that pill is clicked.
+    lastHolders = data.top_holders || [];
     setChecksData(data.checks || []);
     // Key-number tiles (stats strip, real check data only).
     const tileDefs = [
@@ -524,26 +605,6 @@ form.addEventListener('submit', async (e) => {
     } else {
       chartWrap.style.display = 'none';
     }
-    // Top holders list.
-    const holders = data.top_holders || [];
-    const holdersWrap = document.getElementById('holdersWrap');
-    const bubblesWrap = document.getElementById('bubblesWrap');
-    if (holders.length) {
-      document.getElementById('holders').innerHTML = holders.map(h => {
-        const pct = h.pct == null ? '—' : h.pct.toFixed(2) + '%';
-        const val = h.value_usd == null ? '—' : '$' + Math.round(h.value_usd).toLocaleString('en-US');
-        const who = esc(h.label ? h.label + ' · ' + truncAddr(h.address) : truncAddr(h.address));
-        const bar = h.pct == null ? '' : `<span class="bar" style="width:${Math.min(60, h.pct * 3)}px"></span>`;
-        return `<tr><td>${h.rank == null ? '' : h.rank}</td><td class="addr">${who}</td>` +
-          `<td>${bar}${pct}</td><td>${val}</td></tr>`;
-      }).join('');
-      holdersWrap.style.display = 'block';
-      document.getElementById('bubbleSvg').innerHTML = bubbleChart(holders);
-      bubblesWrap.style.display = 'block';
-    } else {
-      holdersWrap.style.display = 'none';
-      bubblesWrap.style.display = 'none';
-    }
     extrasEl.style.display = 'block';
   } catch (err) {
     showChecksEmpty();
@@ -555,51 +616,24 @@ form.addEventListener('submit', async (e) => {
   }
 });
 
-// Fresh on Solana — newest pools, loaded once on page load.
+// Fresh on Solana — newest pools, loaded once on page load. The data is
+// only rendered into the detail card when the Fresh pill is clicked;
+// nothing about Fresh stays on the page permanently.
 async function loadFresh() {
-  const loadingEl = document.getElementById('freshLoading');
-  const errEl = document.getElementById('freshError');
-  const tableEl = document.getElementById('freshTable');
-  const wrapEl = document.getElementById('freshTableWrap');
   try {
     const r = await fetch('/api/new-pools');
     const data = await r.json();
     if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
     const pools = data.pools || [];
     if (!pools.length) throw new Error('No pools returned.');
-    document.getElementById('freshBody').innerHTML = pools.map((p, i) => {
-      const money = v => v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US');
-      const chg = p.change_24h_pct == null ? '—'
-        : p.change_24h_pct > 0 ? `<span class="up">▲ ${p.change_24h_pct.toFixed(1)}%</span>`
-        : p.change_24h_pct < 0 ? `<span class="down">▼ ${Math.abs(p.change_24h_pct).toFixed(1)}%</span>`
-        : `<span class="flat">0.0%</span>`;
-      const name = esc(p.name || truncAddr(p.mint));
-      const badge = p.launchpad ? `<span class="pill">${esc(p.launchpad)}</span>` : '';
-      return `<tr><td>${i + 1}</td><td><div><b>${name}</b>${badge}</div>` +
-        `<div class="mint" style="color:#8a8f9e">${esc(truncAddr(p.mint))}</div></td>` +
-        `<td>${ageLabel(p.pool_created_at)}</td>` +
-        `<td class="num">${money(p.market_cap_usd)}</td>` +
-        `<td class="num">${chg}</td>` +
-        `<td class="num">${money(p.volume_24h_usd)}</td>` +
-        `<td class="num">${money(p.liquidity_usd)}</td>` +
-        `<td><button type="button" data-mint="${esc(p.mint)}">Check →</button></td></tr>`;
-    }).join('');
-    loadingEl.style.display = 'none';
-    wrapEl.style.display = 'block';
-    tableEl.style.display = 'table';
-    document.querySelectorAll('#freshBody button').forEach(b => {
-      b.addEventListener('click', () => {
-        input.value = b.dataset.mint;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        form.requestSubmit();
-      });
-    });
+    lastFreshPools = pools;
+    freshLoadError = null;
   } catch (err) {
-    loadingEl.style.display = 'none';
-    wrapEl.style.display = 'none';
-    errEl.textContent = 'Fresh pools unavailable: ' + err.message;
-    errEl.style.display = 'block';
+    lastFreshPools = null;
+    freshLoadError = err.message;
   }
+  // If the user is looking at Fresh right now, refresh the panel.
+  if (freshActive) renderFreshDetail();
 }
 loadFresh();
 </script>

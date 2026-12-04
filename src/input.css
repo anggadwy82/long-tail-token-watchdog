@@ -619,6 +619,7 @@
   .header-checks::-webkit-scrollbar { display: none; }
   .header-checks .checks-pills { flex-wrap: nowrap; flex-shrink: 0; }
   .header-checks .checks-more { flex-shrink: 0; }
+  .header-checks .fresh-pill { flex-shrink: 0; }
 
   /* ---- Checks menu: 5 main pills + More dropdown, one detail card ---- */
   .checks-pills { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -664,6 +665,15 @@
   .cd-src { margin-left: auto; font-size: 12px; color: var(--color-muted); white-space: nowrap; }
   .cd-value { margin-top: 10px; font-size: 20px; font-weight: 700; color: #fff8f2; overflow-wrap: anywhere; }
   .cd-blurb { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--color-muted); }
+  /* Holders table + bubbles + Fresh pools table, shown only inside the
+     detail card when their own pill is active. The table wrapper scrolls
+     sideways inside the card so narrow screens never overflow the page. */
+  .cd-holders { margin-top: 16px; }
+  .cd-holders h4 { margin: 18px 0 8px; font-size: 14px; font-weight: 700; color: #fff; }
+  .cd-holders h4:first-child { margin-top: 0; }
+  .cd-holders .tbl-wrap { overflow-x: auto; border: 1px solid var(--color-line-soft); border-radius: 12px; }
+  .cd-holders .tbl-wrap .tbl { min-width: 520px; }
+  .cd-holders .tbl-wrap .tbl.wide { min-width: 680px; }
 
   /* ---- Footer section links (moved here from the header nav) ---- */
   .footer-nav { display: flex; gap: 18px; margin-bottom: 10px; }
