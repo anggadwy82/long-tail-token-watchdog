@@ -24,6 +24,7 @@
 <main class="relative z-10 mx-auto max-w-[1320px] px-4 pb-16">
   <section id="check" class="hero">
     <canvas id="wave" aria-hidden="true"></canvas>
+    <canvas id="sparks" aria-hidden="true"></canvas>
     <div class="hero-grid">
       <div>
         <span class="hero-badge">●&nbsp; Token Watchdog &nbsp;·&nbsp; Live now</span>
@@ -266,7 +267,7 @@ function bubbleChart(holders) {
     const stroke = h.insider ? ' stroke="#f43f5e" stroke-width="3"' : '';
     const label = h.pct.toFixed(2) + '%';
     const who = esc((h.label ? h.label + ' · ' : '') + (h.address || ''));
-    parts.push(`<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#eec25e" ` +
+    parts.push(`<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#ff6b1a" ` +
       `fill-opacity="${op}"${stroke}/>` +
       `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" ` +
       `fill="#111">${label}</text>` +
@@ -436,8 +437,9 @@ loadFresh();
 </script>
 <script>
 // Sigrex-style dot terrain behind the lower hero: a perspective grid with
-// idle sway + one gold hill that follows the cursor. Only gold + dim grey
-// ever change colour near the cursor (green is reserved for the live dot).
+// idle sway + one ember hill that follows the cursor. Only ember orange +
+// dim warm grey ever change colour near the cursor (green is reserved for
+// the live dot).
 (function () {
   var cv = document.getElementById('wave');
   if (!cv) return;
@@ -500,21 +502,21 @@ loadFresh();
       for (var c = 0; c < COLS; c++) {
         var x = (c + 0.5) * (W / COLS);
         var h = idle(x, t);
-        // gold hill under the cursor (local 2-D bump, Sigrex-like)
+        // ember hill under the cursor (local 2-D bump, Sigrex-like)
         var dx = (x - cx) / sigmaX;
         var dy = (yBase - cy) / sigmaY;
         var bump = 48 * Math.exp(-(dx * dx + dy * dy)) * (0.75 + 0.25 * Math.sin(t * 1.2));
         var total = h + bump;
         var y = yBase - total * scale;
-        var peak = Math.max(0, (total - 26) / 34); // 0..1 near the gold peak
+        var peak = Math.max(0, (total - 26) / 34); // 0..1 near the ember peak
         if (peak > 0.02) {
-          ctx.fillStyle = 'rgba(238,194,94,' + (0.35 + 0.6 * peak).toFixed(2) + ')';
+          ctx.fillStyle = 'rgba(255,107,26,' + (0.35 + 0.6 * peak).toFixed(2) + ')';
           ctx.beginPath();
           ctx.arc(x, y, rad * (1 + 0.9 * peak), 0, Math.PI * 2);
           ctx.fill();
         } else {
           var a = 0.07 + 0.13 * tr + 0.08 * Math.min(1, total / 30);
-          ctx.fillStyle = 'rgba(214,214,206,' + a.toFixed(2) + ')';
+          ctx.fillStyle = 'rgba(216,196,180,' + a.toFixed(2) + ')';
           ctx.beginPath();
           ctx.arc(x, y, rad, 0, Math.PI * 2);
           ctx.fill();
@@ -524,6 +526,100 @@ loadFresh();
     if (!reduced) requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
+})();
+</script>
+<script>
+// Ember sparks above the wave: a few tiny orange/red embers rising slowly
+// and fading out, respawning at the bottom. Deliberately subtle (small,
+// dim, slow) so the hero text stays readable. Respects
+// prefers-reduced-motion: one static frame, no animation loop.
+(function () {
+  var cv = document.getElementById('sparks');
+  if (!cv) return;
+  var hero = cv.parentElement;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0;
+  var ctx = cv.getContext('2d');
+  var COLORS = ['#ff6b1a', '#ff8a3d', '#f43f5e', '#ffb347'];
+  var COUNT = 26;
+  var parts = [];
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function spawn(p, anywhere) {
+    p.x = rand(0, W);
+    p.y = anywhere ? rand(0, H) : H + rand(0, 40);
+    p.r = rand(0.8, 2.4);
+    p.vy = -rand(0.12, 0.5);          // slow rise
+    p.vx = rand(-0.15, 0.15);         // gentle sideways drift
+    p.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    p.base = rand(0.22, 0.5);         // dim on purpose
+    p.phase = rand(0, Math.PI * 2);
+    p.flick = rand(1.2, 2.6);
+  }
+  function size() {
+    W = hero.offsetWidth;
+    H = cv.offsetHeight;
+    cv.width = W * dpr;
+    cv.height = H * dpr;
+    cv.style.width = W + 'px';
+    cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  size();
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { size(); if (reduced) drawStatic(); }, 150);
+  });
+  for (var i = 0; i < COUNT; i++) {
+    var p = {};
+    spawn(p, true);
+    parts.push(p);
+  }
+  function drawStatic() {
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < parts.length; i++) {
+      var q = parts[i];
+      ctx.globalAlpha = q.base * 0.6;
+      ctx.fillStyle = q.color;
+      ctx.beginPath();
+      ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  var t0 = performance.now();
+  function tick(now) {
+    var t = (now - t0) / 1000;
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < parts.length; i++) {
+      var q = parts[i];
+      q.y += q.vy;
+      q.x += q.vx + 0.08 * Math.sin(t * 0.8 + q.phase);
+      var rise = 1 - q.y / H;                 // 0 at bottom, 1 at top
+      var fade = Math.max(0, 1 - Math.max(0, rise) * 1.15);
+      var flick = 0.7 + 0.3 * Math.sin(t * q.flick + q.phase);
+      var a = q.base * fade * flick;
+      if (a > 0.01) {
+        ctx.globalAlpha = a;
+        ctx.fillStyle = q.color;
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2);
+        ctx.fill();
+        // faint halo, same colour, wider + dimmer
+        ctx.globalAlpha = a * 0.25;
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, q.r * 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (q.y < -6 || fade <= 0) spawn(q, false);
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  if (reduced) drawStatic();
+  else requestAnimationFrame(tick);
 })();
 </script>
 </body>

@@ -1,24 +1,27 @@
 @import "tailwindcss";
 
-/* Token Watchdog design tokens — Voltrade style (dark + gold).
-   Page bg #0A0A08 · cards #121210 · borders #2E2E28 · hairlines #26261F.
-   Primary gold #EEC25E · light gold #F5D67A · dim gold #C9A94A · cream #F3E9BE.
+/* Token Watchdog design tokens — Ember flame style (warm dark + orange-red).
+   Page bg #0d0908 · cards #17100b · borders #3a241a · hairlines #2e1d14.
+   Primary ember #FF6B1A · deep ember #FF8A3D · light ember #FFB37A · warm white #FFF5EE.
+   Headline gradient #FFB347 → #FF6B1A → #F43F5E.
    Status: REAL #22C55E · RISKY #f59e0b · SKIP #f43f5e · info #A78BFA.
    Green is used ONLY for live/safe signals, never as decoration.
+   Red appears only in the headline gradient + ember sparks, never as a
+   status colour (SKIP red is a status, unchanged).
    Display font Archivo 800. Body Inter, mono JetBrains Mono. */
 @theme {
-  --color-bg: #0a0a08;
-  --color-panel: #121210;
-  --color-panel-deep: #0d0d0a;
-  --color-ink: #ffffff;
-  --color-body: #d6d6ce;
-  --color-muted: #9c9c94;
-  --color-line: #2e2e28;
-  --color-line-soft: #26261f;
-  --color-brand: #eec25e;
-  --color-brand-deep: #c9a94a;
-  --color-brand-light: #f5d67a;
-  --color-link: #eec25e;
+  --color-bg: #0d0908;
+  --color-panel: #17100b;
+  --color-panel-deep: #120b08;
+  --color-ink: #fff8f2;
+  --color-body: #d8b9a5;
+  --color-muted: #a98a76;
+  --color-line: #3a241a;
+  --color-line-soft: #2e1d14;
+  --color-brand: #ff6b1a;
+  --color-brand-deep: #ff8a3d;
+  --color-brand-light: #ffb37a;
+  --color-link: #ff8a3d;
   --color-real: #22c55e;
   --color-risky: #f59e0b;
   --color-skip: #f43f5e;
@@ -55,27 +58,27 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
-  ::selection { background: #eec25e; color: #111; }
+  ::selection { background: #ff6b1a; color: #1a0d08; }
 }
 
 @layer components {
-  /* ---- Sticky header (Voltrade: dark, hairline bottom border) ---- */
+  /* ---- Sticky header (Ember: warm dark, hairline bottom border) ---- */
   .site-header {
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgba(10, 10, 8, 0.85);
+    background: rgba(13, 9, 8, 0.85);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid #1e1e18;
+    border-bottom: 1px solid #241612;
   }
-  /* Nav inside one big dark pill; active item gets the gold border. */
+  /* Nav inside one big dark pill; active item gets the ember border. */
   .nav-pill {
     display: flex;
     align-items: center;
     gap: 6px;
-    background: #141414;
-    border: 1px solid #262626;
+    background: #1d120b;
+    border: 1px solid #332016;
     border-radius: 999px;
     height: 48px;
     padding: 5px;
@@ -83,21 +86,21 @@
   .nav-pill a {
     padding: 9px 18px;
     border-radius: 999px;
-    color: #d6d6ce;
+    color: #e8d5c4;
     font-size: 15px;
     text-decoration: none;
     border: 1px solid transparent;
     white-space: nowrap;
   }
   .nav-pill a:hover { color: #fff; }
-  .nav-pill a.active { background: #1e1e1a; border-color: #8a7a3a; color: #f5d67a; }
-  .nav-link { color: #9c9c94; text-decoration: none; transition: color 0.15s ease; }
+  .nav-pill a.active { background: #2a1a10; border-color: #a34d1e; color: #ffb37a; }
+  .nav-link { color: #a98a76; text-decoration: none; transition: color 0.15s ease; }
   .nav-link:hover { color: #fff; }
 
   /* ---- Outline button (header CTA, full pill) ---- */
   .btn-outline {
     background: transparent;
-    border: 1px solid #3a3a45;
+    border: 1px solid #4a2c1c;
     color: #fff;
     border-radius: 999px;
     padding: 11px 20px;
@@ -107,10 +110,10 @@
     white-space: nowrap;
     transition: border-color 0.15s ease, background 0.15s ease;
   }
-  .btn-outline:hover { border-color: var(--color-brand); background: rgba(238, 194, 94, 0.08); }
-  .btn-outline:focus-visible { outline: 2px solid #eec25e; outline-offset: 2px; }
+  .btn-outline:hover { border-color: var(--color-brand); background: rgba(255, 107, 26, 0.08); }
+  .btn-outline:focus-visible { outline: 2px solid #ff6b1a; outline-offset: 2px; }
 
-  /* ---- Faint warm glow at the top of the page (gold, very subtle) ---- */
+  /* ---- Faint warm glow at the top of the page (ember, very subtle) ---- */
   .bg-glow {
     position: fixed;
     inset: 0;
@@ -118,15 +121,27 @@
     pointer-events: none;
     overflow: hidden;
     background:
-      radial-gradient(640px 420px at 50% 2%, rgba(238, 194, 94, 0.07), transparent 70%),
-      radial-gradient(820px 520px at 50% 16%, rgba(238, 194, 94, 0.04), transparent 70%);
+      radial-gradient(640px 420px at 50% 2%, rgba(255, 107, 26, 0.10), transparent 70%),
+      radial-gradient(820px 520px at 50% 16%, rgba(255, 107, 26, 0.05), transparent 70%);
   }
 
-  /* ---- Hero (Voltrade: 2-col left-aligned; wave canvas behind lower hero) ---- */
+  /* ---- Hero (Ember: 2-col left-aligned; wave canvas behind lower hero) ---- */
   .hero { position: relative; overflow: hidden; padding: 38px 0 30px; }
   /* Wave lives in the LOWER hero only (behind input / pills / stats) so the
      headline + sub-headline stay clean and readable. */
   #wave {
+    position: absolute;
+    top: 340px;
+    left: 0;
+    width: 100%;
+    bottom: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  /* Ember sparks: a second thin canvas on top of the wave, same region.
+     Painted after #wave so it sits above it; hero content (z-index 2)
+     stays on top of both. */
+  #sparks {
     position: absolute;
     top: 340px;
     left: 0;
@@ -144,14 +159,14 @@
     align-items: start;
   }
   /* Grid items must be allowed to shrink below their content's min-content
-     width (the form's input + nowrap gold button), otherwise the 1fr track
+     width (the form's input + nowrap ember button), otherwise the 1fr track
      blows out past the container on narrow screens and the hero clips. */
   .hero-grid > * { min-width: 0; }
   @media (min-width: 1024px) {
     .hero-grid { grid-template-columns: 585px 1fr; }
   }
 
-  /* ---- Mono gold label above the headline ---- */
+  /* ---- Mono ember label above the headline ---- */
   .hero-badge {
     display: inline-flex;
     align-items: center;
@@ -164,17 +179,23 @@
     color: var(--color-brand-deep);
   }
 
-  /* ---- Giant 2-line hero headline (Voltrade: ~70px, tight, negative tracking) ---- */
+  /* ---- Giant 2-line hero headline (Ember: ~70px, tight, negative tracking) ---- */
   .hero-title {
     font-family: var(--font-display);
     font-weight: 800;
     font-size: clamp(44px, 6vw, 70px);
     line-height: 1.02;
     letter-spacing: -0.02em;
-    color: #fff;
+    color: #fff8f2;
     margin: 18px 0 0;
   }
-  .text-gold { color: #eec25e; }
+  /* Second headline line: orange → red flame gradient. */
+  .text-gold {
+    background: linear-gradient(92deg, #ffb347 0%, #ff6b1a 42%, #f43f5e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 
   /* ---- Hero sub-headline ---- */
   .hero-sub {
@@ -184,7 +205,7 @@
     color: var(--color-body);
     max-width: 540px;
   }
-  .hero-sub b { color: #fff; }
+  .hero-sub b { color: #fff8f2; }
 
   /* ---- One card style for the whole page (dark) ---- */
   .surface {
@@ -193,28 +214,28 @@
     border-radius: 16px;
   }
 
-  /* ---- Gold keyword (titles, section headers) ---- */
+  /* ---- Flame gradient keyword (titles, section headers) ---- */
   .text-grad {
-    background: linear-gradient(135deg, #f5d67a, #eec25e, #c9a94a);
+    background: linear-gradient(135deg, #ffb347, #ff6b1a, #f43f5e);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
-  /* ---- Chat box: dark input box, gold focus ring ---- */
+  /* ---- Chat box: dark input box, ember focus ring ---- */
   .chat-box {
     display: flex;
     align-items: center;
     gap: 12px;
-    background: #141410;
-    border: 1px solid #2e2e28;
+    background: #1a0f0a;
+    border: 1px solid #3a241a;
     border-radius: 16px;
     padding: 10px 10px 10px 20px;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
   .chat-box:focus-within {
     border-color: var(--color-brand);
-    box-shadow: 0 0 0 3px rgba(238, 194, 94, 0.12);
+    box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.12);
   }
 
   /* ---- Mint input (borderless inside the chat box) ---- */
@@ -225,14 +246,14 @@
     border: 0;
     border-radius: 0;
     background: transparent;
-    color: #fff;
+    color: #fff8f2;
     font-size: 15px;
     font-family: var(--font-mono);
   }
-  .field::placeholder { color: #6b7280; }
+  .field::placeholder { color: #7a5c4a; }
   .field:focus { outline: none; }
 
-  /* ---- Full gold pill Send button (Voltrade) ---- */
+  /* ---- Full ember pill Send button (orange gradient, dark text) ---- */
   .btn-primary {
     flex: none;
     display: inline-flex;
@@ -242,8 +263,8 @@
     padding: 14px 22px;
     border: 0;
     border-radius: 999px;
-    background: var(--color-brand);
-    color: #111;
+    background: linear-gradient(180deg, #ff7a2f, #f4511e);
+    color: #1a0d08;
     font-family: var(--font-display);
     font-size: 15px;
     font-weight: 800;
@@ -251,14 +272,14 @@
     white-space: nowrap;
     transition: filter 0.15s ease, box-shadow 0.15s ease;
   }
-  .btn-primary:hover { filter: brightness(1.08); box-shadow: 0 4px 18px rgba(238, 194, 94, 0.35); }
+  .btn-primary:hover { filter: brightness(1.08); box-shadow: 0 4px 18px rgba(255, 107, 26, 0.35); }
   .btn-primary:disabled { opacity: 0.5; cursor: wait; }
-  .btn-primary:focus-visible { outline: 2px solid #f5d67a; outline-offset: 2px; }
+  .btn-primary:focus-visible { outline: 2px solid #ffb37a; outline-offset: 2px; }
 
   /* ---- Suggestion pills under the chat box (BONK / USDC / wSOL) ---- */
   .chip {
-    background: #161613;
-    border: 1px solid #2e2e28;
+    background: #1a0f0a;
+    border: 1px solid #3a241a;
     border-radius: 999px;
     color: var(--color-brand-light);
     font-size: 13px;
@@ -267,11 +288,11 @@
     cursor: pointer;
     transition: border-color 0.15s ease, background 0.15s ease;
   }
-  .chip:hover { border-color: var(--color-brand); background: rgba(238, 194, 94, 0.10); }
-  .chip:focus-visible { outline: 2px solid #eec25e; outline-offset: 2px; }
+  .chip:hover { border-color: var(--color-brand); background: rgba(255, 107, 26, 0.10); }
+  .chip:focus-visible { outline: 2px solid #ff6b1a; outline-offset: 2px; }
 
   /* ---- Data-source pills (brand dots: CoinGecko green, Solana purple,
-         RugCheck grey, Jupiter blue — the only non-gold colours on the page) ---- */
+         RugCheck grey, Jupiter blue — the only non-ember colours on the page) ---- */
   .sources {
     margin-top: 18px;
     display: flex;
@@ -279,14 +300,14 @@
     gap: 8px;
     flex-wrap: wrap;
     font-size: 13px;
-    color: #8a8a82;
+    color: #a98a76;
   }
   .src-pill {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    background: #161613;
-    border: 1px solid #2e2e28;
+    background: #1a0f0a;
+    border: 1px solid #3a241a;
     border-radius: 999px;
     padding: 7px 14px;
     font-size: 13px;
@@ -300,17 +321,17 @@
     margin-top: 30px;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    border-top: 1px solid #26261f;
+    border-top: 1px solid #2e1d14;
     padding-top: 22px;
   }
-  .stat + .stat { border-left: 1px solid #26261f; padding-left: 12px; }
+  .stat + .stat { border-left: 1px solid #2e1d14; padding-left: 12px; }
   .stat b {
     display: block;
     font-family: var(--font-display);
     font-size: 28px;
     font-weight: 800;
     letter-spacing: -0.02em;
-    color: #fff;
+    color: #fff8f2;
     font-variant-numeric: tabular-nums;
     line-height: 1.1;
   }
@@ -320,11 +341,11 @@
     font-weight: 600;
     letter-spacing: 0.06em;
     line-height: 1.5;
-    color: #9c9c94;
+    color: #a98a76;
     text-transform: uppercase;
     margin-top: 4px;
   }
-  .stat.gold b { color: #eec25e; }
+  .stat.gold b { color: #ff8a3d; }
   @media (min-width: 640px) {
     .stat b { font-size: 40px; }
     .stat + .stat { padding-left: 22px; }
@@ -334,12 +355,12 @@
   .live-row {
     margin-top: 20px;
     font-size: 14px;
-    color: #9c9c94;
+    color: #a98a76;
     display: flex;
     align-items: center;
     gap: 8px;
   }
-  .live-row b { color: #fff; }
+  .live-row b { color: #fff8f2; }
   .pulse {
     width: 9px;
     height: 9px;
@@ -355,12 +376,12 @@
     position: relative;
     border-radius: 22px;
     padding: 26px 28px 24px;
-    background: #141410;
+    background: #1a0f0a;
     border: 1px solid var(--color-line);
   }
   .verdict.REAL {
-    border-color: #8a7a3a;
-    background-image: linear-gradient(135deg, rgba(238, 194, 94, 0.10) 0%, rgba(238, 194, 94, 0.02) 45%, transparent 60%);
+    border-color: #a34d1e;
+    background-image: linear-gradient(135deg, rgba(255, 107, 26, 0.10) 0%, rgba(255, 107, 26, 0.02) 45%, transparent 60%);
   }
   .verdict.RISKY { border-color: rgba(245, 158, 11, 0.55); }
   .verdict.SKIP { border-color: rgba(244, 63, 94, 0.55); }
@@ -375,9 +396,9 @@
     font-family: var(--font-mono);
     font-size: 11px;
     letter-spacing: 0.18em;
-    color: #eec25e;
-    background: #141410;
-    border: 1px solid #8a7a3a;
+    color: #ff8a3d;
+    background: #1a0f0a;
+    border: 1px solid #a34d1e;
     border-radius: 999px;
     padding: 6px 12px;
     z-index: 3;
@@ -397,7 +418,7 @@
     font-weight: 800;
     font-size: 16px;
     letter-spacing: 0.18em;
-    color: #f5d67a;
+    color: #ffb37a;
   }
   /* The verdict word, as the passport "tier" (top-right, mono). */
   .verdict #verdictWord {
@@ -406,9 +427,9 @@
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.22em;
-    color: #8a8a82;
+    color: #a98a76;
   }
-  .verdict.REAL #verdictWord { color: #c9a94a; }
+  .verdict.REAL #verdictWord { color: #ff8a3d; }
   .verdict.RISKY #verdictWord { color: var(--color-risky); }
   .verdict.SKIP #verdictWord { color: var(--color-skip); }
   .verdict.PARTIAL #verdictWord { color: #a78bfa; }
@@ -420,7 +441,7 @@
     width: 46px;
     height: 46px;
     border-radius: 50%;
-    border: 2px solid #141410;
+    border: 2px solid #1a0f0a;
     margin-left: -10px;
     display: flex;
     align-items: center;
@@ -431,7 +452,7 @@
     color: #fff;
   }
   .venue:first-child { margin-left: 0; }
-  .venue.more { background: #1e1e1a; border: 1px solid #2e2e28; color: #d6d6ce; }
+  .venue.more { background: #2a1a10; border: 1px solid #3a241a; color: #e8d5c4; }
 
   .passport-bottom {
     margin-top: 28px;
@@ -444,15 +465,15 @@
     font-family: var(--font-mono);
     font-size: 12px;
     letter-spacing: 0.22em;
-    color: #8a8a82;
+    color: #a98a76;
   }
-  /* The giant score number, cream. */
+  /* The giant score number, warm white. */
   .big {
     font-family: var(--font-display);
     font-weight: 800;
     font-size: clamp(48px, 6vw, 68px);
     line-height: 1;
-    color: #f3e9be;
+    color: #fff5ee;
     letter-spacing: -0.02em;
     margin-top: 8px;
   }
@@ -460,7 +481,7 @@
     font-family: var(--font-mono);
     font-size: 13px;
     letter-spacing: 0.18em;
-    color: #eec25e;
+    color: #ff8a3d;
     display: flex;
     align-items: center;
     gap: 7px;
@@ -494,7 +515,7 @@
     flex-shrink: 0;
   }
   .secure-box h3 { font-size: 16px; color: #fff; font-weight: 700; margin: 0; }
-  .secure-box p { font-size: 13.5px; color: #9c9c94; margin: 3px 0 0; line-height: 1.5; }
+  .secure-box p { font-size: 13.5px; color: #9db09b; margin: 3px 0 0; line-height: 1.5; }
   .secure-box .minis {
     margin-top: 16px;
     padding-top: 14px;
@@ -504,7 +525,7 @@
     gap: 12px;
   }
   .mini b { display: block; font-size: 13px; color: #fff; }
-  .mini span { font-size: 12px; color: #8a8a82; line-height: 1.45; display: block; margin-top: 2px; }
+  .mini span { font-size: 12px; color: #9db09b; line-height: 1.45; display: block; margin-top: 2px; }
   .mini i { color: #22c55e; font-style: normal; }
   @media (max-width: 640px) {
     .secure-box .minis { grid-template-columns: 1fr; }
@@ -545,14 +566,14 @@
   /* ---- Key-number tiles (rendered by JS into #tiles) ---- */
   .tile { background: var(--color-panel); border: 1px solid var(--color-line); border-radius: 16px;
           padding: 16px 18px; }
-  .tile .num { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: #fff;
+  .tile .num { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: #fff8f2;
                overflow-wrap: anywhere; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
   .tile .lbl { font-size: 11px; color: var(--color-muted); margin-top: 2px;
                text-transform: uppercase; letter-spacing: 1px; }
 
   /* ---- Pills, deltas, holder bars (rendered by JS) ---- */
   .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px;
-          border: 1px solid #2a2a35; color: var(--color-muted); margin-left: 6px;
+          border: 1px solid #3a241a; color: var(--color-muted); margin-left: 6px;
           vertical-align: middle; }
   .up { color: var(--color-real); font-weight: 600; }
   .down { color: var(--color-skip); font-weight: 600; }
@@ -566,7 +587,7 @@
     width: 28px; height: 28px;
     border-radius: 50%;
     background: var(--color-brand);
-    color: #111; font-weight: 700; font-size: 14px;
+    color: #1a0d08; font-weight: 700; font-size: 14px;
     align-items: center; justify-content: center;
     margin-bottom: 8px;
   }
@@ -582,5 +603,5 @@
     white-space: nowrap;
   }
   .feed button:hover { text-decoration: underline; }
-  .feed button:focus-visible { outline: 2px solid #eec25e; outline-offset: 2px; }
+  .feed button:focus-visible { outline: 2px solid #ff6b1a; outline-offset: 2px; }
 }
