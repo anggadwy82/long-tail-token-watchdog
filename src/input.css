@@ -608,16 +608,21 @@
 
 @layer components {
   /* ---- Header bar: logo + checks menu + Check token button ---- */
-  .header-bar { gap: 48px; height: 72px; }
+  .header-bar { gap: 20px; height: 72px; }
+  /* Logo must never wrap or shrink: one line at 18px, fixed width. */
+  .header-bar .header-logo { flex-shrink: 0; white-space: nowrap; font-size: 18px; }
+  .header-bar .btn-outline { flex-shrink: 0; }
   /* Checks menu lives in the header now: logo | 5 pills + More | button.
-     The row scrolls horizontally (scrollbar hidden) when it cannot fit. */
+     The row scrolls horizontally (scrollbar hidden) when it cannot fit.
+     Pills are kept compact so the full row fits at 1920px and 1280px. */
   .header-checks {
-    display: flex; align-items: center; gap: 8px;
+    display: flex; align-items: center; gap: 6px;
     flex: 1 1 auto; min-width: 0;
     overflow-x: auto; scrollbar-width: none;
   }
   .header-checks::-webkit-scrollbar { display: none; }
-  .header-checks .checks-pills { flex-wrap: nowrap; flex-shrink: 0; }
+  .header-checks .checks-pills { flex-wrap: nowrap; flex-shrink: 0; gap: 6px; }
+  .header-checks .check-pill { padding: 8px 11px; font-size: 12.5px; }
   .header-checks .checks-more { flex-shrink: 0; }
   .header-checks .fresh-pill { flex-shrink: 0; }
 
