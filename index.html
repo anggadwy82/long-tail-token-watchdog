@@ -529,10 +529,10 @@ loadFresh();
 })();
 </script>
 <script>
-// Ember sparks above the wave: a few tiny orange/red embers rising slowly
-// and fading out, respawning at the bottom. Deliberately subtle (small,
-// dim, slow) so the hero text stays readable. Respects
-// prefers-reduced-motion: one static frame, no animation loop.
+// Ember sparks above the wave: plenty of tiny orange/red embers rising
+// and fading out, respawning at the bottom. Lively on purpose (user asked
+// for "lebih rame") but still below the hero text so it stays readable.
+// Respects prefers-reduced-motion: one static frame, no animation loop.
 (function () {
   var cv = document.getElementById('sparks');
   if (!cv) return;
@@ -541,7 +541,7 @@ loadFresh();
   var W = 0, H = 0;
   var ctx = cv.getContext('2d');
   var COLORS = ['#ff6b1a', '#ff8a3d', '#f43f5e', '#ffb347'];
-  var COUNT = 26;
+  var COUNT = 70;
   var parts = [];
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -549,11 +549,11 @@ loadFresh();
   function spawn(p, anywhere) {
     p.x = rand(0, W);
     p.y = anywhere ? rand(0, H) : H + rand(0, 40);
-    p.r = rand(0.8, 2.4);
-    p.vy = -rand(0.12, 0.5);          // slow rise
-    p.vx = rand(-0.15, 0.15);         // gentle sideways drift
+    p.r = rand(1.2, 3.4);
+    p.vy = -rand(0.3, 0.9);           // faster rise
+    p.vx = rand(-0.2, 0.2);           // gentle sideways drift
     p.color = COLORS[Math.floor(Math.random() * COLORS.length)];
-    p.base = rand(0.22, 0.5);         // dim on purpose
+    p.base = rand(0.45, 0.85);        // brighter on purpose
     p.phase = rand(0, Math.PI * 2);
     p.flick = rand(1.2, 2.6);
   }
