@@ -293,7 +293,7 @@ def fetch_onchain(mint, rpc_urls):
     """Solana RPC checks for one mint. Returns dict, never raises."""
     out = {"available": False, "error": None, "mint_authority": None,
            "freeze_authority": None, "supply": None, "decimals": None,
-           "top10_holder_pct": None}
+           "token_program": None, "top10_holder_pct": None}
     try:
         val = _rpc_first("getAccountInfo",
                          [mint, {"encoding": "jsonParsed"}], rpc_urls)
@@ -306,6 +306,10 @@ def fetch_onchain(mint, rpc_urls):
         out["freeze_authority"] = info.get("freezeAuthority")
         out["supply"] = info.get("supply")
         out["decimals"] = info.get("decimals")
+        # Owner of the mint account = the token program it lives under
+        # (SPL Token or Token-2022). Raw value only — the UI labels the
+        # two known programs, never guesses anything else.
+        out["token_program"] = acct.get("owner")
         out["available"] = True
     except Exception as e:  # noqa: BLE001
         out["error"] = f"Solana RPC failed: {e}"
@@ -901,6 +905,27 @@ def check_token(mint, api_key, api_base, rpc_urls):
             h["insider"] = h.get("address") in insiders
             if not h.get("label") and h.get("address") in known:
                 h["label"] = known[h["address"]]
+    # "SHOW THE DATA" — the raw values behind the verdict, for the
+    # collapsible panel. Only values actually fetched; None where a
+    # source did not answer. The UI renders "unavailable" for those
+    # and never invents a value.
+    raw = {
+        "mint_authority": onchain.get("mint_authority"),
+        "freeze_authority": onchain.get("freeze_authority"),
+        "supply": onchain.get("supply"),
+        "decimals": onchain.get("decimals"),
+        "token_program": onchain.get("token_program"),
+        "name": market.get("name"),
+        "symbol": market.get("symbol"),
+        "image_url": market.get("image_url"),
+        "top_pool": market.get("top_pool"),
+        "top10_holder_pct": (
+            onchain.get("top10_holder_pct")
+            if onchain.get("top10_holder_pct") is not None
+            else market.get("top10_holder_pct")),
+        "sources": ["CoinGecko Onchain API", "Solana RPC",
+                    "RugCheck", "Jupiter"],
+    }
     return {
         "mint": mint,
         "symbol": market.get("symbol"),
@@ -911,6 +936,7 @@ def check_token(mint, api_key, api_base, rpc_urls):
         "checks": checks,
         "memo": memo,
         "reasons": reasons,
+        "raw": raw,
         "top_pool": market.get("top_pool"),
         "market_available": bool(market.get("available")),
         "onchain_available": bool(onchain.get("available")),

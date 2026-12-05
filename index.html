@@ -98,6 +98,7 @@
           </div>
           <div class="score" id="verdictScore"></div>
           <p class="memo" id="verdictMemo"></p>
+          <button id="shareBtn" type="button" class="btn-share" style="display:none">⧉ Copy result link</button>
         </div>
 
         <div class="reasons" id="verdictReasons" style="display:none"></div>
@@ -132,6 +133,13 @@
       <div id="chartWrap" class="surface mt-4 p-4" style="display:none">
         <div><b class="text-white">Price — last 24h</b> <span class="text-sm text-muted" id="chartChg"></span></div>
         <div id="chartSvg" class="mt-2"></div>
+      </div>
+      <div id="rawDataWrap" class="surface mt-4 p-4" style="display:none">
+        <details id="rawData" class="raw-data">
+          <summary>SHOW THE DATA — raw values behind this verdict</summary>
+          <div id="rawDataBody" class="mt-3"></div>
+          <p class="raw-disclaimer">Verdicts are a guide, not a guarantee. Every value above comes straight from the listed sources — check it yourself before you ape in.</p>
+        </details>
       </div>
     </div>
   </div>
@@ -626,6 +634,118 @@ pasteBtn.addEventListener('click', async () => {
   }
 });
 
+// ---- Shareable result URL + SHOW THE DATA (Tailkit-style) ----
+// ?mint=<address> auto-runs the check on load; after a manual check the
+// address bar updates so the current result is always shareable.
+// An invalid or missing mint shows the normal empty state — never an
+// error card, never a crash.
+const MINT_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const shareBtn = document.getElementById('shareBtn');
+const rawDataWrap = document.getElementById('rawDataWrap');
+const rawDataEl = document.getElementById('rawData');
+const rawDataBody = document.getElementById('rawDataBody');
+let lastMint = null;      // mint of the last successful check
+let shareResetTimer = null;
+
+function shareUrl(mint) {
+  return location.origin + location.pathname + '?mint=' + encodeURIComponent(mint);
+}
+
+shareBtn.addEventListener('click', async () => {
+  if (!lastMint) return;
+  const url = shareUrl(lastMint);
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(url);
+      ok = true;
+    }
+  } catch (err) { /* fall through to the execCommand fallback */ }
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+  }
+  shareBtn.textContent = ok ? '✓ Link copied'
+    : 'Copy failed — the URL is in the address bar';
+  clearTimeout(shareResetTimer);
+  shareResetTimer = setTimeout(() => {
+    shareBtn.textContent = '⧉ Copy result link';
+  }, 2500);
+});
+
+function humanSupply(raw, decimals) {
+  // BigInt arithmetic — raw supplies exceed float precision.
+  try {
+    if (raw == null || decimals == null) return null;
+    const s = BigInt(String(raw));
+    const d = BigInt(decimals);
+    const div = 10n ** d;
+    const whole = (s / div).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    const frac = (s % div).toString().padStart(Number(d), '0').replace(/0+$/, '');
+    return frac ? whole + '.' + frac : whole;
+  } catch (e) { return null; }
+}
+
+const KNOWN_PROGRAMS = {
+  TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA: 'SPL Token Program',
+  TokenzQdBNbLqP5VEhdkAS6EPFUvUuM4iK7aDGH: 'Token-2022 Program',
+};
+
+function renderRawData(raw) {
+  // Only values actually fetched; missing -> "unavailable". Nothing here
+  // is invented — a null from the API stays a null on screen.
+  if (!raw) {
+    rawDataBody.innerHTML =
+      '<p class="cd-blurb">Raw data unavailable for this check.</p>';
+    return;
+  }
+  const unav = '<span class="text-muted">unavailable</span>';
+  const addr = v => v == null ? unav
+    : `<span class="font-mono">${esc(String(v))}</span>`;
+  const rows = [];
+  rows.push(['Mint address', addr(lastMint)]);
+  rows.push(['Mint authority', raw.mint_authority == null
+    ? '<b style="color:#a3e635">Revoked</b>' : addr(raw.mint_authority)]);
+  rows.push(['Freeze authority', raw.freeze_authority == null
+    ? '<b style="color:#a3e635">Revoked</b>' : addr(raw.freeze_authority)]);
+  const human = humanSupply(raw.supply, raw.decimals);
+  rows.push(['Supply', human == null ? unav
+    : esc(human) + (raw.supply != null
+      ? ` <span class="text-muted">(${esc(String(raw.supply))} raw units)</span>` : '')]);
+  rows.push(['Decimals', raw.decimals == null ? unav : esc(String(raw.decimals))]);
+  const prog = raw.token_program;
+  rows.push(['Token program', prog == null ? unav
+    : (KNOWN_PROGRAMS[prog] ? esc(KNOWN_PROGRAMS[prog]) + ' ' : '') + addr(prog)]);
+  rows.push(['Name', raw.name == null ? unav : esc(raw.name)]);
+  rows.push(['Symbol', raw.symbol == null ? unav : esc(raw.symbol)]);
+  rows.push(['Logo URL', raw.image_url == null ? unav
+    : `<a href="${esc(raw.image_url)}" target="_blank" rel="noopener" ` +
+      `class="text-link hover:underline">${esc(raw.image_url)}</a>`]);
+  const tp = raw.top_pool;
+  rows.push(['Top pool', !tp ? unav : [
+    tp.name ? esc(tp.name) : null,
+    tp.dex ? 'DEX: ' + esc(tp.dex) : null,
+    tp.pool_address ? 'Pool: ' + esc(tp.pool_address) : null,
+    tp.liquidity_usd != null
+      ? 'Liquidity: $' + Math.round(tp.liquidity_usd).toLocaleString('en-US') : null,
+    tp.pool_created_at ? 'Created: ' + esc(tp.pool_created_at) : null,
+    tp.trades_24h != null
+      ? tp.trades_24h.toLocaleString('en-US') + ' trades in 24h' : null,
+  ].filter(Boolean).join('<br>') || unav]);
+  rows.push(['Top-10 holders', raw.top10_holder_pct == null ? unav
+    : esc(raw.top10_holder_pct.toFixed(2)) + '% of supply']);
+  rows.push(['Sources', (raw.sources || []).map(esc).join(' · ') || unav]);
+  rawDataBody.innerHTML = '<table class="raw-tbl"><tbody>' +
+    rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('') +
+    '</tbody></table>';
+}
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const mint = input.value.trim();
@@ -640,6 +760,10 @@ form.addEventListener('submit', async (e) => {
   loading.style.display = 'block';
   go.disabled = true;
   renderReasons(null);
+  shareBtn.style.display = 'none';
+  rawDataWrap.style.display = 'none';
+  rawDataEl.open = false;
+  lastMint = null;
   showChecksEmpty('Checking market data + chain…');
   try {
     const r = await fetch('/api/check?mint=' + encodeURIComponent(mint));
@@ -686,6 +810,15 @@ form.addEventListener('submit', async (e) => {
         ? 'market + on-chain data' : 'on-chain data only (no CoinGecko key)');
     document.getElementById('verdictMemo').textContent = data.memo.join(' ');
     renderReasons(data.reasons);
+    // Shareable result URL: the address bar now holds this exact check.
+    lastMint = data.mint;
+    history.replaceState(null, '', shareUrl(data.mint));
+    shareBtn.textContent = '⧉ Copy result link';
+    shareBtn.style.display = 'inline-flex';
+    // SHOW THE DATA: raw values behind this verdict, closed by default.
+    renderRawData(data.raw || null);
+    rawDataEl.open = false;
+    rawDataWrap.style.display = 'block';
     // Top holders list — stored for the detail card, before setChecksData
     // picks the default pill (so a default Top-10 holders pick would
     // already render with fresh data). Shown only when that pill is clicked.
@@ -750,6 +883,15 @@ async function loadFresh() {
   if (freshActive) renderFreshDetail();
 }
 loadFresh();
+
+// Auto-run from a shared link: ?mint=<address> checks that token on
+// load. An invalid or missing mint is ignored — the page just shows
+// its normal empty state.
+const urlMint = (new URLSearchParams(location.search).get('mint') || '').trim();
+if (MINT_RE.test(urlMint)) {
+  input.value = urlMint;
+  form.requestSubmit();
+}
 </script>
 <script>
 // Sigrex-style dot terrain behind the lower hero: a perspective grid with
