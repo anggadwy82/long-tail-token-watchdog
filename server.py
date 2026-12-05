@@ -170,16 +170,13 @@ class Handler(BaseHTTPRequestHandler):
                     return
             self._send(404, json.dumps({"error": "not found"}))
             return
-        if parsed.path.startswith(("/assets/source-logos/",
-                                    "/assets/token-logos/")):
-            # Official data-source / big-token logos (committed assets).
+        if parsed.path.startswith("/assets/source-logos/"):
+            # Official data-source logos (committed assets only).
             name = os.path.basename(parsed.path)
             types = {".svg": "image/svg+xml", ".png": "image/png"}
             ext = os.path.splitext(name)[1]
             if ext in types:
-                folder = ("token-logos" if "/token-logos/" in parsed.path
-                          else "source-logos")
-                path = os.path.join(BASE_DIR, "assets", folder, name)
+                path = os.path.join(BASE_DIR, "assets", "source-logos", name)
                 if os.path.isfile(path):
                     with open(path, "rb") as f:
                         self._send(200, f.read(), types[ext])
