@@ -141,9 +141,9 @@ labelled **PARTIAL**.
 
 ## Screenshots
 
-![Empty state with Fresh on Solana feed](shots/watchdog-empty.png)
-![BONK verdict — REAL 100/100, with holders list, 24h chart, LP lock and sell simulation](shots/watchdog-bonk.png)
-![Fresh-pool check — a brand-new pump.fun token, REAL 85/100](shots/watchdog-fresh-check.png)
+![Probols dashboard — verdict card with official data-source logos](shots/probols-clean-dashboard-v1-20261205.png)
+![Top pool liquidity detail — pool list and trade-impact checks](shots/probols-menu-liquidity-v2-20261205.png)
+![Fresh on Solana — newest pools with token logos and trend sparklines](shots/probols-menu-fresh-v2-20261205.png)
 
 ## Project
 
