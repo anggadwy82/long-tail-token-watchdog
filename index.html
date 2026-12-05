@@ -10,22 +10,22 @@
 <link rel="stylesheet" href="/static/tailwind.css">
 </head>
 <body>
-<!-- Ember Eye brand mark (single definition, reused via <use>). One fixed
-     state — never recolored per verdict. Source file: assets/ember-eye.svg -->
+<!-- Pulse brand mark (single definition, reused via <use>). One fixed
+     state — never recolored per verdict. Source file: assets/logo-variants/pulse/mark.svg -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="emberGrad" x1="50%" y1="100%" x2="50%" y2="0%">
+  <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
     <stop offset="0%" stop-color="#FF6B1A"/><stop offset="55%" stop-color="#FF8A3D"/><stop offset="100%" stop-color="#FFB067"/>
   </linearGradient>
-  <g id="emberEyeMark">
-    <path fill-rule="evenodd" fill="url(#emberGrad)" d="M64 14 C76 26 86 40 86 58 C86 78 70 94 50 94 C30 94 14 78 14 58 C14 42 24 30 36 22 C40 30 44 34 48 32 C46 24 54 16 64 14 Z M50 55 L53 62 L50 69 L47 62 Z"/>
-    <path fill="#A3E635" d="M76 0 L78.5 3.5 L82 6 L78.5 8.5 L76 12 L73.5 8.5 L70 6 L73.5 3.5 Z"/>
+  <g id="pulseMark">
+    <path d="M10,52 L32,52 L41,28 L55,74 L64,52 L90,52" fill="none" stroke="url(#pulseGrad)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+    <path d="M10,52 L32,52 L41,28 L55,74 L64,52 L90,52" fill="none" stroke="#A3E635" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </defs></svg>
 <div class="bg-glow" aria-hidden="true"></div>
 
 <header class="site-header">
   <div class="header-bar mx-auto flex max-w-[1320px] items-center justify-between px-4">
-    <a href="#" class="header-logo flex items-center gap-2 font-display font-extrabold tracking-[-0.01em] text-white"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#emberEyeMark"/></svg> Probols <span class="header-tagline">AI token checker for Solana</span></a>
+    <a href="#" class="header-logo flex items-center gap-2 font-display font-extrabold tracking-[-0.01em] text-white"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#pulseMark"/></svg> Probols <span class="header-tagline">AI token checker for Solana</span></a>
     <div class="header-checks" id="headerChecks">
       <div class="checks-pills" id="checksPills"></div>
       <div class="checks-more">
@@ -87,7 +87,7 @@
         <div class="verdict" id="verdictCard">
           <div class="badge-live">● LIVE NOW</div>
           <div class="passport-top">
-            <div class="wordmark"><svg class="logo-mark-sm" viewBox="0 0 100 100" aria-hidden="true"><use href="#emberEyeMark"/></svg> PROBOLS</div>
+            <div class="wordmark"><svg class="logo-mark-sm" viewBox="0 0 100 100" aria-hidden="true"><use href="#pulseMark"/></svg> PROBOLS</div>
             <h2 id="verdictWord">—</h2>
           </div>
           <div id="tokenLine" class="flex flex-wrap items-baseline gap-x-3 gap-y-1" style="display:none">
