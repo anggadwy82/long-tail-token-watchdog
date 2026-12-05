@@ -88,6 +88,55 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self._send(200, json.dumps(result))
             return
+        if parsed.path == "/api/quote":
+            # Interactive sell simulation — a real Jupiter quote for an
+            # arbitrary sell size. Read-only: no swap is built, signed
+            # or sent. Params: mint, amount (human tokens, e.g. 10000),
+            # output=SOL|USDC, slippageBps (default 100 = 1%).
+            from watchdog import USDC_MINT, WSOL_MINT, fetch_quote
+            q = parse_qs(parsed.query)
+            mint = (q.get("mint") or [""])[0].strip()
+            amount = (q.get("amount") or [""])[0].strip()
+            output = (q.get("output") or ["SOL"])[0].strip().upper()
+            try:
+                slippage_bps = int((q.get("slippageBps") or ["100"])[0])
+            except ValueError:
+                slippage_bps = 100
+            # Optional decimals (the UI already knows them from the
+            # check) — skips the extra RPC round-trip in fetch_quote.
+            try:
+                decimals = int((q.get("decimals") or [""])[0])
+                if not 0 <= decimals <= 18:
+                    decimals = None
+            except ValueError:
+                decimals = None
+            if not MINT_RE.match(mint):
+                self._send(400, json.dumps(
+                    {"available": False,
+                     "error": "Invalid Solana mint address "
+                              "(base58, 32-44 chars)."}))
+                return
+            if not amount:
+                self._send(400, json.dumps(
+                    {"available": False,
+                     "error": "Missing amount — how many tokens to sell?"}))
+                return
+            output_mint = WSOL_MINT if output == "SOL" else (
+                USDC_MINT if output == "USDC" else None)
+            if output_mint is None:
+                self._send(400, json.dumps(
+                    {"available": False,
+                     "error": "Output must be SOL or USDC."}))
+                return
+            try:
+                result = fetch_quote(mint, amount, output_mint,
+                                     slippage_bps, RPC_URLS, decimals)
+            except Exception as e:  # noqa: BLE001 - surface as JSON
+                self._send(502, json.dumps(
+                    {"available": False, "error": str(e)}))
+                return
+            self._send(200, json.dumps(result))
+            return
         if parsed.path == "/api/new-pools":
             try:
                 from watchdog import fetch_new_pools

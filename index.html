@@ -32,7 +32,7 @@
         <span class="pill-wrap" id="moreWrap" title="Check a token first"><button type="button" class="check-pill more-pill" id="moreBtn" aria-haspopup="true" aria-expanded="false" disabled>More <span class="chev">▾</span></button></span>
         <div class="checks-dropdown" id="moreDropdown" role="menu" hidden></div>
       </div>
-      <button type="button" class="check-pill fresh-pill" id="freshPill">Fresh</button>
+      <button type="button" class="check-pill fresh-pill" id="freshPill"><svg style="width:14px;height:14px;flex-shrink:0" viewBox="0 0 100 100" aria-hidden="true"><use href="#pulseMark"/></svg>Fresh</button>
     </div>
   </div>
 </header>
@@ -508,7 +508,7 @@ function freshRowHtml(p, i) {
 }
 function renderFreshDetail() {
   const head =
-    `<div class="cd-head"><h3>Fresh on Solana</h3><span class="cd-src">CoinGecko API</span></div>` +
+    `<div class="cd-head"><svg style="width:18px;height:18px;flex-shrink:0" viewBox="0 0 100 100" aria-hidden="true"><use href="#pulseMark"/></svg><h3>Fresh on Solana</h3><span class="cd-src">CoinGecko API</span></div>` +
     `<p class="cd-blurb">Newest pools on CoinGecko — tap Check to run the verdict on one.</p>`;
   if (freshLoadError) {
     checkDetailEl.innerHTML = head +
@@ -940,10 +940,17 @@ async function runSellSim() {
     '<p class="cd-blurb">Getting a real Jupiter quote…</p>';
   sellSimBtn.disabled = true;
   try {
+    // Pass the decimals from the check when known — the server then
+    // skips its own RPC round-trip (the upstream RPC flakes often
+    // enough that a redundant getAccountInfo would fail the quote
+    // even though the check just succeeded).
+    const dec = lastSellCtx.decimals;
+    const decParam = (dec === null || dec === undefined) ? ''
+      : '&decimals=' + encodeURIComponent(dec);
     const r = await fetch('/api/quote?mint=' +
       encodeURIComponent(lastSellCtx.mint) +
       '&amount=' + encodeURIComponent(amt) +
-      '&output=' + sellOut + '&slippageBps=' + bps);
+      '&output=' + sellOut + '&slippageBps=' + bps + decParam);
     const q = await r.json();
     if (!r.ok) throw new Error(q.error || ('HTTP ' + r.status));
     renderSellSim(q);

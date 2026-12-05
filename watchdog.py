@@ -404,12 +404,18 @@ def _base_units_to_human(raw, decimals):
     return whole + "." + frac if frac else whole
 
 
-def fetch_quote(mint, amount_human, output_mint, slippage_bps, rpc_urls):
+def fetch_quote(mint, amount_human, output_mint, slippage_bps, rpc_urls,
+                decimals=None):
     """Interactive sell simulation: a REAL Jupiter quote for an
     arbitrary sell size. Read-only — no swap is built, signed or sent.
     Uses api.jup.ag (Swap API v1): quote-api.jup.ag is unreachable
     from this VM (verified 3 Dec 2026 and again 5 Dec, HTTP 000),
     while api.jup.ag answers 200 with the same quote shape.
+    `decimals` may be passed in (the UI already knows it from the
+    check) to skip the extra RPC round-trip — the upstream RPC is
+    flaky, and a quote must not fail just because a redundant
+    getAccountInfo call hit the flake. When decimals is not given it
+    is fetched from the chain (one RPC call).
     Returns a dict with available/error; never raises, never invents
     a quote — no route / network failure is reported as such."""
     out = {"available": False, "error": None, "mint": mint,
@@ -428,20 +434,28 @@ def fetch_quote(mint, amount_human, output_mint, slippage_bps, rpc_urls):
         slippage_bps = 100
     slippage_bps = max(1, min(5000, slippage_bps))
     out["slippage_bps"] = slippage_bps
-    # Decimals come from the chain itself (one RPC call). Without them
-    # the amount cannot be converted exactly — report unavailable.
-    try:
-        val = _rpc_first("getAccountInfo",
-                         [mint, {"encoding": "jsonParsed"}], rpc_urls)
-        acct = (val or {}).get("value")
-        if not acct:
-            out["error"] = "Mint account not found on Solana mainnet."
-            return out
-        decimals = acct["data"]["parsed"]["info"].get("decimals")
-    except Exception as e:  # noqa: BLE001
-        out["error"] = f"Solana RPC did not answer ({e}) — decimals unknown."
-        return out
+    # Decimals come from the chain itself (one RPC call) unless the
+    # caller already knows them (the UI passes them from the check).
+    # Without them the amount cannot be converted exactly — report
+    # unavailable.
     if decimals is None:
+        try:
+            val = _rpc_first("getAccountInfo",
+                             [mint, {"encoding": "jsonParsed"}], rpc_urls)
+            acct = (val or {}).get("value")
+            if not acct:
+                out["error"] = "Mint account not found on Solana mainnet."
+                return out
+            decimals = acct["data"]["parsed"]["info"].get("decimals")
+        except Exception as e:  # noqa: BLE001
+            out["error"] = (f"Solana RPC did not answer ({e}) — "
+                            "decimals unknown.")
+            return out
+    try:
+        decimals = int(decimals)
+    except (TypeError, ValueError):
+        decimals = None
+    if decimals is None or not 0 <= decimals <= 18:
         out["error"] = "Token decimals unknown."
         return out
     amount_raw = _human_to_base_units(amount_human, decimals)
