@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Watchdog — verify a Solana token before you ape in</title>
+<meta name="description" content="Probols — AI token checker for Solana. Probe a token before you buy.">
+<title>Probols — probe a Solana token before you buy</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/static/tailwind.css">
@@ -24,7 +25,7 @@
 
 <header class="site-header">
   <div class="header-bar mx-auto flex max-w-[1320px] items-center justify-between px-4">
-    <a href="#" class="header-logo flex items-center gap-2 font-display font-extrabold tracking-[-0.01em] text-white"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#emberEyeMark"/></svg> Token Watchdog</a>
+    <a href="#" class="header-logo flex items-center gap-2 font-display font-extrabold tracking-[-0.01em] text-white"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#emberEyeMark"/></svg> Probols <span class="header-tagline">AI token checker for Solana</span></a>
     <div class="header-checks" id="headerChecks">
       <div class="checks-pills" id="checksPills"></div>
       <div class="checks-more">
@@ -43,8 +44,8 @@
     <canvas id="sparks" aria-hidden="true"></canvas>
     <div class="hero-grid">
       <div>
-        <span class="hero-badge">●&nbsp; Token Watchdog &nbsp;·&nbsp; Live now</span>
-        <h1 class="hero-title">Every token.<br><span class="text-gold">One verdict.</span></h1>
+        <span class="hero-badge">●&nbsp; Probols &nbsp;·&nbsp; Live now</span>
+        <h1 class="hero-title">Probe a token<br><span class="text-gold">before you buy.</span></h1>
         <p class="hero-sub">Paste a Solana token address. The agent checks live market data
         (CoinGecko API) and the chain itself (Solana RPC), then gives a verdict:
         <b>REAL</b> / <b>RISKY</b> / <b>SKIP</b> — with every number traceable to its source.</p>
@@ -86,7 +87,7 @@
         <div class="verdict" id="verdictCard">
           <div class="badge-live">● LIVE NOW</div>
           <div class="passport-top">
-            <div class="wordmark"><svg class="logo-mark-sm" viewBox="0 0 100 100" aria-hidden="true"><use href="#emberEyeMark"/></svg> TOKEN WATCHDOG</div>
+            <div class="wordmark"><svg class="logo-mark-sm" viewBox="0 0 100 100" aria-hidden="true"><use href="#emberEyeMark"/></svg> PROBOLS</div>
             <h2 id="verdictWord">—</h2>
           </div>
           <div id="tokenLine" class="flex flex-wrap items-baseline gap-x-3 gap-y-1" style="display:none">

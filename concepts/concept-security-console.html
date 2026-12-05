@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Token Watchdog — Security Console concept</title>
+<style>
+  @font-face { font-family: 'Archivo'; src: url('../fonts/Archivo-var.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Inter'; src: url('../fonts/Inter-var.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'JetBrains Mono'; src: url('../fonts/JetBrainsMono-var.woff2') format('woff2'); font-weight: 100 800; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #050807;
+    color: #d6e4d8;
+    font-family: 'Inter', sans-serif;
+    width: 1920px; height: 800px; overflow: hidden; position: relative;
+  }
+  /* faint grid + scanlines */
+  body::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(163,230,53,0.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(163,230,53,0.028) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  body::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,0.014) 0 1px, transparent 1px 4px);
+  }
+  .glow {
+    position: absolute; width: 900px; height: 420px; left: 50%; top: -140px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(163,230,53,0.09), transparent 65%);
+    pointer-events: none;
+  }
+  .wrap { position: relative; z-index: 1; width: 1240px; margin: 0 auto; padding-top: 28px; text-align: center; }
+  /* header */
+  header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 22px; border-bottom: 1px solid rgba(163,230,53,0.16); }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: 'Archivo'; font-weight: 800; font-size: 19px; color: #eef7ea; letter-spacing: -0.01em; }
+  .brand .dog { font-size: 22px; }
+  .brand .dot { color: #a3e635; }
+  nav { display: flex; gap: 34px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #7d9383; }
+  nav span:first-child { color: #a3e635; }
+  .secure { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #a3e635; border: 1px solid rgba(163,230,53,0.4); border-radius: 999px; padding: 7px 14px; display: flex; align-items: center; gap: 8px; }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #a3e635; box-shadow: 0 0 10px #a3e635; }
+  /* badge */
+  .badge { display: inline-flex; align-items: center; gap: 8px; margin-top: 52px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #a3e635; border: 1px solid rgba(163,230,53,0.35); background: rgba(163,230,53,0.06); border-radius: 999px; padding: 8px 16px; }
+  /* headline */
+  h1 { font-family: 'Archivo'; font-weight: 800; font-size: 76px; line-height: 0.98; letter-spacing: -0.025em; color: #f2f7f0; margin-top: 26px; }
+  h1 .lime { color: #a3e635; }
+  h1 .caret { display: inline-block; width: 14px; height: 62px; background: #a3e635; margin-left: 10px; vertical-align: -6px; }
+  p.sub { margin: 24px auto 0; max-width: 760px; font-size: 19px; line-height: 1.55; color: #9db3a1; }
+  p.sub b { color: #d6e4d8; }
+  /* terminal input */
+  .term { margin: 40px auto 0; width: 780px; background: #0a100b; border: 1px solid rgba(163,230,53,0.45); border-radius: 12px; box-shadow: 0 0 0 1px rgba(163,230,53,0.06), 0 0 60px rgba(163,230,53,0.10); text-align: left; }
+  .term-head { display: flex; align-items: center; gap: 8px; padding: 11px 16px; border-bottom: 1px solid rgba(163,230,53,0.15); font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #7d9383; }
+  .term-head .t-dot { width: 10px; height: 10px; border-radius: 50%; background: #2a3a2d; }
+  .term-head .t-dot:first-child { background: #a3e635; }
+  .term-head span { margin-left: 6px; }
+  .term-body { display: flex; align-items: center; gap: 12px; padding: 18px 20px; }
+  .prompt { font-family: 'JetBrains Mono', monospace; font-size: 19px; color: #a3e635; }
+  .addr { font-family: 'JetBrains Mono', monospace; font-size: 18px; color: #e6f2e4; letter-spacing: -0.01em; flex: 1; white-space: nowrap; overflow: hidden; }
+  .cursor { display: inline-block; width: 10px; height: 22px; background: #a3e635; }
+  .check-btn { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; color: #07130a; background: #a3e635; border: none; border-radius: 8px; padding: 12px 22px; cursor: pointer; }
+  /* chips */
+  .chips { margin-top: 18px; display: flex; justify-content: center; gap: 10px; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #7d9383; }
+  .chip { border: 1px solid rgba(163,230,53,0.35); color: #a3e635; border-radius: 999px; padding: 7px 16px; background: rgba(163,230,53,0.05); }
+  .chip.on { background: #a3e635; color: #07130a; font-weight: 700; }
+  /* stats */
+  .stats { margin: 46px auto 0; width: 1000px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(163,230,53,0.16); padding-top: 26px; }
+  .stat + .stat { border-left: 1px solid rgba(163,230,53,0.16); }
+  .stat b { display: block; font-family: 'Archivo'; font-weight: 800; font-size: 42px; color: #f2f7f0; letter-spacing: -0.02em; }
+  .stat span { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #7d9383; letter-spacing: 0.05em; }
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="wrap">
+    <header>
+      <div class="brand"><span class="dog">🐶</span>Token Watchdog<span class="dot">_</span></div>
+      <nav><span>./check</span><span>./fresh</span><span>./how-it-works</span></nav>
+      <div class="secure"><span class="live-dot"></span>SYSTEM SECURE</div>
+    </header>
+    <div class="badge">▸ SOLANA · COINGECKO API · 8 LIVE CHECKS</div>
+    <h1>Every token.<br><span class="lime">One verdict.</span><span class="caret"></span></h1>
+    <p class="sub">Paste a Solana token address. The agent checks live market data (CoinGecko API) and the chain itself (Solana RPC), then gives a verdict: <b>REAL / RISKY / SKIP.</b></p>
+    <div class="term">
+      <div class="term-head"><span class="t-dot"></span><span class="t-dot"></span><span class="t-dot"></span><span>watchdog — bash</span></div>
+      <div class="term-body">
+        <span class="prompt">$</span>
+        <span class="addr">DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263</span>
+        <span class="cursor"></span>
+        <button class="check-btn">CHECK ▸</button>
+      </div>
+    </div>
+    <div class="chips">try: <span class="chip on">BONK</span><span class="chip">USDC</span><span class="chip">wSOL</span></div>
+    <div class="stats">
+      <div class="stat"><b>8</b><span>LIVE CHECKS / VERDICT</span></div>
+      <div class="stat"><b>4</b><span>DATA SOURCES</span></div>
+      <div class="stat"><b>500K</b><span>COINGECKO API CALLS</span></div>
+      <div class="stat"><b style="color:#a3e635">3</b><span>VERDICTS · REAL/RISKY/SKIP</span></div>
+    </div>
+  </div>
+</body>
+</html>

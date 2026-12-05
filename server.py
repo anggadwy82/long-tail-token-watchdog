@@ -1,4 +1,4 @@
-"""Token Watchdog — tiny stdlib-only web server.
+"""Probols — tiny stdlib-only web server.
 
 Serves the one-page UI and the /api/check endpoint. No dependencies:
 python3 server.py, then open http://localhost:8000
@@ -129,6 +129,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"Token Watchdog on http://localhost:{PORT}")
+    print(f"Probols on http://localhost:{PORT}")
     print(f"CoinGecko key configured: {'yes' if API_KEY else 'no (on-chain only)'}")
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

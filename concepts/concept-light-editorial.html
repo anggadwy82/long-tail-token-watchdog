@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Token Watchdog — Light Editorial concept</title>
+<style>
+  @font-face { font-family: 'Archivo'; src: url('../fonts/Archivo-var.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Inter'; src: url('../fonts/Inter-var.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'JetBrains Mono'; src: url('../fonts/JetBrainsMono-var.woff2') format('woff2'); font-weight: 100 800; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #ffffff;
+    color: #111827;
+    font-family: 'Inter', sans-serif;
+    width: 1920px; height: 800px; overflow: hidden; position: relative;
+  }
+  .wrap { position: relative; z-index: 1; width: 1240px; margin: 0 auto; padding-top: 24px; text-align: center; }
+  /* masthead */
+  header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 2px solid #111827; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: 'Archivo'; font-weight: 800; font-size: 19px; letter-spacing: -0.01em; }
+  .brand .dog { font-size: 22px; }
+  nav { display: flex; gap: 34px; font-size: 14px; font-weight: 600; color: #4b5563; text-transform: uppercase; letter-spacing: 0.08em; }
+  nav span:first-child { color: #7c3aed; }
+  .cta-outline { font-size: 14px; font-weight: 700; color: #111827; border: 2px solid #111827; border-radius: 999px; padding: 9px 18px; }
+  /* dateline strip */
+  .dateline { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #e5e7eb; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #6b7280; text-transform: uppercase; }
+  .dateline .mid { color: #7c3aed; font-weight: 700; }
+  /* stamp — the centerpiece */
+  .stamp-wrap { position: relative; margin-top: 22px; display: inline-block; }
+  .stamp {
+    display: inline-block;
+    font-family: 'Archivo'; font-weight: 900; font-size: 78px; letter-spacing: 0.04em;
+    color: #059669;
+    border: 6px solid #059669; border-radius: 14px;
+    padding: 6px 34px 10px;
+    transform: rotate(-4deg);
+    box-shadow: inset 0 0 0 2px rgba(5,150,105,0.25);
+    background: rgba(5,150,105,0.03);
+  }
+  .stamp small { display: block; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px; letter-spacing: 0.28em; margin-top: 2px; }
+  .stamp-tag { position: absolute; right: -150px; top: 6px; transform: rotate(6deg); font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #6b7280; border: 1px solid #d1d5db; border-radius: 999px; padding: 5px 10px; background: #fff; }
+  h1 { font-family: 'Archivo'; font-weight: 800; font-size: 62px; line-height: 0.98; letter-spacing: -0.025em; margin-top: 22px; }
+  h1 .violet { color: #7c3aed; }
+  p.sub { margin: 16px auto 0; max-width: 740px; font-size: 18px; line-height: 1.55; color: #4b5563; }
+  p.sub b { color: #111827; }
+  /* input */
+  .box { margin: 24px auto 0; width: 780px; background: #fff; border: 2px solid #111827; border-radius: 14px; display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 22px; box-shadow: 6px 6px 0 rgba(124,58,237,0.18); }
+  .addr { font-family: 'JetBrains Mono', monospace; font-size: 17px; color: #111827; flex: 1; text-align: left; white-space: nowrap; overflow: hidden; }
+  .check-btn { font-family: 'Archivo'; font-size: 16px; font-weight: 800; color: #fff; background: #7c3aed; border: none; border-radius: 10px; padding: 15px 26px; cursor: pointer; }
+  .chips { margin-top: 16px; display: flex; justify-content: center; gap: 10px; align-items: center; font-size: 14px; color: #6b7280; }
+  .chip { border: 1.5px solid #d1d5db; color: #374151; border-radius: 999px; padding: 6px 15px; background: #fff; font-weight: 600; }
+  .chip.on { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+  .stats { margin: 28px auto 0; width: 1000px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #e5e7eb; padding-top: 20px; }
+  .stat + .stat { border-left: 1px solid #e5e7eb; }
+  .stat b { display: block; font-family: 'Archivo'; font-weight: 800; font-size: 40px; letter-spacing: -0.02em; }
+  .stat span { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: #6b7280; text-transform: uppercase; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><span class="dog">🐶</span>Token Watchdog</div>
+      <nav><span>Check</span><span>Fresh</span><span>How it works</span></nav>
+      <div class="cta-outline">Check token</div>
+    </header>
+    <div class="dateline">
+      <span>Solana · Est. 2026</span>
+      <span class="mid">Verdict No. 001 · Solana</span>
+      <span>8 live checks · 4 sources</span>
+    </div>
+    <div class="stamp-wrap">
+      <div class="stamp">REAL<small>★ VERIFIED ★</small></div>
+      <div class="stamp-tag">SCORE 100/100</div>
+    </div>
+    <h1>Every token.<br><span class="violet">One verdict.</span></h1>
+    <p class="sub">Paste a Solana token address. The agent checks live market data (CoinGecko API) and the chain itself (Solana RPC), then gives a verdict: <b>REAL / RISKY / SKIP.</b></p>
+    <div class="box">
+      <span class="addr">DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263</span>
+      <button class="check-btn">Check token →</button>
+    </div>
+    <div class="chips">Try: <span class="chip on">BONK</span><span class="chip">USDC</span><span class="chip">wSOL</span></div>
+    <div class="stats">
+      <div class="stat"><b>8</b><span>live checks per verdict</span></div>
+      <div class="stat"><b>4</b><span>data sources</span></div>
+      <div class="stat"><b>500K</b><span>CoinGecko API calls</span></div>
+      <div class="stat"><b style="color:#7c3aed">3</b><span>verdicts · REAL / RISKY / SKIP</span></div>
+    </div>
+  </div>
+</body>
+</html>

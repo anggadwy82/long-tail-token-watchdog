@@ -1,6 +1,6 @@
-# Token Watchdog 🐕
+# Probols 🔍
 
-An AI agent that verifies a new Solana token before you ape in. Paste a
+An AI agent that verifies a new Solana token before you buy. Paste a
 token address; the agent gathers live market data and checks the chain
 itself, then gives a verdict — **REAL / RISKY / SKIP** — with every number
 traceable to its source.
@@ -14,7 +14,7 @@ is a new project, not a re-skin of anything.
 Every day, hundreds of new tokens launch on Solana. Most free-mint and
 early-token hunters check the same things by hand: is the price real, is
 there liquidity to exit, can the issuer still mint more, can they freeze
-my tokens, and do a few wallets own everything? Token Watchdog automates
+my tokens, and do a few wallets own everything? Probols automates
 that checklist into one verdict card.
 
 ## How it works

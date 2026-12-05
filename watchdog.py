@@ -1,5 +1,5 @@
 """
-Token Watchdog — verdict engine.
+Probols — verdict engine.
 
 Gathers two kinds of evidence for a Solana token mint address and turns
 them into a transparent, traceable verdict: REAL / RISKY / SKIP.
@@ -29,7 +29,7 @@ DEFAULT_RPC_URLS = [
     "https://solana-rpc.publicnode.com",   # keyless, verified 3 Dec 2026
     "https://api.mainnet-beta.solana.com",  # keyless, needs a real client UA
 ]
-RPC_CLIENT_UA = "token-watchdog/0.1"
+RPC_CLIENT_UA = "probols/0.1"
 
 # ---------------------------------------------------------------- helpers
 def _http_json(url, headers, timeout=20):
