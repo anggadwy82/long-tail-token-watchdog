@@ -64,6 +64,16 @@ class Handler(BaseHTTPRequestHandler):
             with open(os.path.join(BASE_DIR, "index.html"), "rb") as f:
                 self._send(200, f.read(), "text/html; charset=utf-8")
             return
+        if parsed.path == "/favicon.svg":
+            with open(os.path.join(BASE_DIR, "assets", "favicon.svg"),
+                      "rb") as f:
+                self._send(200, f.read(), "image/svg+xml")
+            return
+        if parsed.path == "/favicon.ico":
+            with open(os.path.join(BASE_DIR, "assets", "favicon.ico"),
+                      "rb") as f:
+                self._send(200, f.read(), "image/x-icon")
+            return
         if parsed.path == "/api/check":
             mint = (parse_qs(parsed.query).get("mint") or [""])[0].strip()
             if not MINT_RE.match(mint):

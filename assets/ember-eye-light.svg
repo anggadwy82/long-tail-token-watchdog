@@ -1,0 +1,16 @@
+<!-- Token Watchdog — "Ember Eye" mark, ON-LIGHT variant.
+     Same flame + spark as ember-eye.svg, but the pupil is a SOLID dark shape
+     (#17100b), NOT a transparent cut-out — a cut-out turns white on light
+     tabs/backgrounds and the eye disappears. Use on white/light surfaces. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Token Watchdog logo">
+  <defs>
+    <linearGradient id="emberGrad" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#FF6B1A"/>
+      <stop offset="55%" stop-color="#FF8A3D"/>
+      <stop offset="100%" stop-color="#FFB067"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#emberGrad)" d="M64 14 C76 26 86 40 86 58 C86 78 70 94 50 94 C30 94 14 78 14 58 C14 42 24 30 36 22 C40 30 44 34 48 32 C46 24 54 16 64 14 Z"/>
+  <path fill="#17100b" d="M50 55 L53 62 L50 69 L47 62 Z"/>
+  <path fill="#A3E635" d="M76 0 L78.5 3.5 L82 6 L78.5 8.5 L76 12 L73.5 8.5 L70 6 L73.5 3.5 Z"/>
+</svg>

@@ -437,6 +437,10 @@
     letter-spacing: 0.18em;
     color: #ffb37a;
   }
+  /* Ember Eye brand mark (inline SVG, <use href="#emberEyeMark"/>).
+     One fixed state — never recolored per verdict. */
+  .logo-mark { width: 40px; height: 40px; flex-shrink: 0; }
+  .logo-mark-sm { width: 22px; height: 22px; flex-shrink: 0; }
   /* The verdict word, as the passport "tier" (top-right, mono). */
   .verdict #verdictWord {
     margin: 0;
