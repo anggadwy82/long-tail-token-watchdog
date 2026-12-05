@@ -458,6 +458,8 @@
   --logo-grad-1: #b79cff;
   --logo-grad-2: #8b5cf6;
   --logo-grad-3: #4338ca;
+  --verdict-chart-line: #c6ff7a;
+  --verdict-chart-fill: #9dff3a;
 }
 html[data-theme="light"] {
   --color-bg: #ffffff;
@@ -489,6 +491,8 @@ html[data-theme="light"] {
   --logo-grad-1: #0369a1;
   --logo-grad-2: #0096c7;
   --logo-grad-3: #0077b6;
+  --verdict-chart-line: #a7f3ea;
+  --verdict-chart-fill: #ffffff;
 }
 @layer base {
   @font-face {
@@ -3706,6 +3710,68 @@ html[data-theme="light"] .theme-toggle .icon-moon {
   .theme-toggle {
     width: 34px;
     height: 34px;
+  }
+}
+.verdict-chart-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+}
+.verdict-chart-bg svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.verdict > *:not(.verdict-chart-bg) {
+  position: relative;
+  z-index: 1;
+}
+.verdict .badge-live {
+  position: absolute;
+  z-index: 2;
+}
+.token-floats .tf-r-sol {
+  width: 88px;
+  height: 88px;
+  top: 6px;
+  right: 22px;
+  opacity: 0.38;
+  animation-duration: 10.5s;
+  animation-delay: -3s;
+}
+.token-floats .tf-r-jup {
+  width: 76px;
+  height: 76px;
+  top: 458px;
+  right: 12px;
+  opacity: 0.36;
+  animation-duration: 9.5s;
+  animation-delay: -5s;
+}
+.token-floats .tf-r-wif {
+  width: 80px;
+  height: 80px;
+  top: 756px;
+  right: 20px;
+  opacity: 0.36;
+  animation-duration: 11s;
+  animation-delay: -1.5s;
+}
+.token-floats .tf-r-usdc {
+  width: 72px;
+  height: 72px;
+  top: 952px;
+  right: 14px;
+  opacity: 0.34;
+  animation-duration: 10s;
+  animation-delay: -6s;
+}
+@media (max-width: 899px) {
+  .token-floats .tf-r-sol, .token-floats .tf-r-jup, .token-floats .tf-r-wif, .token-floats .tf-r-usdc {
+    display: none;
   }
 }
 @property --tw-rotate-x {

@@ -72,6 +72,10 @@
       <img class="tf tf-popcat" src="/assets/token-logos/popcat.png" alt="">
       <img class="tf tf-pyth" src="/assets/token-logos/pyth.png" alt="">
       <img class="tf tf-ray" src="/assets/token-logos/ray.png" alt="">
+      <img class="tf tf-r-sol" src="/assets/token-logos/sol.png" alt="">
+      <img class="tf tf-r-jup" src="/assets/token-logos/jup.png" alt="">
+      <img class="tf tf-r-wif" src="/assets/token-logos/wif.png" alt="">
+      <img class="tf tf-r-usdc" src="/assets/token-logos/usdc.png" alt="">
     </div>
     <div class="glyph-field" id="glyphField" aria-hidden="true"></div>
     <canvas id="wave" aria-hidden="true"></canvas>
@@ -135,6 +139,7 @@
 
       <div>
         <div class="verdict" id="verdictCard">
+          <div class="verdict-chart-bg" id="verdictChartBg" aria-hidden="true"></div>
           <div class="badge-live">● LIVE NOW</div>
           <div class="passport-top">
             <div class="wordmark"><svg class="logo-mark-sm" viewBox="0 0 100 100" aria-hidden="true"><use href="#probolsMark"/></svg> probols</div>
@@ -374,6 +379,61 @@ function sparkline(points) {
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="90" role="img" ` +
     `aria-label="24h price chart"><polyline points="${xy}" fill="none" ` +
     `style="stroke:${col}" stroke-width="2"/></svg>`;
+}
+
+// Transparent price-chart background inside the verdict card: laser
+// line + soft area from the checked token's REAL series — CoinGecko
+// 24h chart points when available, else prices derived from the real
+// % change windows (oldest -> now). No trend data = no chart, honest.
+function renderVerdictChart(data) {
+  const el = document.getElementById('verdictChartBg');
+  if (!el) return;
+  let vals = [];
+  const pts = (data && data.chart && data.chart.points) || [];
+  if (pts.length > 1) {
+    vals = pts.map(p => Array.isArray(p) ? p[1] : p).filter(v => v != null && v > 0);
+  }
+  if (vals.length < 2) {
+    const det = (data && data.detail) || {};
+    const chg = det.price_changes || {};
+    const price = det.price_usd;
+    if (price > 0) {
+      vals = ['h24', 'h6', 'h1', 'm30', 'm15', 'm5']
+        .map(k => chg[k] == null ? null : price / (1 + chg[k] / 100))
+        .filter(v => v != null && v > 0);
+      if (vals.length) vals.push(price);
+    }
+  }
+  if (vals.length < 2) { el.innerHTML = ''; return; }
+  const W = 640, H = 360, PAD = 8;
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const xy = vals.map((v, i) => [
+    PAD + i * (W - 2 * PAD) / (vals.length - 1),
+    max === min ? H / 2 : 46 + (1 - (v - min) / (max - min)) * (H - 110),
+  ]);
+  let d = 'M' + xy[0][0].toFixed(1) + ',' + xy[0][1].toFixed(1);
+  for (let i = 0; i < xy.length - 1; i++) {
+    const p0 = xy[Math.max(0, i - 1)], p1 = xy[i],
+      p2 = xy[i + 1], p3 = xy[Math.min(xy.length - 1, i + 2)];
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    d += ' C' + c1x.toFixed(1) + ',' + c1y.toFixed(1) + ' ' +
+      c2x.toFixed(1) + ',' + c2y.toFixed(1) + ' ' +
+      p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
+  }
+  const up = vals[vals.length - 1] >= vals[0];
+  const line = up ? 'var(--verdict-chart-line)' : '#fda4af';
+  const last = xy[xy.length - 1];
+  el.innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">` +
+    '<defs><linearGradient id="verdictChartFill" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0%" style="stop-color:var(--verdict-chart-fill)" stop-opacity="0.38"/>' +
+    '<stop offset="100%" style="stop-color:var(--verdict-chart-fill)" stop-opacity="0.02"/>' +
+    '</linearGradient></defs>' +
+    `<path d="${d} L${W - PAD},${H} L${PAD},${H} Z" fill="url(#verdictChartFill)"/>` +
+    `<path d="${d}" fill="none" style="stroke:${line};filter:drop-shadow(0 0 6px ${line})" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>` +
+    `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="5" style="fill:${line}" opacity="0.95"/>` +
+    '</svg>';
 }
 
 function holderWave(holders) {
@@ -1928,6 +1988,7 @@ form.addEventListener('submit', async (e) => {
   verdictMark.style.display = 'none';
   document.getElementById('tokenLogo').style.display = 'none';
   verdictBig.textContent = '…';
+  renderVerdictChart(null);
   document.getElementById('verdictWord').textContent = '…';
   loading.style.display = 'block';
   go.disabled = true;
@@ -1986,6 +2047,7 @@ form.addEventListener('submit', async (e) => {
         ? 'market + on-chain data' : 'on-chain data only (no CoinGecko key)');
     document.getElementById('verdictMemo').textContent = data.memo.join(' ');
     renderReasons(data.reasons);
+    renderVerdictChart(data);
     // Shareable result URL: the address bar now holds this exact check.
     lastMint = data.mint;
     history.replaceState(null, '', shareUrl(data.mint));
