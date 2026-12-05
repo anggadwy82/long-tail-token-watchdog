@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Probols — logo variants, round 4 (P marks, app-icon style)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0d0908; color: #fff8f2;
+    font-family: Inter, system-ui, -apple-system, sans-serif; padding: 32px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .sub { color: #a98a76; font-size: 14px; margin: 0 0 28px; max-width: 960px; }
+  .grid { display: flex; gap: 18px; margin-bottom: 30px; flex-wrap: wrap; }
+  .tile { background: #17100b; border: 1px solid #2e1d14; border-radius: 18px;
+    padding: 18px; text-align: center; width: 170px; }
+  .tile .cap { font-size: 13px; font-weight: 700; margin-top: 12px; }
+  .tile .cap span { color: #a3e635; }
+  .variant { background: #17100b; border: 1px solid #3a241a; border-radius: 14px;
+    padding: 22px 24px; margin-bottom: 22px; max-width: 960px; }
+  .variant h2 { font-size: 19px; margin: 0 0 4px; }
+  .variant h2 span { color: #a3e635; }
+  .idea { color: #d8b9a5; font-size: 13.5px; margin: 0 0 18px; }
+  .label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    color: #a98a76; margin: 16px 0 8px; }
+  .lockup { display: flex; align-items: center; gap: 14px; background: #0d0908;
+    border: 1px solid #2e1d14; border-radius: 10px; height: 96px; padding: 0 22px; }
+  .lockup .word { font-size: 44px; font-weight: 900; letter-spacing: -0.02em;
+    color: #ffffff; line-height: 1; }
+  .lockup .word i { font-style: normal; color: #a3e635; }
+  .header-mock { display: flex; align-items: center; gap: 10px; background: #0d0908;
+    border: 1px solid #2e1d14; border-radius: 10px; height: 72px; padding: 0 18px; }
+  .header-mock .name { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+  .header-mock .tag { font-size: 12.5px; font-weight: 600; color: #a98a76; }
+  .header-mock-light { display: flex; align-items: center; gap: 10px; background: #ffffff;
+    border-radius: 10px; height: 72px; padding: 0 18px; }
+  .header-mock-light .name { font-size: 18px; font-weight: 800; color: #17100b; }
+  .header-mock-light .tag { font-size: 12.5px; font-weight: 600; color: #8a6f5c; }
+  .fav-row { display: flex; align-items: center; gap: 22px; padding: 12px 16px;
+    border-radius: 10px; }
+  .fav-row.dark { background: #0d0908; border: 1px solid #2e1d14; }
+  .fav-row.light { background: #ffffff; }
+  .fav-cell { text-align: center; font-size: 11px; color: #a98a76; }
+  .fav-cell img { display: block; margin: 0 auto 4px; image-rendering: auto; }
+  .fav-row.light .fav-cell { color: #8a6f5c; }
+  .note { color: #a98a76; font-size: 13px; max-width: 960px; }
+  .note b { color: #ffb37a; }
+</style>
+</head>
+<body>
+<h1>Probols — logo variants, round 4</h1>
+<p class="sub">Five NEW P-shaped marks in the references' style — activepieces flow,
+kestra diamonds + bold lowercase wordmark, app-icon tiles. Each mark is
+shown as an app icon (dark squircle tile, mark centered), as a lockup with
+the "probols." wordmark on dark, in a header mock (dark + light), and as a
+favicon at 16 / 24 / 32px on dark and light. The 11 earlier marks are NOT
+shown here. Pick one — the live header keeps the interim Ember Eye mark
+until then.</p>
+
+<div class="grid">
+  <div class="tile"><img src="flow-p/favicon.svg" width="120" height="120" alt="Flow P app icon"><div class="cap"><span>A.</span> Flow P</div></div>
+  <div class="tile"><img src="diamond-p/favicon.svg" width="120" height="120" alt="Diamond P app icon"><div class="cap"><span>B.</span> Diamond P</div></div>
+  <div class="tile"><img src="pixel-p/favicon.svg" width="120" height="120" alt="Pixel P app icon"><div class="cap"><span>C.</span> Pixel P</div></div>
+  <div class="tile"><img src="wordmark/favicon.svg" width="120" height="120" alt="Wordmark app icon"><div class="cap"><span>D.</span> Wordmark</div></div>
+  <div class="tile"><img src="bold-p/favicon.svg" width="120" height="120" alt="Bold P app icon"><div class="cap"><span>E.</span> Bold P</div></div>
+</div>
+
+<section class="variant">
+  <h2><span>A.</span> Flow P</h2>
+  <p class="idea">A stylized P from ONE smooth flowing ribbon stroke (activepieces-style), ember gradient, lime dot floating in the bowl counter. Flowing, elegant, modern.</p>
+  <div class="label">Lockup — dark</div>
+  <div class="lockup">
+    <img src="flow-p/mark.svg" width="56" height="56" alt="Flow P mark">
+    <span class="word">probols<i>.</i></span>
+  </div>
+  <div class="label">Header mock — dark (40px)</div>
+  <div class="header-mock">
+    <img src="flow-p/mark.svg" width="40" height="40" alt="Flow P mark">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Header mock — light (40px, on-light variant)</div>
+  <div class="header-mock-light">
+    <img src="flow-p/mark-light.svg" width="40" height="40" alt="Flow P mark, on-light">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Favicon — dark background</div>
+  <div class="fav-row dark">
+    <div class="fav-cell"><img src="flow-p/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="flow-p/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="flow-p/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+  <div class="label">Favicon — light background</div>
+  <div class="fav-row light">
+    <div class="fav-cell"><img src="flow-p/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="flow-p/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="flow-p/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+</section>
+
+<section class="variant">
+  <h2><span>B.</span> Diamond P</h2>
+  <p class="idea">A P built from a cluster of small diamonds (kestra-style) in an ember gradient, with one lime diamond as the accent — plus the bold lowercase "probols." wordmark lockup.</p>
+  <div class="label">Lockup — dark</div>
+  <div class="lockup">
+    <img src="diamond-p/mark.svg" width="56" height="56" alt="Diamond P mark">
+    <span class="word">probols<i>.</i></span>
+  </div>
+  <div class="label">Header mock — dark (40px)</div>
+  <div class="header-mock">
+    <img src="diamond-p/mark.svg" width="40" height="40" alt="Diamond P mark">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Header mock — light (40px, on-light variant)</div>
+  <div class="header-mock-light">
+    <img src="diamond-p/mark-light.svg" width="40" height="40" alt="Diamond P mark, on-light">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Favicon — dark background</div>
+  <div class="fav-row dark">
+    <div class="fav-cell"><img src="diamond-p/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="diamond-p/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="diamond-p/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+  <div class="label">Favicon — light background</div>
+  <div class="fav-row light">
+    <div class="fav-cell"><img src="diamond-p/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="diamond-p/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="diamond-p/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+</section>
+
+<section class="variant">
+  <h2><span>C.</span> Pixel P</h2>
+  <p class="idea">A P built from square pixel blocks in an ember gradient, one lime block as the accent. Geometric, techy, chunky — reads even at the smallest sizes.</p>
+  <div class="label">Lockup — dark</div>
+  <div class="lockup">
+    <img src="pixel-p/mark.svg" width="56" height="56" alt="Pixel P mark">
+    <span class="word">probols<i>.</i></span>
+  </div>
+  <div class="label">Header mock — dark (40px)</div>
+  <div class="header-mock">
+    <img src="pixel-p/mark.svg" width="40" height="40" alt="Pixel P mark">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Header mock — light (40px, on-light variant)</div>
+  <div class="header-mock-light">
+    <img src="pixel-p/mark-light.svg" width="40" height="40" alt="Pixel P mark, on-light">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Favicon — dark background</div>
+  <div class="fav-row dark">
+    <div class="fav-cell"><img src="pixel-p/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="pixel-p/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="pixel-p/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+  <div class="label">Favicon — light background</div>
+  <div class="fav-row light">
+    <div class="fav-cell"><img src="pixel-p/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="pixel-p/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="pixel-p/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+</section>
+
+<section class="variant">
+  <h2><span>D.</span> Wordmark</h2>
+  <p class="idea">The lockup IS the logo: bold lowercase "probols." (kestra-style, lime dot at the end). A small solid P with a lime dot in its counter serves as the favicon / header mark.</p>
+  <div class="label">Lockup — dark (the logo itself)</div>
+  <div class="lockup">
+    <img src="wordmark/mark.svg" width="240" height="59" alt="probols. wordmark">
+  </div>
+  <div class="label">Header mock — dark (40px, simplified P)</div>
+  <div class="header-mock">
+    <img src="wordmark/favicon.svg" width="40" height="40" alt="Wordmark P mark">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Header mock — light (40px, simplified P)</div>
+  <div class="header-mock-light">
+    <img src="wordmark/favicon.svg" width="40" height="40" alt="Wordmark P mark">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Favicon — dark background</div>
+  <div class="fav-row dark">
+    <div class="fav-cell"><img src="wordmark/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="wordmark/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="wordmark/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+  <div class="label">Favicon — light background</div>
+  <div class="fav-row light">
+    <div class="fav-cell"><img src="wordmark/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="wordmark/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="wordmark/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+</section>
+
+<section class="variant">
+  <h2><span>E.</span> Bold P</h2>
+  <p class="idea">A thick, clean geometric P with uniform 16-unit strokes (Arc's bold white "A" style) — ember gradient as a standalone mark, WHITE inside the dark app-icon tile for maximum contrast.</p>
+  <div class="label">Lockup — dark</div>
+  <div class="lockup">
+    <img src="bold-p/mark.svg" width="56" height="56" alt="Bold P mark">
+    <span class="word">probols<i>.</i></span>
+  </div>
+  <div class="label">Header mock — dark (40px)</div>
+  <div class="header-mock">
+    <img src="bold-p/mark.svg" width="40" height="40" alt="Bold P mark">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Header mock — light (40px, on-light variant)</div>
+  <div class="header-mock-light">
+    <img src="bold-p/mark-light.svg" width="40" height="40" alt="Bold P mark, on-light">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Favicon — dark background</div>
+  <div class="fav-row dark">
+    <div class="fav-cell"><img src="bold-p/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="bold-p/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="bold-p/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+  <div class="label">Favicon — light background</div>
+  <div class="fav-row light">
+    <div class="fav-cell"><img src="bold-p/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="bold-p/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="bold-p/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+</section>
+
+<p class="note">Round 4: Flow P / Diamond P / Pixel P / Wordmark / Bold P — all
+P-shaped, app-icon style. No flame, no dog. Each mark is one fixed state.</p>
+</body>
+</html>
