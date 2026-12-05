@@ -1239,6 +1239,16 @@
     opacity: 0.45;
     cursor: default;
   }
+  /* Wrapper around each check pill. A disabled button shows no tooltip in
+     Chrome, so the wrapper carries title="Check a token first" instead
+     (hover/tap lands on the wrapper, not the button). */
+  .pill-wrap {
+    display: inline-flex;
+  }
+  .checks-dropdown .pill-wrap {
+    display: flex;
+    width: 100%;
+  }
   .check-pill.active {
     background: rgba(255, 107, 26, 0.14);
     border-color: var(--color-brand);

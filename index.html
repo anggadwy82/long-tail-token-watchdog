@@ -15,7 +15,7 @@
     <div class="header-checks" id="headerChecks">
       <div class="checks-pills" id="checksPills"></div>
       <div class="checks-more">
-        <button type="button" class="check-pill more-pill" id="moreBtn" aria-haspopup="true" aria-expanded="false" disabled>More <span class="chev">▾</span></button>
+        <span class="pill-wrap" id="moreWrap" title="Check a token first"><button type="button" class="check-pill more-pill" id="moreBtn" aria-haspopup="true" aria-expanded="false" disabled>More <span class="chev">▾</span></button></span>
         <div class="checks-dropdown" id="moreDropdown" role="menu" hidden></div>
       </div>
       <button type="button" class="check-pill fresh-pill" id="freshPill">Fresh</button>
@@ -321,8 +321,19 @@ function findCheckRow(def) {
   return checkData ? checkData.find(c => def.labels.includes(c.label)) : null;
 }
 function pillHtml(d, row) {
-  return `<button type="button" class="check-pill" data-key="${d.key}"${row ? '' : ' disabled'}>` +
-    `<span class="dot${row ? ' ' + row.status : ''}"></span>${esc(d.short)}</button>`;
+  // Disabled buttons show no tooltip in Chrome, so the wrapper span carries
+  // the hint ("Check a token first") — hover/tap lands on the wrapper.
+  return `<span class="pill-wrap"${row ? '' : ' title="Check a token first"'}>` +
+    `<button type="button" class="check-pill" data-key="${d.key}"${row ? '' : ' disabled'}>` +
+    `<span class="dot${row ? ' ' + row.status : ''}"></span>${esc(d.short)}</button></span>`;
+}
+// Keep a pill's wrapper hint in sync when its disabled state is toggled
+// directly (the main pills are not re-rendered after a check).
+function syncPillHint(btn) {
+  const w = btn.closest('.pill-wrap');
+  if (!w) return;
+  if (btn.disabled) w.setAttribute('title', 'Check a token first');
+  else w.removeAttribute('title');
 }
 function renderChecksMenu() {
   checksPillsEl.innerHTML = MAIN_DEFS.map(d => pillHtml(d, null)).join('');
@@ -457,10 +468,12 @@ function setChecksData(checks) {
     const def = CHECK_DEFS.find(d => d.key === b.dataset.key);
     const row = def && checkData.find(c => def.labels.includes(c.label));
     b.disabled = !row;
+    syncPillHint(b);
     const dot = b.querySelector('.dot');
     if (dot) dot.className = 'dot' + (row ? ' ' + row.status : '');
   });
   moreBtn.disabled = false;
+  syncPillHint(moreBtn);
   // Default: Mint authority (first main pill), else first available check.
   const first = MAIN_DEFS.find(d => checkData.some(c => d.labels.includes(c.label)))
     || [...MORE_DEFS, ...extraDefs].find(d => checkData.some(c => d.labels.includes(c.label)));
@@ -476,11 +489,13 @@ function showChecksEmpty(msg) {
   freshPill.classList.remove('active');
   checksPillsEl.querySelectorAll('button').forEach(b => {
     b.disabled = true;
+    syncPillHint(b);
     b.classList.remove('active');
     const dot = b.querySelector('.dot');
     if (dot) dot.className = 'dot';
   });
   moreBtn.disabled = true;
+  syncPillHint(moreBtn);
   moreBtn.classList.remove('active');
   closeMore();
   checkDetailEl.innerHTML =
@@ -524,6 +539,14 @@ window.addEventListener('resize', () => {
 });
 headerChecksEl.addEventListener('scroll', () => {
   if (!moreDropdown.hidden) closeMore();
+});
+// A disabled pill can't explain itself, so clicking its wrapper takes the
+// user to the thing that unlocks it: the mint field.
+headerChecksEl.addEventListener('click', (e) => {
+  const w = e.target.closest('.pill-wrap');
+  if (!w || !w.hasAttribute('title')) return;
+  document.getElementById('check').scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('mint').focus({ preventScroll: true });
 });
 renderChecksMenu();
 
