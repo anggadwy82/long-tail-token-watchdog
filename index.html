@@ -540,14 +540,6 @@ window.addEventListener('resize', () => {
 headerChecksEl.addEventListener('scroll', () => {
   if (!moreDropdown.hidden) closeMore();
 });
-// A disabled pill can't explain itself, so clicking its wrapper takes the
-// user to the thing that unlocks it: the mint field.
-headerChecksEl.addEventListener('click', (e) => {
-  const w = e.target.closest('.pill-wrap');
-  if (!w || !w.hasAttribute('title')) return;
-  document.getElementById('check').scrollIntoView({ behavior: 'smooth' });
-  document.getElementById('mint').focus({ preventScroll: true });
-});
 renderChecksMenu();
 
 document.querySelectorAll('.examples button').forEach(b => {
