@@ -1642,3 +1642,49 @@ html[data-theme="dark"] .compare-tbl .winner-col { background: rgba(157, 255, 58
   font-weight: 800; background: rgba(0, 169, 157, 0.16); color: var(--color-real);
   vertical-align: middle; white-space: nowrap;
 }
+
+/* ---- Polish pass (Anime.js / diagram / anti-slop) ---- */
+/* Loading: probe-ring spinner (pure SVG+CSS, not Lottie). */
+.loading-row { display: flex; align-items: center; gap: 12px; color: var(--color-muted); font-weight: 600; }
+.probe-spinner { width: 34px; height: 34px; flex: 0 0 auto; }
+.probe-spinner .ps-ring { fill: none; stroke: var(--color-brand); stroke-width: 3;
+  stroke-dasharray: 34 86; stroke-linecap: round; transform-origin: 24px 24px;
+  animation: ps-spin 1.15s linear infinite; }
+.probe-spinner .ps-ring2 { stroke: var(--color-real); stroke-dasharray: 20 56;
+  animation: ps-spin-rev 1.7s linear infinite; }
+.probe-spinner .ps-dot { fill: var(--color-real); animation: ps-pulse 1.15s ease-in-out infinite; }
+@keyframes ps-spin { to { transform: rotate(360deg); } }
+@keyframes ps-spin-rev { to { transform: rotate(-360deg); } }
+@keyframes ps-pulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+.loading-dots i { font-style: normal; animation: ps-pulse 1.2s ease-in-out infinite; }
+.loading-dots i:nth-child(2) { animation-delay: .18s; }
+.loading-dots i:nth-child(3) { animation-delay: .36s; }
+@media (prefers-reduced-motion: reduce) {
+  .probe-spinner .ps-ring, .probe-spinner .ps-ring2,
+  .probe-spinner .ps-dot, .loading-dots i { animation: none; }
+}
+/* Methodology flow diagram (Diagram Design: process, 4 nodes). */
+.method-flow { display: flex; align-items: stretch; gap: 10px; margin: 22px 0 6px; flex-wrap: wrap; }
+.mf-node { flex: 1 1 180px; display: flex; flex-direction: column; gap: 3px;
+  padding: 16px 18px; border-radius: 16px; background: var(--color-panel);
+  border: 1px solid var(--color-line); }
+.mf-node b { color: var(--color-ink); font-size: 16.5px; letter-spacing: -0.01em; }
+.mf-node span { color: var(--color-muted); font-size: 13.5px; }
+.mf-k { text-transform: uppercase; letter-spacing: .14em; font-size: 11px !important;
+  font-weight: 800; color: var(--color-brand-deep) !important; }
+.mf-arrow { align-self: center; color: var(--color-muted); font-size: 20px; font-weight: 700; }
+.mf-verdict i { font-style: normal; font-weight: 800; }
+.mf-real { color: var(--color-real); } .mf-risky { color: var(--color-risky); }
+.mf-skip { color: var(--color-skip); }
+@media (max-width: 760px) { .mf-arrow { transform: rotate(90deg); margin: 0 auto; } }
+/* Anti-slop / impeccable polish: tabular numbers, tighter rhythm,
+   visible focus, hover lift only where it means "clickable". */
+.stat b, .tile .num, .watch-score b, td, th { font-variant-numeric: tabular-nums; }
+.hero-sub { line-height: 1.65; }
+.method-list li { line-height: 1.6; }
+.tile { transition: transform .18s ease, border-color .18s ease; }
+.tile:hover { transform: translateY(-2px); border-color: var(--color-brand); }
+.chip, .src-pill, .side-item { transition: background .15s ease, color .15s ease, border-color .15s ease; }
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--color-brand); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } }

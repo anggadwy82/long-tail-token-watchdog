@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <script>try{var t=localStorage.getItem('probols-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="/static/tailwind.css?v=20261205-menus1">
+<link rel="stylesheet" href="/static/tailwind.css?v=20261205-polish1">
 </head>
 <body>
 <!-- Probols brand mark (single definition, reused via <use>): three curved
@@ -141,7 +141,7 @@
 
         <div class="live-row" id="liveRow" style="display:none"><span class="pulse"></span>Live · <b>checked just now</b></div>
 
-        <p class="mt-8 text-muted" id="loading" style="display:none">Checking market data + chain…</p>
+        <p class="mt-8 loading-row" id="loading" style="display:none" role="status"><svg class="probe-spinner" viewBox="0 0 48 48" aria-hidden="true"><circle class="ps-ring" cx="24" cy="24" r="19"/><circle class="ps-ring ps-ring2" cx="24" cy="24" r="12"/><circle class="ps-dot" cx="24" cy="24" r="4"/></svg><span>Checking market data + chain<span class="loading-dots"><i>.</i><i>.</i><i>.</i></span></span></p>
         <p id="error" class="mt-8 text-skip" style="display:none"></p>
       </div>
 
@@ -335,6 +335,15 @@
   <section id="methodology" class="mt-16">
     <h2 class="font-display text-[32px] font-extrabold tracking-[-0.02em] text-ink">How the score is <span class="text-grad">calculated</span></h2>
     <p class="mt-2 text-body">Every verdict starts at 100. Each failed check subtracts a fixed penalty — the same numbers shown in “Where the score went” after a check. Nothing is guessed: a check with no data subtracts nothing and says so.</p>
+    <div class="method-flow" role="img" aria-label="Score flow: four data sources feed the checks, failed checks subtract penalties from 100, the result maps to REAL, RISKY or SKIP">
+      <div class="mf-node mf-src"><span class="mf-k">Sources</span><b>CoinGecko · Solana RPC</b><span>RugCheck · Jupiter</span></div>
+      <div class="mf-arrow" aria-hidden="true">→</div>
+      <div class="mf-node"><span class="mf-k">Checks</span><b>Authority · Holders</b><span>Liquidity · LP lock · Sell route</span></div>
+      <div class="mf-arrow" aria-hidden="true">→</div>
+      <div class="mf-node mf-pen"><span class="mf-k">Penalties</span><b>100 − fixed deductions</b><span>no data = no deduction</span></div>
+      <div class="mf-arrow" aria-hidden="true">→</div>
+      <div class="mf-node mf-verdict"><span class="mf-k">Verdict</span><b><i class="mf-real">REAL</i> 80+ · <i class="mf-risky">RISKY</i> 50+</b><span><i class="mf-skip">SKIP</i> under 50</span></div>
+    </div>
     <ol class="method-list">
       <li><b>Fetch live data.</b> CoinGecko market data, Solana RPC on-chain state, RugCheck report and a Jupiter sell quote, in parallel.</li>
       <li><b>Authority.</b> Mint authority live −40, freeze authority live −25. On-chain data unreachable −50.</li>
@@ -2750,6 +2759,54 @@ document.getElementById('themeToggle').addEventListener('click', () => {
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem('probols-theme', next); } catch (e) {}
 });
+</script>
+<script type="module">
+/* Polish layer (Anime.js, MIT): entrance stagger, detail/menu
+   transitions, holder-wave draw. Enhancement only — content is
+   visible without it, and reduced-motion skips everything. */
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!RM) {
+  try {
+    const { animate, stagger } = await import('https://cdn.jsdelivr.net/npm/animejs@4/+esm');
+    // Entrance: hero copy, stats, source pills, sidebar items.
+    animate('.hero-badge, .hero-title, .hero-sub, .chat-box, .examples, .sources, .stats .stat',
+      { opacity: [0, 1], y: [18, 0], delay: stagger(55), duration: 620, ease: 'outCubic' });
+    animate('.sidebar .side-item',
+      { opacity: [0, 1], x: [-14, 0], delay: stagger(26), duration: 460, ease: 'outCubic' });
+    animate('.verdict', { opacity: [0, 1], y: [22, 0], scale: [0.985, 1], duration: 680, ease: 'outCubic' });
+    // Detail/menu transitions: re-rendered detail children stagger in;
+    // holder wave line draws itself, points pop in sequence.
+    const detail = document.getElementById('checkDetail');
+    let queued = false;
+    const polishDetail = () => {
+      queued = false;
+      const kids = detail.querySelectorAll(':scope > *, .cd-cards > *, .fresh-table tbody tr');
+      if (kids.length) animate(kids,
+        { opacity: [0, 1], y: [12, 0], delay: stagger(34), duration: 440, ease: 'outCubic' });
+      detail.querySelectorAll('svg[aria-label="Top holder wave"]').forEach(svg => {
+        const line = svg.querySelectorAll('path')[1];
+        if (line && line.getTotalLength) {
+          const len = line.getTotalLength();
+          line.style.strokeDasharray = len;
+          animate(line, { strokeDashoffset: [len, 0], duration: 950, ease: 'inOutQuad',
+            onComplete: () => { line.style.strokeDasharray = 'none'; } });
+        }
+        const pts = svg.querySelectorAll('a, g');
+        if (pts.length) animate(pts,
+          { opacity: [0, 1], scale: [0.6, 1], delay: stagger(70), duration: 420, ease: 'outBack' });
+      });
+    };
+    if (detail) new MutationObserver(() => {
+      if (!queued) { queued = true; requestAnimationFrame(polishDetail); }
+    }).observe(detail, { childList: true });
+    // Tiles after a check stagger in too.
+    const tiles = document.getElementById('tiles');
+    if (tiles) new MutationObserver(() => {
+      const t = tiles.querySelectorAll('.tile');
+      if (t.length) animate(t, { opacity: [0, 1], y: [14, 0], delay: stagger(60), duration: 460, ease: 'outCubic' });
+    }).observe(tiles, { childList: true });
+  } catch (e) { /* CDN unreachable: page works exactly as before. */ }
+}
 </script>
 </body>
 </html>
