@@ -914,16 +914,16 @@
     margin-top: 18px;
   }
   .venues {
-    margin-top: 24px;
+    margin-top: 18px;
     display: flex;
     align-items: center;
   }
   .venue {
-    width: 46px;
-    height: 46px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     border: 2px solid #0d1029;
-    margin-left: -10px;
+    margin-left: -8px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1407,6 +1407,10 @@
   .check-detail {
     margin-top: 12px;
     padding: 18px 20px;
+    scroll-margin-top: 88px;
+  }
+  #sellSimWrap {
+    scroll-margin-top: 88px;
   }
   .check-empty {
     margin: 0;
@@ -2065,11 +2069,19 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-wrap: nowrap;
+    min-width: 190px;
+  }
+  .pool-cell > div {
+    min-width: 0;
+  }
+  .pool-cell b {
+    white-space: nowrap;
   }
   .token-logo {
     position: relative;
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
     flex-shrink: 0;
     overflow: hidden;
@@ -2683,7 +2695,14 @@
   }
   @media (max-width: 480px) {
     .detail-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .dc-val {
+      font-size: 16px;
+    }
+    .check-detail {
+      padding: 16px 14px;
     }
   }
   .detail-card {

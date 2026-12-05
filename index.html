@@ -386,7 +386,7 @@ function bubbleChart(holders) {
   }
   const H = y + rowH;
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" ` +
-    `aria-label="Top holder bubbles">${parts.join('')}</svg>`;
+    `style="max-width:560px;height:auto;display:block" aria-label="Top holder bubbles">${parts.join('')}</svg>`;
 }
 
 // ---- "Why this verdict" — plain-English reasons under the verdict card ----
@@ -756,7 +756,7 @@ function priceDetail(row) {
         .filter(Boolean);
       const up = vals[vals.length - 1] >= vals[0];
       const col = up ? '#9dff3a' : '#fb7185';
-      trend = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Price trend from real change windows">` +
+      trend = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" role="img" aria-label="Price trend from real change windows" style="display:block;width:100%;height:110px">` +
         `<polyline points="${xy.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px ${col})"/></svg>`;
     }
   }
@@ -822,6 +822,16 @@ function volumeDetail(row) {
     '<p class="cd-blurb">24h volume under $1,000 costs 5 points — a token nobody trades is a token you may not be able to sell.</p>' +
     penaltyNote(row);
 }
+function fmtUnlock(v) {
+  if (v == null || v === '') return '—';
+  const n = Number(v);
+  if (Number.isFinite(n) && n > 0) {
+    const ms = n > 1e12 ? n : n * 1000;
+    const d = new Date(ms);
+    if (!Number.isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+  }
+  return esc(String(v));
+}
 function lpLockDetail(row) {
   const d = lastCheckData || {};
   const lp = d.lp_lock || {};
@@ -829,7 +839,7 @@ function lpLockDetail(row) {
   const rows = lockers.map(l =>
     `<tr><td class="addr">${solscanLink(l.address)}</td>` +
     `<td class="num">${fmtMoney(l.locked_usd)}</td>` +
-    `<td>${l.unlock_date ? esc(String(l.unlock_date)) : '—'}</td></tr>`).join('');
+    `<td>${fmtUnlock(l.unlock_date)}</td></tr>`).join('');
   return detailCards([
     ['Locked', fmtMoney(lp.locked_usd)],
     ['Locked share', lp.locked_pct == null ? '—' : lp.locked_pct + '%'],

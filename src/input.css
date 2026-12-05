@@ -454,13 +454,13 @@
   .verdict #tokenLine { margin-top: 18px; }
 
   /* Official data-source logos in overlapping round badges. */
-  .venues { margin-top: 24px; display: flex; align-items: center; }
+  .venues { margin-top: 18px; display: flex; align-items: center; }
   .venue {
-    width: 46px;
-    height: 46px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     border: 2px solid #0d1029;
-    margin-left: -10px;
+    margin-left: -8px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -723,7 +723,8 @@
   }
   .checks-dropdown .check-pill:hover:not(:disabled) { background: rgba(139, 70, 255, 0.12); border-color: transparent; }
   .checks-dropdown .check-pill.active { background: rgba(139, 70, 255, 0.14); color: var(--color-brand-light); }
-  .check-detail { margin-top: 12px; padding: 18px 20px; }
+  .check-detail { margin-top: 12px; padding: 18px 20px; scroll-margin-top: 88px; }
+  #sellSimWrap { scroll-margin-top: 88px; }
   .check-empty { margin: 0; font-size: 13.5px; color: var(--color-muted); }
   .cd-head { display: flex; align-items: center; gap: 10px; }
   .cd-head h3 { margin: 0; font-size: 16px; font-weight: 700; color: #fff; }
@@ -990,9 +991,11 @@
   @keyframes marquee-scroll { to { transform: translateX(-50%); } }
 
   /* Token logo (Fresh rows + ticker): round image, initial fallback. */
-  .pool-cell { display: flex; align-items: center; gap: 10px; }
+  .pool-cell { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; min-width: 190px; }
+  .pool-cell > div { min-width: 0; }
+  .pool-cell b { white-space: nowrap; }
   .token-logo {
-    position: relative; width: 32px; height: 32px; border-radius: 50%;
+    position: relative; width: 28px; height: 28px; border-radius: 50%;
     flex-shrink: 0; overflow: hidden; display: inline-flex;
     align-items: center; justify-content: center;
     background: #241a52; border: 1px solid #35306b;
@@ -1208,7 +1211,7 @@
     margin-top: 16px;
   }
   @media (max-width: 900px) { .detail-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 480px) { .detail-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .detail-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .dc-val { font-size: 16px; } .check-detail { padding: 16px 14px; } }
   .detail-card {
     background: var(--color-panel-deep); border: 1px solid var(--color-line-soft);
     border-radius: 14px; padding: 14px 16px; min-width: 0;
