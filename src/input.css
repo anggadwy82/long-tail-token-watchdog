@@ -967,7 +967,7 @@
 
   .demo-loop {
     margin-top: 26px; max-width: 560px;
-    background: rgba(13, 16, 41, 0.72); border: 1px solid #d9e6ef;
+    background: rgba(238, 246, 251, 0.85); border: 1px solid #d9e6ef;
     border-radius: 16px; padding: 14px 16px;
   }
   .demo-head {
@@ -1070,7 +1070,7 @@
   .sol-pill b { color: #14202b; }
   .side-badge {
     margin-left: auto; flex-shrink: 0; padding: 2px 8px; border-radius: 999px;
-    background: rgba(244, 114, 182, 0.18); color: #f9a8d4;
+    background: rgba(0, 199, 183, 0.16); color: #008f83;
     font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
   }
   body.sidebar-collapsed .side-badge { display: none; }
@@ -1124,7 +1124,7 @@
   .heat-cell.ok { background: rgba(0, 169, 157, 0.75); }
   .heat-cell.warn { background: rgba(245, 158, 11, 0.85); }
   .heat-cell.bad { background: rgba(251, 113, 133, 0.9); }
-  .heat-cell.info { background: rgba(167, 139, 250, 0.8); }
+  .heat-cell.info { background: rgba(0, 150, 199, 0.75); }
   .heat-legend { display: flex; align-items: center; gap: 6px; margin-top: 12px;
     font-size: 12px; color: #64748b; }
   .heat-legend .heat-cell { width: 16px; height: 12px; }
@@ -1320,3 +1320,5 @@
   .demo-card { background: linear-gradient(135deg, rgba(0,199,183,0.14), rgba(224,242,254,0.7)); border-color: #bfe8df; }
   .secure-box { background: #e6f7f4; border-color: #bfe8df; }
 }
+
+  .verdict #tokenMint, .verdict #tokenName { color: #dbeafe; }
