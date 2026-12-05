@@ -918,7 +918,7 @@
   }
   .token-floats .tf {
     position: absolute; border-radius: 50%; object-fit: cover;
-    opacity: 0.14; filter: saturate(0.9);
+    opacity: 0.17; filter: brightness(1.75) saturate(1.25);
     animation: token-float 10s ease-in-out infinite alternate;
     will-change: transform;
   }
