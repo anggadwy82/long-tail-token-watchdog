@@ -908,8 +908,11 @@ def check_token(mint, api_key, api_base, rpc_urls):
     # "SHOW THE DATA" — the raw values behind the verdict, for the
     # collapsible panel. Only values actually fetched; None where a
     # source did not answer. The UI renders "unavailable" for those
-    # and never invents a value.
+    # and never invents a value. onchain_available matters: a null
+    # mint authority means "revoked" ONLY when the RPC actually
+    # answered — on an RPC failure the same null means "unknown".
     raw = {
+        "onchain_available": bool(onchain.get("available")),
         "mint_authority": onchain.get("mint_authority"),
         "freeze_authority": onchain.get("freeze_authority"),
         "supply": onchain.get("supply"),

@@ -706,21 +706,32 @@ function renderRawData(raw) {
     return;
   }
   const unav = '<span class="text-muted">unavailable</span>';
+  // A null mint/freeze authority means "revoked" ONLY when the RPC
+  // actually answered. On an RPC failure the same null means unknown
+  // — never show "Revoked" for data that was never fetched.
+  const ocUnav = raw.onchain_available === false
+    ? '<span class="text-muted">unavailable (Solana RPC did not answer)</span>'
+    : unav;
   const addr = v => v == null ? unav
     : `<span class="font-mono">${esc(String(v))}</span>`;
   const rows = [];
   rows.push(['Mint address', addr(lastMint)]);
   rows.push(['Mint authority', raw.mint_authority == null
-    ? '<b style="color:#a3e635">Revoked</b>' : addr(raw.mint_authority)]);
+    ? (raw.onchain_available === false ? ocUnav
+      : '<b style="color:#a3e635">Revoked</b>') : addr(raw.mint_authority)]);
   rows.push(['Freeze authority', raw.freeze_authority == null
-    ? '<b style="color:#a3e635">Revoked</b>' : addr(raw.freeze_authority)]);
+    ? (raw.onchain_available === false ? ocUnav
+      : '<b style="color:#a3e635">Revoked</b>') : addr(raw.freeze_authority)]);
   const human = humanSupply(raw.supply, raw.decimals);
-  rows.push(['Supply', human == null ? unav
+  rows.push(['Supply', human == null
+    ? (raw.onchain_available === false ? ocUnav : unav)
     : esc(human) + (raw.supply != null
       ? ` <span class="text-muted">(${esc(String(raw.supply))} raw units)</span>` : '')]);
-  rows.push(['Decimals', raw.decimals == null ? unav : esc(String(raw.decimals))]);
+  rows.push(['Decimals', raw.decimals == null
+    ? (raw.onchain_available === false ? ocUnav : unav) : esc(String(raw.decimals))]);
   const prog = raw.token_program;
-  rows.push(['Token program', prog == null ? unav
+  rows.push(['Token program', prog == null
+    ? (raw.onchain_available === false ? ocUnav : unav)
     : (KNOWN_PROGRAMS[prog] ? esc(KNOWN_PROGRAMS[prog]) + ' ' : '') + addr(prog)]);
   rows.push(['Name', raw.name == null ? unav : esc(raw.name)]);
   rows.push(['Symbol', raw.symbol == null ? unav : esc(raw.symbol)]);
