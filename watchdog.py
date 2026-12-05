@@ -170,7 +170,13 @@ def fetch_market(mint, api_key, api_base):
            "volume_24h_usd": None, "top_pool": None,
            "top10_holder_pct": None, "top_holders": None,
            "coingecko_coin_id": None, "symbol": None, "name": None,
-           "image_url": None, "oldest_pool_created_at": None}
+           "image_url": None, "oldest_pool_created_at": None,
+           # Detail-screen data (same responses, fields previously
+           # discarded): FDV, reserve total, per-window price changes /
+           # volumes / transactions from the top pool, and the pool list.
+           "fdv_usd": None, "total_reserve_usd": None,
+           "price_changes": None, "volume_windows": None,
+           "transactions": None, "pools": None}
     if not api_key:
         out["error"] = ("No CoinGecko API key configured. Claim the free "
                         "Analyst key via the hackathon access form "
@@ -185,6 +191,8 @@ def fetch_market(mint, api_key, api_base):
         attrs = tok.get("data", {}).get("attributes", {})
         out["price_usd"] = _f(attrs.get("price_usd"))
         out["market_cap_usd"] = _f(attrs.get("market_cap_usd"))
+        out["fdv_usd"] = _f(attrs.get("fdv_usd"))
+        out["total_reserve_usd"] = _f(attrs.get("total_reserve_in_usd"))
         vol = attrs.get("volume_usd") or {}
         out["volume_24h_usd"] = _f(vol.get("h24"))
         out["coingecko_coin_id"] = attrs.get("coingecko_coin_id")
@@ -241,6 +249,53 @@ def fetch_market(mint, api_key, api_base):
                 "survival": _pool_survival(reserve, trades_24h),
                 "venue_survival": _venue_survival(dex),
             }
+            # Detail-screen fields from the same pool response.
+            chg = p.get("price_change_percentage") or {}
+            out["price_changes"] = {k: _f(chg.get(k)) for k in
+                                    ("m5", "m15", "m30", "h1", "h6", "h24")}
+            out["change_24h_pct"] = out["price_changes"]["h24"]
+            pvol = p.get("volume_usd") or {}
+            out["volume_windows"] = {k: _f(pvol.get(k)) for k in
+                                     ("m5", "m15", "m30", "h1", "h6", "h24")}
+            tx_out = {}
+            for k in ("m5", "m15", "m30", "h1", "h6", "h24"):
+                w = txns.get(k) or {}
+                tx_out[k] = {
+                    "buys": w.get("buys"), "sells": w.get("sells"),
+                    "buyers": w.get("buyers"), "sellers": w.get("sellers"),
+                }
+            out["transactions"] = tx_out
+            if out["fdv_usd"] is None:
+                out["fdv_usd"] = _f(p.get("fdv_usd"))
+            # Pool list for the liquidity screen (page 1, liquidity
+            # order as returned). Display-only; scoring uses top_pool.
+            pool_rows = []
+            for q0 in plist[:8]:
+                q = q0.get("attributes", {})
+                qid = q0.get("id") or ""
+                qdex = ((q0.get("relationships") or {}).get("dex") or {}
+                        ).get("data", {}).get("id") or q.get("dex_id")
+                qtx = (q.get("transactions") or {}).get("h24") or {}
+                qtrades = None
+                if qtx.get("buys") is not None or qtx.get("sells") is not None:
+                    qtrades = int((qtx.get("buys") or 0)
+                                  + (qtx.get("sells") or 0))
+                pool_rows.append({
+                    "name": q.get("name"),
+                    "dex": qdex,
+                    "pool_address": (qid[7:] if qid.startswith("solana_")
+                                     else qid),
+                    "liquidity_usd": _f(q.get("reserve_in_usd")),
+                    "volume_24h_usd": _f((q.get("volume_usd") or {})
+                                         .get("h24")),
+                    "trades_24h": qtrades,
+                    "buys_24h": qtx.get("buys"),
+                    "sells_24h": qtx.get("sells"),
+                    "pool_created_at": q.get("pool_created_at"),
+                    "change_24h_pct": _f((q.get("price_change_percentage")
+                                          or {}).get("h24")),
+                })
+            out["pools"] = pool_rows
             # Oldest pool among the returned top pools (page 1, 20 rows).
             # CoinGecko sorts this list by liquidity, so this is the
             # oldest of the biggest pools — never invented when dates
@@ -568,7 +623,8 @@ def fetch_lp_lock(mint):
            "creator": None, "creator_pct": None,
            "insider_networks": [], "graph_insiders": None,
            "insider_addresses": [], "known_accounts": {},
-           "top_holders_rc": []}
+           "top_holders_rc": [], "lockers_detail": [],
+           "creator_tokens": None}
     try:
         _, d = _http_json(
             f"https://api.rugcheck.xyz/v1/tokens/{mint}/report",
@@ -582,6 +638,24 @@ def fetch_lp_lock(mint):
     lockers = d.get("lockers") or {}
     locked = sum(float(v.get("usdcLocked") or 0)
                  for v in lockers.values() if isinstance(v, dict))
+    # Per-locker detail for the LP lock screen. Field names vary by
+    # locker program; missing values stay None (honest dash in UI).
+    detail = []
+    for addr, v in lockers.items():
+        if not isinstance(v, dict):
+            continue
+        detail.append({
+            "address": addr,
+            "locked_usd": _f(v.get("usdcLocked")),
+            "unlock_date": (v.get("unlockDate") or v.get("unlock_date")
+                            or v.get("unlockTime")),
+        })
+    detail.sort(key=lambda r: -(r["locked_usd"] or 0))
+    out["lockers_detail"] = detail[:10]
+    # Other tokens by the same creator, when RugCheck reports them.
+    ct = d.get("creatorTokens") or d.get("tokensCreated")
+    if isinstance(ct, list):
+        out["creator_tokens"] = ct[:10]
     total_liq = _f(d.get("totalMarketLiquidity"))
     out["locked_usd"] = round(locked, 2)
     out["total_liquidity_usd"] = total_liq
@@ -1159,4 +1233,18 @@ def check_token(mint, api_key, api_base, rpc_urls):
         "lp_lock": lp_lock,
         "sell_quote": sell_quote,
         "chart": chart,
+        # Detail-screen data: real fields from the same responses,
+        # None where a source did not answer. Display-only.
+        "detail": {
+            "price_usd": market.get("price_usd"),
+            "price_changes": market.get("price_changes"),
+            "market_cap_usd": market.get("market_cap_usd"),
+            "fdv_usd": market.get("fdv_usd"),
+            "volume_24h_usd": market.get("volume_24h_usd"),
+            "volume_windows": market.get("volume_windows"),
+            "transactions": market.get("transactions"),
+            "total_reserve_usd": market.get("total_reserve_usd"),
+            "pools": market.get("pools"),
+            "oldest_pool_created_at": market.get("oldest_pool_created_at"),
+        },
     }

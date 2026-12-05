@@ -48,7 +48,7 @@
     <div class="side-group">
       <button type="button" class="side-group-title" data-group-toggle aria-expanded="true">Explore <span class="group-chev">▾</span></button>
       <span class="pill-wrap"><button type="button" class="side-item" id="freshPill" title="Fresh"><svg class="side-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#probolsMark"/></svg><span class="side-label">Fresh</span><span class="side-badge">New</span></button></span>
-      <span class="pill-wrap"><a class="side-item" href="#methodology" title="How the score is calculated"><svg class="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14M5 9h14M5 14h9M5 19h9"/></svg><span class="side-label">Methodology</span></a></span>
+      <span class="pill-wrap"><a class="side-item" href="#methodology" id="methodologyLink" title="How the score is calculated"><svg class="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14M5 9h14M5 14h9M5 19h9"/></svg><span class="side-label">Methodology</span></a></span>
     </div>
   </nav>
 </aside>
@@ -129,11 +129,10 @@
             <span id="tokenMint" class="font-mono text-[13px] text-muted"></span>
           </div>
           <div class="venues">
-            <div class="venue" style="background:#1d7a4f">CG</div>
-            <div class="venue" style="background:#6d28d9">SOL</div>
-            <div class="venue" style="background:#3a3a34">RC</div>
-            <div class="venue" style="background:#1f5cff">JUP</div>
-            <div class="venue more">+4</div>
+            <div class="venue" style="background:#1d7a4f" title="CoinGecko API — market data">CG</div>
+            <div class="venue" style="background:#6d28d9" title="Solana RPC — on-chain data">SOL</div>
+            <div class="venue" style="background:#3a3a34" title="RugCheck — LP lock, creator, insiders">RC</div>
+            <div class="venue" style="background:#1f5cff" title="Jupiter — sell quote">JUP</div>
           </div>
           <div class="passport-bottom">
             <div>
@@ -173,30 +172,40 @@
     <div class="marquee-track" id="marqueeTrack"></div>
   </div>
 
+  <!-- Dashboard result strip: score breakdown, stat tiles, SHOW THE
+       DATA. Menu detail lives in #menuView below — clicking a sidebar
+       menu replaces the whole dashboard with that menu's own screen. -->
   <div id="result" class="mt-2">
     <div id="scoreInsights" class="surface mt-4 p-4"></div>
     <div id="tiles" class="mt-4 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4" style="display:none"></div>
+    <div id="rawDataWrap" class="surface mt-4 p-4" style="display:none">
+      <details id="rawData" class="raw-data">
+        <summary>SHOW THE DATA — raw values behind this verdict</summary>
+        <div id="rawDataBody" class="mt-3"></div>
+        <p class="raw-disclaimer">Verdicts are a guide, not a guarantee. Every value above comes straight from the listed sources — check it yourself before you ape in.</p>
+      </details>
+    </div>
+  </div>
+
+  <!-- One full screen per menu: context bar (token + verdict) plus
+       only that menu's detail. Nothing from other menus leaks in. -->
+  <section id="menuView" style="display:none" aria-label="Menu detail">
+    <div class="menu-context surface">
+      <button type="button" id="backToDashboard" class="back-btn">← Dashboard</button>
+      <div class="menu-context-token" id="menuContextToken"></div>
+      <div class="menu-context-verdict" id="menuContextVerdict"></div>
+    </div>
     <div class="check-detail surface" id="checkDetail">
       <p class="check-empty">Paste a mint and check to see the details.</p>
     </div>
-
-    <div id="extras" style="display:none">
-      <div id="chartWrap" class="surface mt-4 p-4" style="display:none">
-        <div><b class="text-white">Price — last 24h</b> <span class="text-sm text-muted" id="chartChg"></span></div>
-        <div id="chartSvg" class="mt-2"></div>
-      </div>
-      <div id="topHoldersWrap" class="surface mt-4 p-4" style="display:none">
-        <div><b class="text-white">Top Holders</b> <span class="text-sm text-muted" id="topHoldersSummary"></span></div>
-        <div id="topHoldersBody" class="mt-3"></div>
-      </div>
-      <div id="rawDataWrap" class="surface mt-4 p-4" style="display:none">
-        <details id="rawData" class="raw-data">
-          <summary>SHOW THE DATA — raw values behind this verdict</summary>
-          <div id="rawDataBody" class="mt-3"></div>
-          <p class="raw-disclaimer">Verdicts are a guide, not a guarantee. Every value above comes straight from the listed sources — check it yourself before you ape in.</p>
-        </details>
-      </div>
-
+    <div id="chartWrap" class="surface mt-4 p-4" style="display:none">
+      <div><b class="text-white">Price — last 24h</b> <span class="text-sm text-muted" id="chartChg"></span></div>
+      <div id="chartSvg" class="mt-2"></div>
+    </div>
+    <div id="topHoldersWrap" class="surface mt-4 p-4" style="display:none">
+      <div><b class="text-white">Top Holders</b> <span class="text-sm text-muted" id="topHoldersSummary"></span></div>
+      <div id="topHoldersBody" class="mt-3"></div>
+    </div>
       <div id="sellSimWrap" class="surface mt-4 p-4" style="display:none">
         <div class="swap-grid">
           <div class="swap-panel">
@@ -236,8 +245,7 @@
           <aside class="token-info" id="tokenInfo" aria-label="Token information"></aside>
         </div>
       </div>
-    </div>
-  </div>
+  </section>
 
   <section id="how" class="mt-16">
     <h2 class="font-display text-[32px] font-extrabold tracking-[-0.02em] text-white">How it <span class="text-grad">works</span></h2>
@@ -254,7 +262,7 @@
     </div>
   </section>
 
-  <section class="mt-16">
+  <section id="whatChecks" class="mt-16">
     <h2 class="font-display text-[32px] font-extrabold tracking-[-0.02em] text-white">What it <span class="text-grad">checks</span></h2>
     <p class="mt-2 text-body">Eight live checks behind every verdict. Nothing is guessed.</p>
     <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -277,7 +285,7 @@
     </div>
   </section>
 
-  <footer class="mt-12 text-xs leading-relaxed text-muted">
+  <footer id="siteFooter" class="mt-12 text-xs leading-relaxed text-muted">
     <nav class="footer-nav" aria-label="Site sections">
       <a href="#check">Check</a>
       <a href="#" id="footerFresh">Fresh</a>
@@ -310,7 +318,6 @@ const input = document.getElementById('mint');
 const go = document.getElementById('go');
 const loading = document.getElementById('loading');
 const errorEl = document.getElementById('error');
-const extrasEl = document.getElementById('extras');
 const liveRow = document.getElementById('liveRow');
 const verdictMark = document.getElementById('verdictMark');
 const verdictBig = document.getElementById('verdictBig');
@@ -502,6 +509,8 @@ const moreChecksEl = document.getElementById('moreChecks');
 const checkDetailEl = document.getElementById('checkDetail');
 const freshPill = document.getElementById('freshPill');
 let checkData = null;    // last data.checks array, or null before any check
+let lastCheckData = null; // full last /api/check payload (detail screens)
+let chartAvailable = false; // 24h chart exists for the checked token
 let extraDefs = [];      // fallback rows the API adds (e.g. "Market data")
 let activeCheckKey = null;
 let lastHolders = [];    // last data.top_holders array, reused by the detail card
@@ -605,39 +614,365 @@ function poolSurvivalHtml() {
   }
   return html + '</div>';
 }
+// ---- Detail screens: one menu, one full detail area ----
+// The dashboard (hero, verdict, ticker, score breakdown, tiles) always
+// stays visible. Below it, exactly ONE menu's detail shows at a time:
+// clicking Top pool liquidity must not leave Top Holders / Sell
+// Simulation / SHOW THE DATA underneath. All numbers come from the
+// last /api/check payload; missing data renders an honest dash.
+const menuViewEl = document.getElementById('menuView');
+function fmtMoney(v) {
+  return v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US');
+}
+function fmtChg(v) {
+  if (v == null) return '<span class="flat">—</span>';
+  if (v > 0) return `<span class="up">▲ ${v.toFixed(2)}%</span>`;
+  if (v < 0) return `<span class="down">▼ ${Math.abs(v).toFixed(2)}%</span>`;
+  return '<span class="flat">0.00%</span>';
+}
+function solscanLink(addr, label) {
+  return addr
+    ? `<a href="https://solscan.io/account/${esc(addr)}" target="_blank" rel="noopener" class="text-link hover:underline font-mono">${esc(label || truncAddr(addr))}</a>`
+    : '—';
+}
+function detailCards(cards) {
+  return '<div class="detail-grid">' + cards.map(([lbl, val, sub]) =>
+    `<div class="detail-card"><div class="dc-lbl">${esc(lbl)}</div>` +
+    `<div class="dc-val">${val}</div>` +
+    (sub ? `<div class="dc-sub">${sub}</div>` : '') + '</div>').join('') + '</div>';
+}
+function kvRows(rows) {
+  return '<div class="kv-rows">' + rows.map(([k, v]) =>
+    `<div class="kv-row"><span>${esc(k)}</span><b>${v}</b></div>`).join('') + '</div>';
+}
+function penaltyNote(row) {
+  return row && row.penalty
+    ? `<p class="cd-blurb">Score impact: <b style="color:#f43f5e">−${row.penalty} points</b> for this check.</p>`
+    : '<p class="cd-blurb">Score impact: none — this check costs no points.</p>';
+}
+function authorityDetail(key, row) {
+  const d = lastCheckData || {};
+  const raw = d.raw || {};
+  const addr = key === 'mint' ? raw.mint_authority : raw.freeze_authority;
+  const known = raw.onchain_available !== false;
+  const what = key === 'mint'
+    ? 'The mint authority can create new tokens out of thin air, diluting every holder. Revoked means the supply is fixed forever.'
+    : 'The freeze authority can freeze token accounts, blocking holders from selling or moving their tokens. Revoked means nobody can.';
+  const status = !known ? 'Unknown — Solana RPC did not answer'
+    : addr ? 'Live — authority still active' : 'Revoked — safe';
+  return detailCards([
+    ['Status', esc(status)],
+    ['Authority address', addr ? solscanLink(addr) : (known ? 'None (revoked)' : '—')],
+    ['Supply', esc(humanSupply(raw.supply, raw.decimals) || '—')],
+    ['Decimals', raw.decimals == null ? '—' : esc(String(raw.decimals))],
+  ]) + `<p class="cd-blurb">${what}</p>` +
+    (addr ? `<p class="cd-blurb">Full address: ${solscanLink(addr, addr)}</p>` : '') +
+    kvRows([
+      ['Token program', esc(KNOWN_PROGRAMS[raw.token_program] || raw.token_program || '—')],
+      ['Mint', solscanLink(d.mint, truncAddr(d.mint))],
+      ['Source', 'Solana RPC (getAccountInfo)'],
+    ]) + penaltyNote(row);
+}
+function liquidityDetail(row) {
+  const d = lastCheckData || {};
+  const det = d.detail || {};
+  const tp = d.top_pool || {};
+  const pools = det.pools || [];
+  const liq = tp.liquidity_usd;
+  const impact = [100, 500, 1000].map(amt => {
+    const share = liq ? amt / liq * 100 : null;
+    return [`$${amt.toLocaleString('en-US')} trade`,
+      share == null ? '—' : (share < 0.1 ? 'under 0.1%' : share.toFixed(1) + '%') + ' of top pool'];
+  });
+  const poolRows = pools.map((p, i) =>
+    `<tr><td>${i + 1}</td><td><b>${esc(p.name || '—')}</b><div class="mint" style="color:#8a8f9e">${esc(p.dex || '')} · ${p.pool_address ? solscanLink(p.pool_address) : '—'}</div></td>` +
+    `<td class="num">${fmtMoney(p.liquidity_usd)}</td>` +
+    `<td class="num">${fmtMoney(p.volume_24h_usd)}</td>` +
+    `<td class="num">${p.trades_24h == null ? '—' : p.trades_24h.toLocaleString('en-US')}</td>` +
+    `<td>${ageLabel(p.pool_created_at)}</td>` +
+    `<td class="num">${fmtChg(p.change_24h_pct)}</td></tr>`).join('');
+  return detailCards([
+    ['Top pool liquidity', fmtMoney(liq), esc(tp.name || tp.dex || '')],
+    ['All pools reserve', fmtMoney(det.total_reserve_usd)],
+    ['Pools tracked', pools.length ? String(pools.length) : '—'],
+    ['Oldest pool age', ageLabel(det.oldest_pool_created_at)],
+  ]) + poolSurvivalHtml() +
+    (pools.length
+      ? `<div class="cd-holders"><h4>Pools for this token</h4><div class="tbl-wrap"><table class="tbl wide">` +
+        '<thead><tr><th>#</th><th>Pool</th><th class="num">Liquidity</th><th class="num">Volume 24h</th><th class="num">Trades 24h</th><th>Age</th><th class="num">24h</th></tr></thead>' +
+        `<tbody>${poolRows}</tbody></table></div></div>`
+      : '<p class="cd-blurb">Pool list unavailable from CoinGecko for this token.</p>') +
+    '<div class="cd-holders"><h4>Trade size vs pool depth</h4>' +
+    kvRows(impact) +
+    '<p class="cd-blurb">Share of the top pool a trade of that size represents — the bigger the share, the more the price moves against you.</p></div>' +
+    penaltyNote(row);
+}
+function holdersDetail(row) {
+  const holders = lastHolders || [];
+  const pcts = holders.map(h => h.pct || 0);
+  const sum = n => pcts.slice(0, n).reduce((a, b) => a + b, 0);
+  const total = sum(10);
+  const bars = holders.map(h => {
+    const pct = h.pct == null ? 0 : h.pct;
+    const tags = [h.label ? `<span class="pill">${esc(h.label)}</span>` : '',
+      h.insider ? '<span class="pill" style="color:#fb7185">insider</span>' : ''].join(' ');
+    return `<div class="conc-row"><span class="conc-who">${h.rank == null ? '' : '#' + h.rank + ' '}${solscanLink(h.address)} ${tags}</span>` +
+      `<span class="conc-track"><i style="width:${Math.min(100, pct * 2)}%"></i></span>` +
+      `<b>${h.pct == null ? '—' : pct.toFixed(2) + '%'}</b></div>`;
+  }).join('');
+  return detailCards([
+    ['Top 10 share', holders.length ? total.toFixed(2) + '%' : '—'],
+    ['Top 1', holders.length ? sum(1).toFixed(2) + '%' : '—'],
+    ['Top 3', holders.length ? sum(3).toFixed(2) + '%' : '—'],
+    ['Everyone else', holders.length ? Math.max(0, 100 - total).toFixed(2) + '%' : '—'],
+  ]) + (holders.length
+    ? `<div class="cd-holders"><h4>Concentration</h4>${bars}` +
+      '<p class="cd-blurb">Bar length is proportional to share of supply (capped at 50%). Labels come from CoinGecko / RugCheck known accounts; insider tags from the RugCheck graph. Full table below.</p></div>'
+    : '<p class="cd-blurb">Top holder list unavailable for this token.</p>') +
+    penaltyNote(row);
+}
+function priceDetail(row) {
+  const d = lastCheckData || {};
+  const det = d.detail || {};
+  const chg = det.price_changes || {};
+  const wins = [['m5', '5m'], ['m15', '15m'], ['m30', '30m'],
+    ['h1', '1h'], ['h6', '6h'], ['h24', '24h']];
+  // Trend line derived from real % changes (same method as Fresh).
+  let trend = '<span class="flat">—</span>';
+  const price = det.price_usd;
+  if (price && wins.some(([k]) => chg[k] != null)) {
+    const pts = wins.map(([k]) => chg[k] == null ? null : price / (1 + chg[k] / 100));
+    pts.push(price);
+    const vals = pts.filter(v => v != null && v > 0);
+    if (vals.length >= 2) {
+      const min = Math.min(...vals), max = Math.max(...vals);
+      const W = 640, H = 110, PAD = 6;
+      const xy = pts.map((v, i) => v == null ? null :
+        [PAD + i * (W - 2 * PAD) / (pts.length - 1),
+         max === min ? H / 2 : PAD + (1 - (v - min) / (max - min)) * (H - 2 * PAD)])
+        .filter(Boolean);
+      const up = vals[vals.length - 1] >= vals[0];
+      const col = up ? '#9dff3a' : '#fb7185';
+      trend = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Price trend from real change windows">` +
+        `<polyline points="${xy.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px ${col})"/></svg>`;
+    }
+  }
+  return detailCards([
+    ['Price (USD)', esc(row.value)],
+    ...wins.slice(3).map(([k, lbl]) => ['Change ' + lbl, fmtChg(chg[k])]),
+  ]) + `<div class="cd-holders"><h4>Trend (from real % change windows)</h4>${trend}` +
+    '<div class="kv-rows">' + wins.map(([k, lbl]) =>
+      `<div class="kv-row"><span>Change ${lbl}</span><b>${fmtChg(chg[k])}</b></div>`).join('') + '</div>' +
+    '<p class="cd-blurb">All-time high is not reported by the CoinGecko onchain endpoint for this token, so it is not shown rather than guessed.</p></div>' +
+    penaltyNote(row);
+}
+function mcapDetail(row) {
+  const d = lastCheckData || {};
+  const det = d.detail || {};
+  const raw = d.raw || {};
+  const liq = (d.top_pool || {}).liquidity_usd;
+  const ratio = det.market_cap_usd && liq ? liq / det.market_cap_usd * 100 : null;
+  const volRatio = det.market_cap_usd && det.volume_24h_usd
+    ? det.volume_24h_usd / det.market_cap_usd * 100 : null;
+  return detailCards([
+    ['Market cap', fmtMoney(det.market_cap_usd)],
+    ['Fully diluted (FDV)', fmtMoney(det.fdv_usd)],
+    ['Price (USD)', det.price_usd == null ? '—' : esc(fmtTokenPrice(det.price_usd))],
+    ['Liquidity / mcap', ratio == null ? '—' : ratio.toFixed(2) + '%'],
+  ]) + kvRows([
+    ['Total supply', esc(humanSupply(raw.supply, raw.decimals) || '—')],
+    ['Volume 24h / mcap', volRatio == null ? '—' : volRatio.toFixed(2) + '%'],
+    ['All pools reserve', fmtMoney(det.total_reserve_usd)],
+    ['Source', 'CoinGecko API + Solana RPC supply'],
+  ]) + '<p class="cd-blurb">Market cap under $10,000 costs 5 points — tiny caps are easy to move and hard to exit.</p>' +
+    penaltyNote(row);
+}
+function volumeDetail(row) {
+  const d = lastCheckData || {};
+  const det = d.detail || {};
+  const vol = det.volume_windows || {};
+  const tx = det.transactions || {};
+  const liq = (d.top_pool || {}).liquidity_usd;
+  const h24 = tx.h24 || {};
+  const buySell = h24.buys != null && h24.sells
+    ? (h24.buys / h24.sells).toFixed(2) + ' buys per sell' : '—';
+  const wins = [['m5', '5m'], ['m15', '15m'], ['m30', '30m'],
+    ['h1', '1h'], ['h6', '6h'], ['h24', '24h']];
+  const rows = wins.map(([k, lbl]) => {
+    const w = tx[k] || {};
+    return `<tr><td>${lbl}</td><td class="num">${fmtMoney(vol[k])}</td>` +
+      `<td class="num">${w.buys == null ? '—' : w.buys.toLocaleString('en-US')}</td>` +
+      `<td class="num">${w.sells == null ? '—' : w.sells.toLocaleString('en-US')}</td>` +
+      `<td class="num">${w.buyers == null ? '—' : w.buyers.toLocaleString('en-US')}</td>` +
+      `<td class="num">${w.sellers == null ? '—' : w.sellers.toLocaleString('en-US')}</td></tr>`;
+  }).join('');
+  return detailCards([
+    ['Volume 24h', fmtMoney(det.volume_24h_usd)],
+    ['Volume / liquidity', det.volume_24h_usd && liq
+      ? (det.volume_24h_usd / liq).toFixed(2) + 'x' : '—'],
+    ['Trades 24h (top pool)', h24.buys == null && h24.sells == null ? '—'
+      : ((h24.buys || 0) + (h24.sells || 0)).toLocaleString('en-US')],
+    ['Buy / sell balance', esc(buySell)],
+  ]) + `<div class="cd-holders"><h4>Windows (top pool)</h4><div class="tbl-wrap"><table class="tbl wide">` +
+    '<thead><tr><th>Window</th><th class="num">Volume</th><th class="num">Buys</th><th class="num">Sells</th><th class="num">Buyers</th><th class="num">Sellers</th></tr></thead>' +
+    `<tbody>${rows}</tbody></table></div></div>` +
+    '<p class="cd-blurb">24h volume under $1,000 costs 5 points — a token nobody trades is a token you may not be able to sell.</p>' +
+    penaltyNote(row);
+}
+function lpLockDetail(row) {
+  const d = lastCheckData || {};
+  const lp = d.lp_lock || {};
+  const lockers = lp.lockers_detail || [];
+  const rows = lockers.map(l =>
+    `<tr><td class="addr">${solscanLink(l.address)}</td>` +
+    `<td class="num">${fmtMoney(l.locked_usd)}</td>` +
+    `<td>${l.unlock_date ? esc(String(l.unlock_date)) : '—'}</td></tr>`).join('');
+  return detailCards([
+    ['Locked', fmtMoney(lp.locked_usd)],
+    ['Locked share', lp.locked_pct == null ? '—' : lp.locked_pct + '%'],
+    ['Total liquidity (RugCheck)', fmtMoney(lp.total_liquidity_usd)],
+    ['Lockers', lp.lockers_count == null ? '—' : String(lp.lockers_count)],
+  ]) + (lp.rugged
+    ? '<p class="cd-blurb" style="color:#f43f5e"><b>RugCheck flags this token as RUGGED.</b></p>' : '') +
+    (lockers.length
+      ? `<div class="cd-holders"><h4>Lockers</h4><div class="tbl-wrap"><table class="tbl">` +
+        '<thead><tr><th>Locker</th><th class="num">Locked</th><th>Unlock</th></tr></thead>' +
+        `<tbody>${rows}</tbody></table></div></div>`
+      : '<p class="cd-blurb">No locker detail reported by RugCheck for this token.</p>') +
+    kvRows([
+      ['RugCheck risks', (lp.risks || []).length ? esc(lp.risks.join(', ')) : 'None reported'],
+      ['RugCheck score', lp.score_normalised == null ? '—' : esc(String(lp.score_normalised)) + ' / 100 normalised'],
+      ['Evidence', d.mint ? `<a href="https://rugcheck.xyz/tokens/${esc(d.mint)}" target="_blank" rel="noopener" class="text-link hover:underline">RugCheck report</a>` : '—'],
+    ]) + penaltyNote(row);
+}
+function creatorDetail(row) {
+  const d = lastCheckData || {};
+  const lp = d.lp_lock || {};
+  const det = d.detail || {};
+  const est = lp.creator_pct != null && det.market_cap_usd
+    ? lp.creator_pct / 100 * det.market_cap_usd : null;
+  const tokens = lp.creator_tokens;
+  return detailCards([
+    ['Creator wallet', lp.creator ? solscanLink(lp.creator) : '—'],
+    ['Creator holding', lp.creator_pct == null ? '—' : lp.creator_pct.toFixed(2) + '%'],
+    ['Est. value of holding', fmtMoney(est)],
+    ['Market cap', fmtMoney(det.market_cap_usd)],
+  ]) + (lp.creator
+    ? `<p class="cd-blurb">Full address: ${solscanLink(lp.creator, lp.creator)}</p>` : '') +
+    (Array.isArray(tokens) && tokens.length
+      ? `<div class="cd-holders"><h4>Other tokens by this creator</h4><p class="cd-blurb">${esc(JSON.stringify(tokens).slice(0, 400))}</p></div>`
+      : '<p class="cd-blurb">RugCheck does not report other tokens by this creator in its public report.</p>') +
+    '<p class="cd-blurb">Creator over 20% of supply costs 15 points; 5% or more costs 5.</p>' +
+    penaltyNote(row);
+}
+function insiderDetail(row) {
+  const d = lastCheckData || {};
+  const lp = d.lp_lock || {};
+  const nets = lp.insider_networks || [];
+  const totalPct = nets.reduce((a, n) => a + (n.holding_pct || 0), 0);
+  const wallets = nets.reduce((a, n) => a + (n.size || 0), 0);
+  const insiderHolders = (lp.top_holders_rc || []).filter(h => h.insider);
+  const netRows = nets.map((n, i) =>
+    `<tr><td>Network ${i + 1}</td><td class="num">${n.size == null ? '—' : n.size}</td>` +
+    `<td class="num">${n.active_accounts == null ? '—' : n.active_accounts}</td>` +
+    `<td class="num">${n.holding_pct == null ? '—' : n.holding_pct.toFixed(2) + '%'}</td></tr>`).join('');
+  return detailCards([
+    ['Linked wallets', nets.length ? String(wallets) : '0 detected'],
+    ['Combined holding', nets.length ? '~' + totalPct.toFixed(2) + '%' : '—'],
+    ['Networks', String(nets.length)],
+    ['Graph insiders', lp.graph_insiders == null ? '—' : String(lp.graph_insiders)],
+  ]) + (nets.length
+    ? `<div class="cd-holders"><h4>Insider networks (RugCheck graph)</h4><div class="tbl-wrap"><table class="tbl">` +
+      '<thead><tr><th>Network</th><th class="num">Wallets</th><th class="num">Active</th><th class="num">Holding</th></tr></thead>' +
+      `<tbody>${netRows}</tbody></table></div></div>`
+    : '<p class="cd-blurb">No linked insider network detected by RugCheck for this token.</p>') +
+    (insiderHolders.length
+      ? '<div class="cd-holders"><h4>Insider-linked top holders</h4>' +
+        kvRows(insiderHolders.map(h => [truncAddr(h.address),
+          solscanLink(h.address) + ' · ' + (h.pct == null ? '—' : h.pct.toFixed(2) + '%')])) + '</div>'
+      : '') +
+    (lastHolders.length
+      ? `<div class="cd-holders"><h4>Holder bubbles</h4><p class="cd-blurb">Circle size = share of supply · red ring = insider-linked wallet (RugCheck)</p><div class="mt-2">${bubbleChart(lastHolders)}</div></div>`
+      : '') +
+    '<p class="cd-blurb">Insider network over 20% of supply costs 10 points; 5% or more costs 5.</p>' +
+    penaltyNote(row);
+}
+function sellDetail(row) {
+  const d = lastCheckData || {};
+  const q = d.sell_quote || {};
+  return detailCards([
+    ['$1 sell quote', q.available && q.out_sol != null
+      ? '~' + q.out_sol.toFixed(4) + ' SOL' : 'No route / unavailable'],
+    ['Price impact ($1)', q.price_impact_pct == null ? '—' : q.price_impact_pct.toFixed(2) + '%'],
+    ['Route', esc((q.route_labels || []).join(', ') || 'Jupiter')],
+    ['Source', 'Jupiter quote (read-only)'],
+  ]) + '<p class="cd-blurb">Use the swap panel below to simulate any sell size. Simulation only — no trade is executed, no wallet is connected. No Jupiter route costs 10 points.</p>' +
+    penaltyNote(row);
+}
+function detailBodyHtml(key, row, def) {
+  switch (key) {
+    case 'mint': case 'freeze': return authorityDetail(key, row);
+    case 'liquidity': return liquidityDetail(row);
+    case 'top10': return holdersDetail(row);
+    case 'sell': return sellDetail(row);
+    case 'price': return priceDetail(row);
+    case 'mcap': return mcapDetail(row);
+    case 'vol': return volumeDetail(row);
+    case 'lplock': return lpLockDetail(row);
+    case 'creator': return creatorDetail(row);
+    case 'insider': return insiderDetail(row);
+    default: return `<p class="cd-blurb">${esc(def.blurb)}</p>` + penaltyNote(row);
+  }
+}
+// Show exactly one menu's detail below the (always visible) dashboard.
+function showDetailPanels(key) {
+  menuViewEl.style.display = 'block';
+  document.getElementById('chartWrap').style.display =
+    key === 'price' && chartAvailable ? 'block' : 'none';
+  document.getElementById('topHoldersWrap').style.display =
+    key === 'top10' ? 'block' : 'none';
+  document.getElementById('sellSimWrap').style.display =
+    key === 'sell' ? 'block' : 'none';
+  // SHOW THE DATA belongs to the dashboard state only — it must not
+  // sit under a menu detail.
+  document.getElementById('rawDataWrap').style.display = 'none';
+}
+function updateMenuContext(title) {
+  const d = lastCheckData;
+  const tokEl = document.getElementById('menuContextToken');
+  const verEl = document.getElementById('menuContextVerdict');
+  if (d && title !== 'Fresh on Solana') {
+    const logo = d.image_url
+      ? `<img class="menu-context-logo" src="${esc(d.image_url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`
+      : '';
+    tokEl.innerHTML = logo + `<b>${esc(d.symbol || 'Unknown token')}</b>` +
+      `<span class="flat">${esc(d.name || '')} · ${esc(truncAddr(d.mint))}</span>`;
+    verEl.innerHTML = `<span class="menu-verdict ${esc(d.verdict)}">${esc(d.verdict)} · ${d.score}/100</span>`;
+  } else {
+    tokEl.innerHTML = `<b>${esc(title)}</b>`;
+    verEl.innerHTML = '';
+  }
+}
 function selectCheck(key, opts) {
   const def = findCheckDef(key);
   const row = def && findCheckRow(def);
   if (!def || !row) return;
   activeCheckKey = key;
   freshActive = false;
-  renderScoreInsights(null);
   freshPill.classList.remove('active');
   document.querySelectorAll('#checksPills button, #moreChecks button')
     .forEach(b => b.classList.toggle('active', b.dataset.key === key));
+  // Dashboard stays; only this menu's detail shows below it.
+  showDetailPanels(key);
+  updateMenuContext(row.label);
   checkDetailEl.innerHTML =
     `<div class="cd-head"><span class="dot ${row.status}"></span>` +
     `<h3>${esc(row.label)}</h3><span class="cd-src">${esc(row.source)}</span></div>` +
     `<div class="cd-value">${esc(row.value)}</div>` +
     `<p class="cd-blurb">${esc(def.blurb)}</p>` +
-    (key === 'liquidity' ? poolSurvivalHtml() : '') +
-    // One pill = its own content only. Top-10 holders -> the table only;
-    // Insider network -> the bubbles only. Never both under one pill.
-    (key === 'top10' ? (lastHolders.length
-      ? `<div class="cd-holders"><h4>Top holders</h4>` +
-        `<div class="tbl-wrap"><table class="tbl">` +
-        `<thead><tr><th>#</th><th>Holder</th><th>Share</th><th>Value</th></tr></thead>` +
-        `<tbody>${holdersRowsHtml(lastHolders)}</tbody></table></div></div>`
-      : `<p class="cd-blurb">Top holder list unavailable for this token.</p>`)
-    : key === 'insider' ? (lastHolders.length
-      ? `<div class="cd-holders"><h4>Holder bubbles</h4>` +
-        `<p class="cd-blurb">Circle size = share of supply · red ring = insider-linked wallet (RugCheck)</p>` +
-        `<div class="mt-2">${bubbleChart(lastHolders)}</div></div>`
-      : `<p class="cd-blurb">Holder data unavailable for this token.</p>`)
-    : '');
-  // Only scroll on a real user click, not on the automatic default pick.
+    detailBodyHtml(key, row, def);
   if (opts && opts.scroll) {
-    checkDetailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    menuViewEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
 
@@ -812,11 +1147,37 @@ function selectFresh(opts) {
   document.querySelectorAll('#checksPills button, #moreChecks button')
     .forEach(b => b.classList.remove('active'));
   freshPill.classList.add('active');
+  showDetailPanels('fresh');
+  updateMenuContext('Fresh on Solana');
   renderFreshDetail();
   if (opts && opts.scroll) {
-    checkDetailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    menuViewEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
+// Back to dashboard state: hide the menu detail, SHOW THE DATA returns
+// (when a check exists). The dashboard itself never left the screen.
+function showDashboard() {
+  activeCheckKey = null;
+  freshActive = false;
+  freshPill.classList.remove('active');
+  document.querySelectorAll('#checksPills button, #moreChecks button')
+    .forEach(b => b.classList.remove('active'));
+  menuViewEl.style.display = 'none';
+  document.getElementById('rawDataWrap').style.display =
+    lastCheckData ? 'block' : 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.getElementById('backToDashboard')
+  .addEventListener('click', showDashboard);
+document.querySelector('.header-logo').addEventListener('click', (e) => {
+  e.preventDefault();
+  showDashboard();
+});
+document.getElementById('methodologyLink').addEventListener('click', () => {
+  // Dashboard stays; methodology is a section below, anchor scrolls.
+  document.getElementById('methodology')
+    .scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 freshPill.addEventListener('click', () => selectFresh({ scroll: true }));
 document.getElementById('footerFresh').addEventListener('click', (e) => {
   e.preventDefault();
@@ -866,14 +1227,20 @@ function setChecksData(checks) {
     b.disabled = !row;
     syncPillHint(b);
   });
-  // Default: Mint authority (first main check), else first available check.
-  const first = MAIN_DEFS.find(d => checkData.some(c => d.labels.includes(c.label)))
-    || [...MORE_DEFS, ...extraDefs].find(d => checkData.some(c => d.labels.includes(c.label)));
-  if (first) selectCheck(first.key);
-  else showChecksEmpty();
+  // No auto-pick: the dashboard (with SHOW THE DATA) is the landing
+  // state after a check; a menu detail appears only when clicked.
+  activeCheckKey = null;
+  freshActive = false;
+  freshPill.classList.remove('active');
+  document.querySelectorAll('#checksPills button, #moreChecks button')
+    .forEach(b => b.classList.remove('active'));
+  menuViewEl.style.display = 'none';
 }
 function showChecksEmpty(msg) {
   checkData = null;
+  lastCheckData = null;
+  chartAvailable = false;
+  menuViewEl.style.display = 'none';
   extraDefs = [];
   activeCheckKey = null;
   lastHolders = [];
@@ -1499,7 +1866,7 @@ form.addEventListener('submit', async (e) => {
   const mint = input.value.trim();
   if (!mint) return;
   errorEl.style.display = 'none';
-  extrasEl.style.display = 'none';
+  menuViewEl.style.display = 'none';
   liveRow.style.display = 'none';
   verdictMark.style.display = 'none';
   document.getElementById('tokenLogo').style.display = 'none';
@@ -1575,10 +1942,9 @@ form.addEventListener('submit', async (e) => {
     // display-only, never touches the verdict or the score.
     renderTopHolders(data.top_holders_rpc, data.top_holders,
       data.raw ? data.raw.decimals : null);
-    document.getElementById('topHoldersWrap').style.display = 'block';
-    // Top holders list — stored for the detail card, before setChecksData
-    // picks the default pill (so a default Top-10 holders pick would
-    // already render with fresh data). Shown only when that pill is clicked.
+    // Panel stays hidden until the Top-10 holders menu is clicked.
+    document.getElementById('topHoldersWrap').style.display = 'none';
+    lastCheckData = data;
     lastHolders = data.top_holders || [];
     lastTopPool = data.top_pool || null;
     // Sell Simulation — context for the panel (decimals + supply from
@@ -1591,7 +1957,7 @@ form.addEventListener('submit', async (e) => {
     sellSymbolEl.textContent = sym || 'Token';
     renderTokenInfo(data);
     updateSellAmountUsd();
-    sellSimWrap.style.display = 'block';
+    sellSimWrap.style.display = 'none';
     runSellSim();
     setChecksData(data.checks || []);
     renderScoreInsights(data);
@@ -1620,11 +1986,11 @@ form.addEventListener('submit', async (e) => {
       document.getElementById('chartChg').textContent =
         chg == null ? '' : (chg >= 0 ? '▲ +' : '▼ ') + chg.toFixed(2) + '% · CoinGecko API';
       document.getElementById('chartSvg').innerHTML = sparkline(chart.points);
-      chartWrap.style.display = 'block';
+      chartAvailable = true;
     } else {
-      chartWrap.style.display = 'none';
+      chartAvailable = false;
     }
-    extrasEl.style.display = 'block';
+    chartWrap.style.display = 'none';
   } catch (err) {
     showChecksEmpty();
     renderReasons(null);
