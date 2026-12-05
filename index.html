@@ -53,6 +53,7 @@
 
 <main class="content-main">
   <section id="check" class="hero">
+    <div class="glyph-field" id="glyphField" aria-hidden="true"></div>
     <canvas id="wave" aria-hidden="true"></canvas>
     <canvas id="sparks" aria-hidden="true"></canvas>
     <div class="hero-grid">
@@ -88,6 +89,22 @@
           <div class="stat"><b>4</b><span>data sources</span></div>
           <div class="stat"><b>500K</b><span>CoinGecko API calls</span></div>
           <div class="stat gold"><b>3</b><span>verdicts · REAL / RISKY / SKIP</span></div>
+        </div>
+
+        <div class="demo-loop" id="demoLoop" aria-hidden="true">
+          <div class="demo-head"><span class="demo-dot"></span> DEMO LOOP — contoh alur cek</div>
+          <div class="demo-type"><span class="demo-prompt">$ probols check</span> <span id="demoType"></span><span class="demo-caret"></span></div>
+          <div class="demo-card" id="demoCard">
+            <div class="demo-card-main">
+              <b id="demoSymbol">BONK</b>
+              <span class="demo-verdict" id="demoVerdict">REAL</span>
+              <span class="demo-score"><span id="demoScore">0</span>/100</span>
+            </div>
+            <svg class="demo-spark" viewBox="0 0 220 44" preserveAspectRatio="none" aria-hidden="true">
+              <path id="demoSparkPath" d="M2 36 C30 34 48 28 72 29 C96 30 112 20 138 17 C164 14 188 9 218 5"
+                    fill="none" stroke="#9dff3a" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
         </div>
 
         <div class="live-row" id="liveRow" style="display:none"><span class="pulse"></span>Live · <b>checked just now</b></div>
@@ -149,6 +166,10 @@
       </div>
     </div>
   </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track" id="marqueeTrack"></div>
+  </div>
 
   <div id="result" class="mt-2">
     <div id="tiles" class="mt-4 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4" style="display:none"></div>
@@ -681,6 +702,153 @@ pasteBtn.addEventListener('click', async () => {
   }
 });
 
+
+// ---- Motion layer (Ethy-inspired, original + lightweight) ----
+// Demo typewriter loop, ASCII glyph field, marquee, count-ups.
+// Everything pauses off-screen / on hidden tabs and respects
+// prefers-reduced-motion (static final state, no loop).
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function countUp(el, target, suffix, dur) {
+  if (REDUCED_MOTION || !target) { el.textContent = target + suffix; return; }
+  const t0 = performance.now();
+  (function frame(now) {
+    const p = Math.min(1, (now - t0) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(target * eased) + suffix;
+    if (p < 1) requestAnimationFrame(frame);
+  })(t0);
+}
+function countUpScore(el, score) { countUp(el, score, '/100', 850); }
+
+// ASCII glyph field: faint violet characters pulsing behind the hero.
+(function glyphField() {
+  const el = document.getElementById('glyphField');
+  if (!el) return;
+  const chars = '{}&%@#*+=<>/\\|~^';
+  let out = '';
+  for (let r = 0; r < 22; r++) {
+    for (let c = 0; c < 46; c++) {
+      out += Math.random() < 0.42 ? ' ' : chars[Math.floor(Math.random() * chars.length)];
+    }
+    out += '\n';
+  }
+  el.textContent = out;
+})();
+
+// Marquee of check names (duplicated track, fade mask, pause on hover).
+(function marquee() {
+  const track = document.getElementById('marqueeTrack');
+  if (!track) return;
+  const names = ['Mint authority', 'Freeze authority', 'Top pool liquidity',
+    'Top-10 holders', 'Sell simulation', 'Price (USD)', 'Market cap',
+    'Volume 24h', 'LP lock', 'Creator holding', 'Insider network', 'Fresh pools'];
+  const seq = names.map(n => '<span>' + n + '</span><i>◆</i>').join('');
+  track.innerHTML = '<div class="marquee-seq">' + seq + '</div>' +
+    '<div class="marquee-seq" aria-hidden="true">' + seq + '</div>';
+})();
+
+// Hero stats count up once when they enter the viewport.
+(function statsCountUp() {
+  const stats = document.querySelectorAll('.stats .stat b');
+  if (!stats.length || REDUCED_MOTION) return;
+  const io = new IntersectionObserver((entries) => {
+    if (!entries.some(e => e.isIntersecting)) return;
+    io.disconnect();
+    stats.forEach(b => {
+      const m = b.textContent.trim().match(/^(\d+)(.*)$/);
+      if (m) countUp(b, parseInt(m[1], 10), m[2], 900);
+    });
+  }, { threshold: 0.4 });
+  io.observe(document.querySelector('.stats'));
+})();
+
+// Demo loop: type a mint -> mini verdict card -> score count-up +
+// sparkline draw -> hold -> next example. Never an empty panel: the
+// card keeps the last example until the next one is ready.
+(function demoLoop() {
+  const root = document.getElementById('demoLoop');
+  if (!root) return;
+  const typeEl = document.getElementById('demoType');
+  const card = document.getElementById('demoCard');
+  const symEl = document.getElementById('demoSymbol');
+  const verdictEl = document.getElementById('demoVerdict');
+  const scoreEl = document.getElementById('demoScore');
+  const spark = document.getElementById('demoSparkPath');
+  const examples = [
+    { mint: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263', sym: 'BONK', verdict: 'REAL', score: 100, color: '#9dff3a' },
+    { mint: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN', sym: 'JUP', verdict: 'REAL', score: 95, color: '#9dff3a' },
+    { mint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', sym: 'USDC', verdict: 'SKIP', score: 35, color: '#f43f5e' },
+  ];
+  const sparkLen = spark.getTotalLength();
+  spark.style.strokeDasharray = sparkLen;
+  function showExample(ex, animate) {
+    symEl.textContent = ex.sym;
+    verdictEl.textContent = ex.verdict;
+    verdictEl.className = 'demo-verdict ' + ex.verdict;
+    spark.style.stroke = ex.color;
+    card.classList.add('show');
+    if (animate) {
+      spark.style.transition = 'none';
+      spark.style.strokeDashoffset = sparkLen;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        spark.style.transition = 'stroke-dashoffset 1s ease';
+        spark.style.strokeDashoffset = '0';
+      }));
+      countUp(scoreEl, ex.score, '', 900);
+    } else {
+      spark.style.strokeDashoffset = '0';
+      scoreEl.textContent = ex.score;
+    }
+  }
+  if (REDUCED_MOTION) {
+    typeEl.textContent = examples[0].mint.slice(0, 12) + '…';
+    showExample(examples[0], false);
+    return;
+  }
+  let idx = 0, timer = null, running = false, visible = true;
+  function later(fn, ms) { timer = setTimeout(fn, ms); }
+  function typeMint(ex, done) {
+    const text = ex.mint.slice(0, 12) + '…' + ex.mint.slice(-4);
+    let i = 0;
+    typeEl.textContent = '';
+    (function step() {
+      if (!running) return;
+      typeEl.textContent = text.slice(0, ++i);
+      if (i < text.length) later(step, 34);
+      else later(done, 320);
+    })();
+  }
+  function cycle() {
+    if (!running) return;
+    const ex = examples[idx % examples.length];
+    idx++;
+    typeMint(ex, () => {
+      if (!running) return;
+      showExample(ex, true);
+      later(cycle, 2600);
+    });
+  }
+  function start() {
+    if (running || !visible || document.hidden) return;
+    running = true;
+    cycle();
+  }
+  function stop() {
+    running = false;
+    if (timer) clearTimeout(timer);
+  }
+  new IntersectionObserver((entries) => {
+    visible = entries.some(e => e.isIntersecting);
+    if (visible) start(); else stop();
+  }, { threshold: 0.15 }).observe(root);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop(); else start();
+  });
+  showExample(examples[0], false);
+  start();
+})();
+
 // ---- Shareable result URL + SHOW THE DATA (Tailkit-style) ----
 // ?mint=<address> auto-runs the check on load; after a manual check the
 // address bar updates so the current result is always shareable.
@@ -1066,7 +1234,7 @@ form.addEventListener('submit', async (e) => {
     }
     document.getElementById('tokenLine').style.display = 'flex';
     document.getElementById('verdictWord').textContent = data.verdict;
-    verdictBig.textContent = data.score + '/100';
+    countUpScore(verdictBig, data.score);
     const marks = { REAL: '✓ VERIFIED', RISKY: '⚠ REVIEW', SKIP: '✕ NOT SAFE', PARTIAL: '◐ PARTIAL' };
     verdictMark.textContent = marks[data.verdict] || '';
     verdictMark.style.display = 'flex';
