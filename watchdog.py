@@ -738,6 +738,10 @@ def fetch_new_pools(api_key, api_base):
             "image_url": img if isinstance(img, str)
                 and img.startswith("https://") else None,
             "price_usd": _f(attrs.get("base_token_price_usd")),
+            # Real % changes per window; the UI derives sparkline
+            # points from these (price then = now / (1 + chg/100)).
+            "price_changes": {k: _f(chg.get(k)) for k in
+                              ("m5", "m15", "m30", "h1", "h6", "h24")},
             "liquidity_usd": _f(attrs.get("reserve_in_usd")),
             "market_cap_usd": mc,
             "volume_24h_usd": _f(vol.get("h24")),

@@ -2101,6 +2101,9 @@
     font-variant-numeric: tabular-nums;
     color: #c9c6de;
   }
+  .sparkline {
+    display: block;
+  }
   @media (prefers-reduced-motion: reduce) {
     .glyph-field, .demo-dot, .demo-caret, .marquee-track {
       animation: none;

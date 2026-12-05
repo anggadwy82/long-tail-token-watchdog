@@ -569,6 +569,32 @@ function fmtTokenPrice(v) {
   const sub = String(zeros).split('').map(d => '₀₁₂₃₄₅₆₇₈₉'[+d]).join('');
   return '$0.0' + sub + sig;
 }
+// Mini price sparkline (Ember-style row) from REAL CoinGecko % changes:
+// price at each window = current / (1 + chg/100), oldest (24h) to now.
+// No data -> honest dash, never an invented line.
+function sparklineHtml(p) {
+  const chg = p.price_changes || {};
+  const keys = ['h24', 'h6', 'h1', 'm30', 'm15', 'm5'];
+  if (p.price_usd == null || !(p.price_usd > 0) ||
+      keys.every(k => chg[k] == null)) return '<span class="flat">—</span>';
+  const pts = keys.map(k => chg[k] == null ? null
+    : p.price_usd / (1 + chg[k] / 100));
+  pts.push(p.price_usd);
+  const vals = pts.filter(v => v != null && v > 0);
+  if (vals.length < 2) return '<span class="flat">—</span>';
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const W = 84, H = 28, PAD = 2;
+  const coords = pts.map((v, i) => v == null ? null :
+    (PAD + i * (W - 2 * PAD) / (pts.length - 1)).toFixed(1) + ',' +
+    (max === min ? H / 2
+      : PAD + (1 - (v - min) / (max - min)) * (H - 2 * PAD)).toFixed(1))
+    .filter(Boolean).join(' ');
+  const up = vals[vals.length - 1] >= vals[0];
+  const color = up ? '#9dff3a' : '#fb7185';
+  return `<svg class="sparkline" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">` +
+    `<polyline points="${coords}" fill="none" stroke="${color}" stroke-width="1.8" ` +
+    `stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
 function freshRowHtml(p, i) {
   const money = v => v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US');
   const chg = p.change_24h_pct == null ? '—'
@@ -583,6 +609,7 @@ function freshRowHtml(p, i) {
     `<td>${ageLabel(p.pool_created_at)}</td>` +
     `<td class="num">${money(p.market_cap_usd)}</td>` +
     `<td class="num">${chg}</td>` +
+    `<td>${sparklineHtml(p)}</td>` +
     `<td class="num">${money(p.volume_24h_usd)}</td>` +
     `<td class="num">${money(p.liquidity_usd)}</td>` +
     `<td><button type="button" data-mint="${esc(p.mint)}">Check →</button></td></tr>`;
@@ -604,7 +631,7 @@ function renderFreshDetail() {
   checkDetailEl.innerHTML = head +
     `<div class="cd-holders"><div class="tbl-wrap"><table class="tbl feed wide">` +
     `<thead><tr><th>#</th><th>Pool</th><th>Age</th><th class="num">Market cap</th>` +
-    `<th class="num">24h</th><th class="num">24h volume</th><th class="num">Liquidity</th><th></th></tr></thead>` +
+    `<th class="num">24h</th><th>Trend</th><th class="num">24h volume</th><th class="num">Liquidity</th><th></th></tr></thead>` +
     `<tbody>${lastFreshPools.map(freshRowHtml).join('')}</tbody></table></div></div>`;
 }
 function selectFresh(opts) {
