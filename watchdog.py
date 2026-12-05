@@ -93,6 +93,56 @@ def _age_label(iso):
     return f"{h} hour" + ("s" if h != 1 else "")
 
 
+# ---------------------------------------------------------------- survival
+# Day-7 pool survival by venue — Launchpad Survival Study snapshot,
+# 3 Dec 2026 15:00 UTC, 1,888 Solana pools (CoinGecko Onchain API).
+# These are DATED snapshot numbers, NOT live data — always shown with
+# the snapshot date + source. Keyed by CoinGecko dex id.
+VENUE_SURVIVAL_DAY7 = {
+    "pumpswap": {"venue": "PumpSwap", "rate": 20.4, "alive": 31, "total": 152},
+    "raydium": {"venue": "Raydium", "rate": 9.1, "alive": 1, "total": 11},
+    "pump-fun": {"venue": "Pump.fun", "rate": 6.3, "alive": 64, "total": 1014},
+    "meteora-dbc": {"venue": "Meteora DBC", "rate": 4.8, "alive": 1, "total": 21},
+    "raydium-launchlab": {"venue": "Raydium Launchlab", "rate": 4.3,
+                          "alive": 1, "total": 23},
+    "meteora-damm-v2": {"venue": "Meteora DAMM V2", "rate": 0.0, "alive": 0,
+                        "total": 140},
+}
+VENUE_SURVIVAL_SNAPSHOT = "2026-12-03"
+VENUE_SURVIVAL_SOURCE_URL = "https://longtail-launchpad-survival.vercel.app/"
+
+
+def _pool_survival(reserve_usd, trades_24h):
+    """Alive / weak / dead label for one pool, per the Launchpad Survival
+    Study definitions: Alive = reserve >= $1,000 AND >= 1 trade in 24h;
+    Weak = reserve $100–$1,000, or >= $1,000 with zero trades in 24h;
+    Dead = reserve < $100. 'unknown' when either input is missing —
+    never guessed."""
+    if reserve_usd is None or trades_24h is None:
+        return {"status": "unknown", "reserve_usd": reserve_usd,
+                "trades_24h": trades_24h}
+    if reserve_usd >= 1000 and trades_24h >= 1:
+        status = "alive"
+    elif reserve_usd < 100:
+        status = "dead"
+    else:
+        status = "weak"
+    return {"status": status, "reserve_usd": reserve_usd,
+            "trades_24h": trades_24h}
+
+
+def _venue_survival(dex_id):
+    """Day-7 survival rate for a CoinGecko dex id, or None when the venue
+    was not in the study's table."""
+    row = VENUE_SURVIVAL_DAY7.get(dex_id or "")
+    if not row:
+        return None
+    out = dict(row)
+    out["snapshot"] = VENUE_SURVIVAL_SNAPSHOT
+    out["source_url"] = VENUE_SURVIVAL_SOURCE_URL
+    return out
+
+
 def _rpc_first(method, params, rpc_urls):
     """Try each RPC URL in order; return the first successful result."""
     last_err = None
@@ -158,14 +208,35 @@ def fetch_market(mint, api_key, api_base):
             p0 = plist[0]
             p = p0.get("attributes", {})
             pool_id = p0.get("id") or ""
+            # Dex id lives in relationships, NOT attributes (verified
+            # 5 Dec 2026: attributes has no dex key). Fall back to
+            # attributes for endpoints that do carry it.
+            dex = ((p0.get("relationships") or {}).get("dex") or {}
+                   ).get("data", {}).get("id")
+            if not dex:
+                dex = p.get("dex_id")
+                if not dex and isinstance(p.get("dex"), dict):
+                    dex = p["dex"].get("id")
+                elif not dex:
+                    dex = p.get("dex")
+            # 24h trade count for the survival label (buys + sells).
+            txns = p.get("transactions") or {}
+            h24 = txns.get("h24") or {}
+            trades_24h = None
+            if h24.get("buys") is not None or h24.get("sells") is not None:
+                trades_24h = int((h24.get("buys") or 0)
+                                 + (h24.get("sells") or 0))
+            reserve = _f(p.get("reserve_in_usd"))
             out["top_pool"] = {
                 "name": p.get("name"),
-                "dex": (p.get("dex") or {}).get("id") if isinstance(
-                    p.get("dex"), dict) else p.get("dex"),
-                "liquidity_usd": _f(p.get("reserve_in_usd")),
+                "dex": dex,
+                "liquidity_usd": reserve,
                 "pool_address": (pool_id[7:] if pool_id.startswith("solana_")
                                  else pool_id),
                 "pool_created_at": p.get("pool_created_at"),
+                "trades_24h": trades_24h,
+                "survival": _pool_survival(reserve, trades_24h),
+                "venue_survival": _venue_survival(dex),
             }
             # Oldest pool among the returned top pools (page 1, 20 rows).
             # CoinGecko sorts this list by liquidity, so this is the
@@ -552,7 +623,7 @@ def verdict(market, onchain, lp_lock=None, sell_quote=None):
             liq = pool.get("liquidity_usd")
             if liq is not None:
                 age = _age_label(pool.get("pool_created_at"))
-                suffix = f" · pool {age} old" if age else ""
+                suffix = f" · this pool is {age} old" if age else ""
                 val = (f"${liq:,.0f} "
                        f"({pool.get('name') or pool.get('dex')}){suffix}")
                 if liq < 10_000:
@@ -753,24 +824,20 @@ def verdict(market, onchain, lp_lock=None, sell_quote=None):
     age_txt = _age_label(oldest)
     if age_days is not None and age_txt is not None:
         if age_days >= 365:
-            reasons.append({"title": f"Main pool is {age_txt} old",
-                            "text": "Its oldest pool has traded for a while "
-                                    "— this isn't a brand-new launch.",
+            reasons.append({"title": f"Oldest pool is {age_txt} old",
+                            "text": "It has survived multiple market cycles.",
                             "status": "ok"})
         elif age_days >= 90:
-            reasons.append({"title": f"Pool is {age_txt} old",
-                            "text": "Its oldest pool has a few months of "
-                                    "trading behind it.",
+            reasons.append({"title": f"Oldest pool is {age_txt} old",
+                            "text": "A few months of trading behind it.",
                             "status": "ok"})
         elif age_days >= 7:
-            reasons.append({"title": f"Young pool: {age_txt} old",
-                            "text": "Its oldest pool is only "
-                                    f"{age_txt} old — still early.",
+            reasons.append({"title": f"Oldest pool is only {age_txt} old",
+                            "text": "Still early.",
                             "status": "warn"})
         else:
-            reasons.append({"title": f"Brand new: {age_txt} old",
-                            "text": "The oldest pool is only "
-                                    f"{age_txt} old.",
+            reasons.append({"title": f"Oldest pool is just {age_txt} old",
+                            "text": "Brand-new launch.",
                             "status": "bad"})
 
     memo = []
@@ -840,6 +907,7 @@ def check_token(mint, api_key, api_base, rpc_urls):
         "checks": checks,
         "memo": memo,
         "reasons": reasons,
+        "top_pool": market.get("top_pool"),
         "market_available": bool(market.get("available")),
         "onchain_available": bool(onchain.get("available")),
         "top_holders": holders,

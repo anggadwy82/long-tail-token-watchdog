@@ -320,6 +320,7 @@ let checkData = null;    // last data.checks array, or null before any check
 let extraDefs = [];      // fallback rows the API adds (e.g. "Market data")
 let activeCheckKey = null;
 let lastHolders = [];    // last data.top_holders array, reused by the detail card
+let lastTopPool = null;  // last data.top_pool object, reused by the liquidity detail
 let freshActive = false; // the Fresh panel is showing in the detail card
 let lastFreshPools = null; // last /api/new-pools result, or null while loading
 let freshLoadError = null; // set when /api/new-pools fails
@@ -365,6 +366,34 @@ function renderChecksMenu() {
   moreDropdown.querySelectorAll('button').forEach(b =>
     b.addEventListener('click', () => { selectCheck(b.dataset.key, { scroll: true }); closeMore(); }));
 }
+// ---- Pool survival (Launchpad Survival Study) — inside the Top pool
+// liquidity detail only. The label is computed server-side from live
+// pool data (reserve + 24h trades); the venue rate is the study's dated
+// snapshot, always shown with its date + source. Nothing here is
+// invented: no survival data -> no block.
+function poolSurvivalHtml() {
+  const tp = lastTopPool;
+  if (!tp || !tp.survival) return '';
+  const s = tp.survival;
+  const label = { alive: 'Alive', weak: 'Weak', dead: 'Dead', unknown: 'Unknown' }[s.status] || 'Unknown';
+  const icon = { alive: '✓', weak: '⚠', dead: '✕', unknown: '?' }[s.status] || '?';
+  const money = v => v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US');
+  const trades = s.trades_24h == null ? '—' : s.trades_24h.toLocaleString('en-US');
+  let html = `<div class="pool-survival"><div class="ps-head"><span class="ps-chip ${esc(s.status)}">${icon} ${label}</span>` +
+    `<span class="ps-numbers">Reserve ${money(s.reserve_usd)} · ${trades} trades in 24h</span></div>` +
+    `<p class="ps-def">Pool survival, per the Launchpad Survival Study — ` +
+    `Alive: $1,000+ reserve and at least 1 trade in the last 24h. ` +
+    `Weak: $100–$1,000 reserve, or $1,000+ with no trades. Dead: under $100.</p>`;
+  const v = tp.venue_survival;
+  if (v) {
+    const rate = (v.rate % 1 === 0 ? v.rate.toFixed(0) : v.rate.toFixed(1)) + '%';
+    const cmp = v.venue === 'Pump.fun' ? '' : ' vs 6.3% on Pump.fun';
+    html += `<p class="ps-venue">Pools on ${esc(v.venue)} survive to day 7 at ${rate}${cmp} — ` +
+      `<a href="${esc(v.source_url || 'https://longtail-launchpad-survival.vercel.app/')}" target="_blank" rel="noopener">Launchpad Survival Study</a>, snapshot ${esc(v.snapshot)}.</p>` +
+      `<p class="ps-caveat">Day-7 and day-30 are different cohorts, not a curve — and venue correlation is not causation.</p>`;
+  }
+  return html + '</div>';
+}
 function selectCheck(key, opts) {
   const def = findCheckDef(key);
   const row = def && findCheckRow(def);
@@ -382,6 +411,7 @@ function selectCheck(key, opts) {
     `<h3>${esc(row.label)}</h3><span class="cd-src">${esc(row.source)}</span></div>` +
     `<div class="cd-value">${esc(row.value)}</div>` +
     `<p class="cd-blurb">${esc(def.blurb)}</p>` +
+    (key === 'liquidity' ? poolSurvivalHtml() : '') +
     // One pill = its own content only. Top-10 holders -> the table only;
     // Insider network -> the bubbles only. Never both under one pill.
     (key === 'top10' ? (lastHolders.length
@@ -507,6 +537,7 @@ function showChecksEmpty(msg) {
   extraDefs = [];
   activeCheckKey = null;
   lastHolders = [];
+  lastTopPool = null;
   freshActive = false;
   freshPill.classList.remove('active');
   checksPillsEl.querySelectorAll('button').forEach(b => {
@@ -643,6 +674,7 @@ form.addEventListener('submit', async (e) => {
     // picks the default pill (so a default Top-10 holders pick would
     // already render with fresh data). Shown only when that pill is clicked.
     lastHolders = data.top_holders || [];
+    lastTopPool = data.top_pool || null;
     setChecksData(data.checks || []);
     // Key-number tiles (stats strip, real check data only).
     const tileDefs = [
