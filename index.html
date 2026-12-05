@@ -686,16 +686,31 @@ function sparklineHtml(p) {
   if (vals.length < 2) return '<span class="flat">—</span>';
   const min = Math.min(...vals), max = Math.max(...vals);
   const W = 84, H = 28, PAD = 2;
-  const coords = pts.map((v, i) => v == null ? null :
-    (PAD + i * (W - 2 * PAD) / (pts.length - 1)).toFixed(1) + ',' +
-    (max === min ? H / 2
-      : PAD + (1 - (v - min) / (max - min)) * (H - 2 * PAD)).toFixed(1))
-    .filter(Boolean).join(' ');
+  const xy = pts.map((v, i) => v == null ? null : [
+    PAD + i * (W - 2 * PAD) / (pts.length - 1),
+    max === min ? H / 2 : PAD + (1 - (v - min) / (max - min)) * (H - 2 * PAD),
+  ]).filter(Boolean);
+  // Smooth Catmull-Rom curve through the real points (Ember-style
+  // neon laser), never inventing values between windows.
+  let d = 'M' + xy[0][0].toFixed(1) + ',' + xy[0][1].toFixed(1);
+  for (let i = 0; i < xy.length - 1; i++) {
+    const p0 = xy[Math.max(0, i - 1)], p1 = xy[i], p2 = xy[i + 1],
+      p3 = xy[Math.min(xy.length - 1, i + 2)];
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    d += ' C' + c1x.toFixed(1) + ',' + c1y.toFixed(1) + ' ' +
+      c2x.toFixed(1) + ',' + c2y.toFixed(1) + ' ' +
+      p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
+  }
   const up = vals[vals.length - 1] >= vals[0];
   const color = up ? '#9dff3a' : '#fb7185';
+  const last = xy[xy.length - 1];
   return `<svg class="sparkline" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">` +
-    `<polyline points="${coords}" fill="none" stroke="${color}" stroke-width="1.8" ` +
-    `stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+    `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" ` +
+    `stroke-linejoin="round" stroke-linecap="round" ` +
+    `style="filter:drop-shadow(0 0 3px ${color})"/>` +
+    `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.4" ` +
+    `fill="${color}" style="filter:drop-shadow(0 0 4px ${color})"/></svg>`;
 }
 let freshMaxLiq = 0;
 function freshRowHtml(p, i) {
