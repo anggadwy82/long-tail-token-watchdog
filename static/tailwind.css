@@ -3667,6 +3667,29 @@ html[data-theme="dark"] .token-floats .tf {
     opacity: 0.30 !important;
   }
 }
+.site-header {
+  width: 100%;
+}
+.header-bar {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+}
+.header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+.header-actions .sol-pill {
+  margin-left: 0;
+}
 .theme-toggle {
   display: inline-flex;
   align-items: center;
@@ -3679,6 +3702,8 @@ html[data-theme="dark"] .token-floats .tf {
   color: var(--color-ink);
   cursor: pointer;
   flex-shrink: 0;
+  visibility: visible;
+  opacity: 1;
 }
 .theme-toggle:hover {
   border-color: var(--color-brand);
@@ -3700,6 +3725,14 @@ html[data-theme="light"] .theme-toggle .icon-moon {
   display: block;
 }
 @media (max-width: 640px) {
+  .header-bar {
+    height: 68px;
+    padding: 0 14px;
+    gap: 10px;
+  }
+  .header-actions {
+    gap: 8px;
+  }
   .logo-tagline, .logo-divider {
     display: none;
   }
