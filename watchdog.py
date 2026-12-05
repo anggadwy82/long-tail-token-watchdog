@@ -60,6 +60,39 @@ def _fmt_price(p):
     return f"${f'{p:.10f}'.rstrip('0').rstrip('.')}"
 
 
+def _age_days(iso):
+    """Age in days of an ISO timestamp, or None when missing,
+    unparseable or in the future — never invents an age."""
+    if not iso:
+        return None
+    try:
+        from datetime import datetime, timezone
+        dt = datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        days = (datetime.now(timezone.utc) - dt).total_seconds() / 86400
+    except (ValueError, TypeError):
+        return None
+    return days if days >= 0 else None
+
+
+def _age_label(iso):
+    """Human pool age ('3.9 years', '7 months', '12 days', '5 hours')."""
+    days = _age_days(iso)
+    if days is None:
+        return None
+    if days >= 365:
+        return f"{days / 365.25:.1f} years"
+    if days >= 30:
+        m = round(days / 30.44)
+        return f"{m} month" + ("s" if m != 1 else "")
+    if days >= 1:
+        d = round(days)
+        return f"{d} day" + ("s" if d != 1 else "")
+    h = max(1, round(days * 24))
+    return f"{h} hour" + ("s" if h != 1 else "")
+
+
 def _rpc_first(method, params, rpc_urls):
     """Try each RPC URL in order; return the first successful result."""
     last_err = None
@@ -86,7 +119,8 @@ def fetch_market(mint, api_key, api_base):
            "change_24h_pct": None, "market_cap_usd": None,
            "volume_24h_usd": None, "top_pool": None,
            "top10_holder_pct": None, "top_holders": None,
-           "coingecko_coin_id": None, "symbol": None, "name": None}
+           "coingecko_coin_id": None, "symbol": None, "name": None,
+           "oldest_pool_created_at": None}
     if not api_key:
         out["error"] = ("No CoinGecko API key configured. Claim the free "
                         "Analyst key via the hackathon access form "
@@ -131,7 +165,17 @@ def fetch_market(mint, api_key, api_base):
                 "liquidity_usd": _f(p.get("reserve_in_usd")),
                 "pool_address": (pool_id[7:] if pool_id.startswith("solana_")
                                  else pool_id),
+                "pool_created_at": p.get("pool_created_at"),
             }
+            # Oldest pool among the returned top pools (page 1, 20 rows).
+            # CoinGecko sorts this list by liquidity, so this is the
+            # oldest of the biggest pools — never invented when dates
+            # are missing.
+            created = [q.get("attributes", {}).get("pool_created_at")
+                       for q in plist]
+            created = [c for c in created if c]
+            if created:
+                out["oldest_pool_created_at"] = min(created)
     except Exception:  # noqa: BLE001 - pool data is optional
         pass
 
@@ -507,20 +551,18 @@ def verdict(market, onchain, lp_lock=None, sell_quote=None):
         if pool:
             liq = pool.get("liquidity_usd")
             if liq is not None:
+                age = _age_label(pool.get("pool_created_at"))
+                suffix = f" · pool {age} old" if age else ""
+                val = (f"${liq:,.0f} "
+                       f"({pool.get('name') or pool.get('dex')}){suffix}")
                 if liq < 10_000:
-                    add("Top pool liquidity",
-                        f"${liq:,.0f} ({pool.get('name') or pool.get('dex')})",
-                        "bad", "CoinGecko API")
+                    add("Top pool liquidity", val, "bad", "CoinGecko API")
                     score -= 15
                 elif liq < 50_000:
-                    add("Top pool liquidity",
-                        f"${liq:,.0f} ({pool.get('name') or pool.get('dex')})",
-                        "warn", "CoinGecko API")
+                    add("Top pool liquidity", val, "warn", "CoinGecko API")
                     score -= 5
                 else:
-                    add("Top pool liquidity",
-                        f"${liq:,.0f} ({pool.get('name') or pool.get('dex')})",
-                        "ok", "CoinGecko API")
+                    add("Top pool liquidity", val, "ok", "CoinGecko API")
         # CoinGecko holder data, if the endpoint answered.
         cg_top10 = market.get("top10_holder_pct")
         if cg_top10 is not None and onchain.get("top10_holder_pct") is None:
@@ -642,6 +684,95 @@ def verdict(market, onchain, lp_lock=None, sell_quote=None):
     else:
         label = "SKIP"
 
+    # --- "Why this verdict" — plain-English reasons, each tied to a
+    # live number above. A reason is omitted when its data is missing,
+    # never fabricated. Order: liquidity, supply, holders, age.
+    reasons = []
+
+    def _pct_str(x):
+        return f"{x:.2f}".rstrip("0").rstrip(".")
+
+    pool = market.get("top_pool") if market.get("available") else None
+    liq = pool.get("liquidity_usd") if pool else None
+    if liq is not None:
+        share = 500.0 / liq * 100
+        share_txt = ("under 0.1%" if share < 0.1 else
+                     f"{share:.1f}%" if share < 10 else f"{share:.0f}%")
+        if liq >= 100_000:
+            reasons.append({"title": "Deep liquidity",
+                            "text": (f"${liq:,.0f} in the top pool — a $500 "
+                                     f"trade is {share_txt} of it, so it "
+                                     f"barely moves the price."),
+                            "status": "ok"})
+        elif liq >= 10_000:
+            reasons.append({"title": "Modest liquidity",
+                            "text": (f"${liq:,.0f} in the top pool — a $500 "
+                                     f"trade is {share_txt} of it, so it can "
+                                     f"move the price."),
+                            "status": "warn"})
+        else:
+            reasons.append({"title": "Thin liquidity",
+                            "text": (f"Only ${liq:,.0f} in the top pool — a "
+                                     f"$500 trade is {share_txt} of it and "
+                                     f"could move the price sharply."),
+                            "status": "bad"})
+    if onchain.get("available"):
+        if onchain["mint_authority"] is None:
+            reasons.append({"title": "Supply is fixed",
+                            "text": "The mint authority is off, so nobody "
+                                    "can create more of this token.",
+                            "status": "ok"})
+        else:
+            reasons.append({"title": "Mint authority is live",
+                            "text": "The issuer can still mint more tokens.",
+                            "status": "bad"})
+    top10 = (onchain.get("top10_holder_pct")
+             if onchain.get("top10_holder_pct") is not None
+             else market.get("top10_holder_pct"))
+    if top10 is not None:
+        if top10 <= 30:
+            reasons.append({"title": "Spread out",
+                            "text": (f"Top 10 hold {_pct_str(top10)}% — no "
+                                     f"small group controls most of the "
+                                     f"supply."),
+                            "status": "ok"})
+        elif top10 <= 50:
+            reasons.append({"title": f"Top 10 hold {_pct_str(top10)}%",
+                            "text": "A sizable share of the supply sits in "
+                                    "a few wallets.",
+                            "status": "warn"})
+        else:
+            reasons.append({"title": "Concentrated",
+                            "text": (f"Top 10 hold {_pct_str(top10)}% — a "
+                                     f"small group controls most of the "
+                                     f"supply."),
+                            "status": "bad"})
+    oldest = (market.get("oldest_pool_created_at")
+              if market.get("available") else None)
+    age_days = _age_days(oldest)
+    age_txt = _age_label(oldest)
+    if age_days is not None and age_txt is not None:
+        if age_days >= 365:
+            reasons.append({"title": f"Main pool is {age_txt} old",
+                            "text": "Its oldest pool has traded for a while "
+                                    "— this isn't a brand-new launch.",
+                            "status": "ok"})
+        elif age_days >= 90:
+            reasons.append({"title": f"Pool is {age_txt} old",
+                            "text": "Its oldest pool has a few months of "
+                                    "trading behind it.",
+                            "status": "ok"})
+        elif age_days >= 7:
+            reasons.append({"title": f"Young pool: {age_txt} old",
+                            "text": "Its oldest pool is only "
+                                    f"{age_txt} old — still early.",
+                            "status": "warn"})
+        else:
+            reasons.append({"title": f"Brand new: {age_txt} old",
+                            "text": "The oldest pool is only "
+                                    f"{age_txt} old.",
+                            "status": "bad"})
+
     memo = []
     flagged = [c["label"] for c in checks if c["status"] in ("bad", "warn")]
     if label == "REAL":
@@ -662,7 +793,7 @@ def verdict(market, onchain, lp_lock=None, sell_quote=None):
         memo.append("On-chain checks ran, but market data is missing "
                     "(no CoinGecko API key). Verdict is on-chain only — "
                     "claim the free Analyst key to complete it.")
-    return label, score, checks, memo
+    return label, score, checks, memo, reasons
 
 
 def check_token(mint, api_key, api_base, rpc_urls):
@@ -688,8 +819,8 @@ def check_token(mint, api_key, api_base, rpc_urls):
         lp_lock = f_lp.result()
         sell_quote = f_sell.result()
         chart = f_chart.result()
-    label, score, checks, memo = verdict(market, onchain, lp_lock,
-                                         sell_quote)
+    label, score, checks, memo, reasons = verdict(market, onchain, lp_lock,
+                                                 sell_quote)
     # Mark insider-linked holders + known-account names on the
     # CoinGecko top-10 list (data: same RugCheck report).
     holders = market.get("top_holders")
@@ -708,6 +839,7 @@ def check_token(mint, api_key, api_base, rpc_urls):
         "score": score,
         "checks": checks,
         "memo": memo,
+        "reasons": reasons,
         "market_available": bool(market.get("available")),
         "onchain_available": bool(onchain.get("available")),
         "top_holders": holders,

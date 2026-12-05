@@ -39,12 +39,13 @@
         <form id="form" class="chat-box mt-8">
           <input id="mint" class="field" type="text" placeholder="Solana mint address, e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
                  autocomplete="off" spellcheck="false">
+          <button id="pasteBtn" type="button" class="btn-paste" title="Paste a mint address from clipboard">Paste</button>
           <button id="go" type="submit" class="btn-primary" aria-label="Check token" title="Check token">Check token →</button>
         </form>
         <p class="examples mt-4 text-[13px] text-muted">Try:
           <button type="button" class="chip" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>
           <button type="button" class="chip" data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</button>
-          <button type="button" class="chip" data-mint="So11111111111111111111111111111111111111112">wSOL</button>
+          <button type="button" class="chip" data-mint="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">JUP</button>
         </p>
 
         <div class="sources">
@@ -97,6 +98,8 @@
           <div class="score" id="verdictScore"></div>
           <p class="memo" id="verdictMemo"></p>
         </div>
+
+        <div class="reasons" id="verdictReasons" style="display:none"></div>
 
         <div class="secure-box">
           <div class="head">
@@ -255,6 +258,25 @@ function bubbleChart(holders) {
   const H = y + rowH;
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" ` +
     `aria-label="Top holder bubbles">${parts.join('')}</svg>`;
+}
+
+// ---- "Why this verdict" — plain-English reasons under the verdict card ----
+// Server-computed from the same live numbers as the checks (liquidity,
+// supply, holders, pool age). A reason that fails shows as a warning,
+// not a green check. Hidden until a check returns reasons.
+const reasonsEl = document.getElementById('verdictReasons');
+function renderReasons(reasons) {
+  if (!reasons || !reasons.length) {
+    reasonsEl.style.display = 'none';
+    reasonsEl.innerHTML = '';
+    return;
+  }
+  const icon = { ok: '✓', warn: '⚠', bad: '✕' };
+  reasonsEl.innerHTML = '<div class="reasons-title">Why this verdict</div>' +
+    reasons.map(r =>
+      `<div class="reason ${esc(r.status)}"><span class="ricon">${icon[r.status] || '•'}</span>` +
+      `<div class="rbody"><b>${esc(r.title)}</b><span>${esc(r.text)}</span></div></div>`).join('');
+  reasonsEl.style.display = 'block';
 }
 
 // ---- Checks menu: 5 main pills + More dropdown, one detail card ----
@@ -546,6 +568,32 @@ document.querySelectorAll('.examples button').forEach(b => {
   b.addEventListener('click', () => { input.value = b.dataset.mint; form.requestSubmit(); });
 });
 
+// Paste button: reads the clipboard (needs a user gesture + permission).
+// If the browser denies it, fall back to focusing the input and telling
+// the user to paste manually — never fail the page over it.
+const pasteBtn = document.getElementById('pasteBtn');
+pasteBtn.addEventListener('click', async () => {
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.readText)
+      throw new Error('Clipboard API unavailable in this browser.');
+    const text = (await navigator.clipboard.readText() || '').trim();
+    if (!text) {
+      errorEl.textContent = 'Clipboard is empty — copy a mint address first.';
+      errorEl.style.display = 'block';
+      return;
+    }
+    input.value = text;
+    errorEl.style.display = 'none';
+    input.focus();
+  } catch (err) {
+    errorEl.textContent = 'Could not read the clipboard (' +
+      (err && err.message ? err.message : 'permission denied') +
+      ') — paste the address manually (Ctrl+V).';
+    errorEl.style.display = 'block';
+    input.focus();
+  }
+});
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const mint = input.value.trim();
@@ -558,6 +606,7 @@ form.addEventListener('submit', async (e) => {
   document.getElementById('verdictWord').textContent = '…';
   loading.style.display = 'block';
   go.disabled = true;
+  renderReasons(null);
   showChecksEmpty('Checking market data + chain…');
   try {
     const r = await fetch('/api/check?mint=' + encodeURIComponent(mint));
@@ -589,6 +638,7 @@ form.addEventListener('submit', async (e) => {
       'Score ' + data.score + '/100 · ' + (data.market_available
         ? 'market + on-chain data' : 'on-chain data only (no CoinGecko key)');
     document.getElementById('verdictMemo').textContent = data.memo.join(' ');
+    renderReasons(data.reasons);
     // Top holders list — stored for the detail card, before setChecksData
     // picks the default pill (so a default Top-10 holders pick would
     // already render with fresh data). Shown only when that pill is clicked.
@@ -623,6 +673,7 @@ form.addEventListener('submit', async (e) => {
     extrasEl.style.display = 'block';
   } catch (err) {
     showChecksEmpty();
+    renderReasons(null);
     errorEl.textContent = 'Check failed: ' + err.message;
     errorEl.style.display = 'block';
   } finally {

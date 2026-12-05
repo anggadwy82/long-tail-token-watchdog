@@ -684,6 +684,27 @@
     outline: 2px solid #ffb37a;
     outline-offset: 2px;
   }
+  .btn-paste {
+    flex: none;
+    background: transparent;
+    border: 1px solid #4a2c1c;
+    color: #ffb37a;
+    border-radius: 999px;
+    padding: 9px 15px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .btn-paste:hover {
+    border-color: var(--color-brand);
+    background: rgba(255, 107, 26, 0.08);
+  }
+  .btn-paste:focus-visible {
+    outline: 2px solid #ff6b1a;
+    outline-offset: 2px;
+  }
   .chip {
     background: #1a0f0a;
     border: 1px solid #3a241a;
@@ -953,6 +974,66 @@
     line-height: 1.5;
     color: var(--color-body);
     font-size: 14px;
+  }
+  .reasons {
+    margin-top: 12px;
+    border-radius: 18px;
+    padding: 18px 20px;
+    background: #1a0f0a;
+    border: 1px solid var(--color-line);
+  }
+  .reasons-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a98a76;
+    margin-bottom: 8px;
+  }
+  .reason {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 7px 0;
+  }
+  .reason + .reason {
+    border-top: 1px solid #2e1d14;
+  }
+  .reason .ricon {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .reason.ok .ricon {
+    background: rgba(163, 230, 53, 0.14);
+    color: #a3e635;
+  }
+  .reason.warn .ricon {
+    background: rgba(245, 158, 11, 0.14);
+    color: #f59e0b;
+  }
+  .reason.bad .ricon {
+    background: rgba(244, 63, 94, 0.14);
+    color: #f43f5e;
+  }
+  .reason .rbody b {
+    display: block;
+    color: #fff8f2;
+    font-size: 14px;
+  }
+  .reason .rbody span {
+    display: block;
+    color: var(--color-body);
+    font-size: 13.5px;
+    line-height: 1.5;
+    margin-top: 2px;
   }
   .secure-box {
     margin-top: 18px;
@@ -1238,16 +1319,6 @@
   .check-pill:disabled {
     opacity: 0.45;
     cursor: default;
-  }
-  /* Wrapper around each check pill. A disabled button shows no tooltip in
-     Chrome, so the wrapper carries title="Check a token first" instead
-     (hover/tap lands on the wrapper, not the button). */
-  .pill-wrap {
-    display: inline-flex;
-  }
-  .checks-dropdown .pill-wrap {
-    display: flex;
-    width: 100%;
   }
   .check-pill.active {
     background: rgba(255, 107, 26, 0.14);
