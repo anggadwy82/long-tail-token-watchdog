@@ -10,34 +10,48 @@
 <link rel="stylesheet" href="/static/tailwind.css">
 </head>
 <body>
-<!-- Pulse brand mark (single definition, reused via <use>). One fixed
-     state — never recolored per verdict. Source file: assets/logo-variants/pulse/mark.svg -->
+<!-- Probols brand mark (single definition, reused via <use>): three curved
+     violet strokes forming a P / probe, lime probe dot. Original mark,
+     Seasons-inspired model. Source: assets/logo-variants/probols/mark.svg -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-    <stop offset="0%" stop-color="#FF6B1A"/><stop offset="55%" stop-color="#FF8A3D"/><stop offset="100%" stop-color="#FFB067"/>
+  <linearGradient id="probolsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#B79CFF"/><stop offset="45%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#4338CA"/>
   </linearGradient>
-  <g id="pulseMark">
-    <path d="M10,52 L32,52 L41,28 L55,74 L64,52 L90,52" fill="none" stroke="url(#pulseGrad)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
-    <path d="M10,52 L32,52 L41,28 L55,74 L64,52 L90,52" fill="none" stroke="#A3E635" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g id="probolsMark" fill="none" stroke="url(#probolsGrad)" stroke-width="12" stroke-linecap="round">
+    <path d="M32 86 V16"/>
+    <path d="M32 20 C56 13 78 25 78 42 C78 59 56 69 32 62"/>
+    <path d="M32 37 C46 33 59 36 59 44 C59 52 46 55 32 52"/>
+    <circle cx="74" cy="80" r="7" fill="#9DFF3A" stroke="none"/>
   </g>
 </defs></svg>
 <div class="bg-glow" aria-hidden="true"></div>
 
 <header class="site-header">
-  <div class="header-bar mx-auto flex max-w-[1320px] items-center justify-between px-4">
-    <a href="#" class="header-logo flex items-center gap-2 font-display font-extrabold tracking-[-0.01em] text-white"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#pulseMark"/></svg> Probols <span class="header-tagline">AI token checker for Solana</span></a>
-    <div class="header-checks" id="headerChecks">
-      <div class="checks-pills" id="checksPills"></div>
-      <div class="checks-more">
-        <span class="pill-wrap" id="moreWrap" title="Check a token first"><button type="button" class="check-pill more-pill" id="moreBtn" aria-haspopup="true" aria-expanded="false" disabled>More <span class="chev">▾</span></button></span>
-        <div class="checks-dropdown" id="moreDropdown" role="menu" hidden></div>
-      </div>
-      <button type="button" class="check-pill fresh-pill" id="freshPill"><svg style="width:14px;height:14px;flex-shrink:0" viewBox="0 0 100 100" aria-hidden="true"><use href="#pulseMark"/></svg>Fresh</button>
-    </div>
+  <div class="header-bar">
+    <a href="#" class="header-logo" aria-label="Probols home"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#probolsMark"/></svg><span class="logo-word">probols</span><span class="logo-divider" aria-hidden="true"></span><span class="logo-tagline"><span>Probe</span><span>before you buy</span></span></a>
   </div>
 </header>
 
-<main class="relative z-10 mx-auto max-w-[1320px] px-4 pb-16">
+<div class="app-shell">
+<aside class="sidebar" id="sidebar" aria-label="Checks menu">
+  <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+  <nav>
+    <div class="side-group">
+      <div class="side-group-title">Checks</div>
+      <div id="checksPills"></div>
+    </div>
+    <div class="side-group">
+      <div class="side-group-title">More checks</div>
+      <div id="moreChecks"></div>
+    </div>
+    <div class="side-group">
+      <div class="side-group-title">Explore</div>
+      <span class="pill-wrap"><button type="button" class="side-item" id="freshPill" title="Fresh"><svg class="side-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#probolsMark"/></svg><span class="side-label">Fresh</span></button></span>
+    </div>
+  </nav>
+</aside>
+
+<main class="content-main">
   <section id="check" class="hero">
     <canvas id="wave" aria-hidden="true"></canvas>
     <canvas id="sparks" aria-hidden="true"></canvas>
@@ -86,7 +100,7 @@
         <div class="verdict" id="verdictCard">
           <div class="badge-live">● LIVE NOW</div>
           <div class="passport-top">
-            <div class="wordmark"><svg class="logo-mark-sm" viewBox="0 0 100 100" aria-hidden="true"><use href="#pulseMark"/></svg> PROBOLS</div>
+            <div class="wordmark"><svg class="logo-mark-sm" viewBox="0 0 100 100" aria-hidden="true"><use href="#probolsMark"/></svg> probols</div>
             <h2 id="verdictWord">—</h2>
           </div>
           <div id="tokenLine" class="flex flex-wrap items-baseline gap-x-3 gap-y-1" style="display:none">
@@ -166,7 +180,7 @@
         </div>
         <div class="mt-3 flex flex-wrap items-center gap-2">
           <input id="sellAmount" type="text" inputmode="decimal" value="10000" aria-label="Amount to sell"
-                 style="max-width:170px;padding:9px 12px;border:1px solid #3a241a;border-radius:10px;background:#1a0f0a;color:#fff8f2;font-size:14px;font-family:var(--font-mono)">
+                 style="max-width:170px;padding:9px 12px;border:1px solid #2a2658;border-radius:10px;background:#0d1029;color:#f4f4fa;font-size:14px;font-family:var(--font-mono)">
           <span id="sellSymbol" class="text-sm text-muted"></span>
           <button type="button" class="chip" data-amt="1000">1K</button>
           <button type="button" class="chip" data-amt="10000">10K</button>
@@ -179,7 +193,7 @@
           </span>
           <label class="text-sm text-muted">Slippage
             <input id="sellSlip" type="text" inputmode="decimal" value="1" aria-label="Slippage percent"
-                   style="width:64px;padding:9px 10px;border:1px solid #3a241a;border-radius:10px;background:#1a0f0a;color:#fff8f2;font-size:14px;font-family:var(--font-mono)"> %
+                   style="width:64px;padding:9px 10px;border:1px solid #2a2658;border-radius:10px;background:#0d1029;color:#f4f4fa;font-size:14px;font-family:var(--font-mono)"> %
           </label>
           <button id="sellSimBtn" type="button" class="btn-primary">Simulate sell →</button>
         </div>
@@ -238,6 +252,7 @@
     This is a research tool, not financial advice.
   </footer>
 </main>
+</div>
 <script>
 const form = document.getElementById('form');
 const input = document.getElementById('mint');
@@ -300,10 +315,10 @@ function bubbleChart(holders) {
     const stroke = h.insider ? ' stroke="#f43f5e" stroke-width="3"' : '';
     const label = h.pct.toFixed(2) + '%';
     const who = esc((h.label ? h.label + ' · ' : '') + (h.address || ''));
-    parts.push(`<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#ff6b1a" ` +
+    parts.push(`<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#8b46ff" ` +
       `fill-opacity="${op}"${stroke}/>` +
       `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" ` +
-      `fill="#111">${label}</text>` +
+      `fill="#ffffff">${label}</text>` +
       `<title>${who} — ${label}${h.insider ? ' · insider-linked' : ''}</title></g>`);
     x += r * 2 + GAP;
     rowH = Math.max(rowH, r * 2);
@@ -332,12 +347,13 @@ function renderReasons(reasons) {
   reasonsEl.style.display = 'block';
 }
 
-// ---- Checks menu: 5 main pills + More dropdown, one detail card ----
-// The old 11-row table became a menu. The 5 pills are the checks that
-// decide the verdict (each can cut the score: mint −40, freeze −25,
-// top-10 −20, liquidity −15, sell −10); the other 6 live under More.
-// Clicking a pill shows that check's value + source + what it means.
-// Pills carry the check's status dot, so a warn is visible at a glance.
+// ---- Checks menu: sidebar groups (Checks / More checks / Explore) ----
+// The 5 main checks decide the verdict (each can cut the score: mint −40,
+// freeze −25, top-10 −20, liquidity −15, sell −10); the other 6 sit in
+// the More checks group. Clicking an item shows that check's value +
+// source + what it means in the detail card. Items carry an outline
+// icon, label and the check's status dot (icon + dot + tooltip when the
+// sidebar is collapsed to the icon rail).
 const CHECK_DEFS = [
   { key: 'mint', labels: ['Mint authority'], short: 'Mint authority',
     blurb: 'Can the dev mint more tokens out of thin air? Revoked is safe.' },
@@ -365,8 +381,7 @@ const CHECK_DEFS = [
 const MAIN_DEFS = CHECK_DEFS.filter(d => !d.more);
 const MORE_DEFS = CHECK_DEFS.filter(d => d.more);
 const checksPillsEl = document.getElementById('checksPills');
-const moreBtn = document.getElementById('moreBtn');
-const moreDropdown = document.getElementById('moreDropdown');
+const moreChecksEl = document.getElementById('moreChecks');
 const checkDetailEl = document.getElementById('checkDetail');
 const freshPill = document.getElementById('freshPill');
 let checkData = null;    // last data.checks array, or null before any check
@@ -396,28 +411,50 @@ function findCheckDef(key) {
 function findCheckRow(def) {
   return checkData ? checkData.find(c => def.labels.includes(c.label)) : null;
 }
+const CHECK_ICONS = {
+  mint: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',
+  freeze: '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/>',
+  liquidity: '<path d="M12 3.5c3.2 4 6 7.4 6 10.6a6 6 0 1 1-12 0C6 10.9 8.8 7.5 12 3.5z"/>',
+  top10: '<path d="M5 20V10M12 20V4M19 20v-7"/>',
+  sell: '<path d="M4 7h13M13.5 3.5 17 7l-3.5 3.5M20 17H7M10.5 13.5 7 17l3.5 3.5"/>',
+  price: '<path d="M3.5 3.5H12L20.5 12 12 20.5 3.5 12z"/><circle cx="8" cy="8" r="1.6"/>',
+  mcap: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/>',
+  vol: '<path d="M3 12h4l2.5-6 4 12L16 12h5"/>',
+  lplock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  creator: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/>',
+  insider: '<circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="8" r="2.6"/><circle cx="10" cy="18" r="2.6"/><path d="M8.3 7.2 15.6 7.8M7.4 8.4l1.7 7M16.2 10.2l-4 5.6"/>',
+};
+const INFO_ICON = '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.6v.4"/>';
+function checkIconSvg(key) {
+  return '<svg class="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    (CHECK_ICONS[key] || INFO_ICON) + '</svg>';
+}
 function pillHtml(d, row) {
   // Disabled buttons show no tooltip in Chrome, so the wrapper span carries
-  // the hint ("Check a token first") — hover/tap lands on the wrapper.
-  return `<span class="pill-wrap"${row ? '' : ' title="Check a token first"'}>` +
-    `<button type="button" class="check-pill" data-key="${d.key}"${row ? '' : ' disabled'}>` +
-    `<span class="dot${row ? ' ' + row.status : ''}"></span>${esc(d.short)}</button></span>`;
+  // the hint; the label stays in the tooltip for the collapsed icon rail.
+  const title = row ? d.short : d.short + ' — check a token first';
+  return '<span class="pill-wrap" title="' + esc(title) + '">' +
+    '<button type="button" class="side-item" data-key="' + esc(d.key) + '"' +
+    ' data-label="' + esc(d.short) + '"' + (row ? '' : ' disabled') + '>' +
+    checkIconSvg(d.key) +
+    '<span class="side-label">' + esc(d.short) + '</span>' +
+    '<span class="dot' + (row ? ' ' + row.status : '') + '"></span></button></span>';
 }
-// Keep a pill's wrapper hint in sync when its disabled state is toggled
-// directly (the main pills are not re-rendered after a check).
+// Keep an item's wrapper tooltip in sync when its disabled state is
+// toggled directly (main items are not re-rendered after a check).
 function syncPillHint(btn) {
   const w = btn.closest('.pill-wrap');
   if (!w) return;
-  if (btn.disabled) w.setAttribute('title', 'Check a token first');
-  else w.removeAttribute('title');
+  const label = btn.dataset.label || '';
+  w.setAttribute('title', btn.disabled ? label + ' — check a token first' : label);
 }
 function renderChecksMenu() {
   checksPillsEl.innerHTML = MAIN_DEFS.map(d => pillHtml(d, null)).join('');
-  moreDropdown.innerHTML = MORE_DEFS.map(d => pillHtml(d, null)).join('');
-  checksPillsEl.querySelectorAll('button').forEach(b =>
-    b.addEventListener('click', () => selectCheck(b.dataset.key, { scroll: true })));
-  moreDropdown.querySelectorAll('button').forEach(b =>
-    b.addEventListener('click', () => { selectCheck(b.dataset.key, { scroll: true }); closeMore(); }));
+  moreChecksEl.innerHTML = MORE_DEFS.map(d => pillHtml(d, null)).join('');
+  document.querySelectorAll('#checksPills button, #moreChecks button')
+    .forEach(b => b.addEventListener('click',
+      () => selectCheck(b.dataset.key, { scroll: true })));
 }
 // ---- Pool survival (Launchpad Survival Study) — inside the Top pool
 // liquidity detail only. The label is computed server-side from live
@@ -454,11 +491,8 @@ function selectCheck(key, opts) {
   activeCheckKey = key;
   freshActive = false;
   freshPill.classList.remove('active');
-  checksPillsEl.querySelectorAll('button').forEach(b =>
-    b.classList.toggle('active', b.dataset.key === key));
-  moreBtn.classList.toggle('active', !!def.more);
-  moreDropdown.querySelectorAll('button').forEach(b =>
-    b.classList.toggle('active', b.dataset.key === key));
+  document.querySelectorAll('#checksPills button, #moreChecks button')
+    .forEach(b => b.classList.toggle('active', b.dataset.key === key));
   checkDetailEl.innerHTML =
     `<div class="cd-head"><span class="dot ${row.status}"></span>` +
     `<h3>${esc(row.label)}</h3><span class="cd-src">${esc(row.source)}</span></div>` +
@@ -485,10 +519,10 @@ function selectCheck(key, opts) {
   }
 }
 
-// ---- Fresh panel: same detail card, no check pill active ----
+// ---- Fresh panel: same detail card, no check item active ----
 // Fresh is not a check (no status dot), but it follows the same per-menu
 // rule: the newest-pools table lives only in the detail card, shown when
-// the Fresh pill is clicked. Clicking any check pill hides it again.
+// the Fresh sidebar item is clicked. Clicking any check hides it again.
 function freshRowHtml(p, i) {
   const money = v => v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US');
   const chg = p.change_24h_pct == null ? '—'
@@ -508,7 +542,7 @@ function freshRowHtml(p, i) {
 }
 function renderFreshDetail() {
   const head =
-    `<div class="cd-head"><svg style="width:18px;height:18px;flex-shrink:0" viewBox="0 0 100 100" aria-hidden="true"><use href="#pulseMark"/></svg><h3>Fresh on Solana</h3><span class="cd-src">CoinGecko API</span></div>` +
+    `<div class="cd-head"><svg style="width:18px;height:18px;flex-shrink:0" viewBox="0 0 100 100" aria-hidden="true"><use href="#probolsMark"/></svg><h3>Fresh on Solana</h3><span class="cd-src">CoinGecko API</span></div>` +
     `<p class="cd-blurb">Newest pools on CoinGecko — tap Check to run the verdict on one.</p>`;
   if (freshLoadError) {
     checkDetailEl.innerHTML = head +
@@ -529,9 +563,8 @@ function renderFreshDetail() {
 function selectFresh(opts) {
   freshActive = true;
   activeCheckKey = null;
-  checksPillsEl.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-  moreBtn.classList.remove('active');
-  moreDropdown.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#checksPills button, #moreChecks button')
+    .forEach(b => b.classList.remove('active'));
   freshPill.classList.add('active');
   renderFreshDetail();
   if (opts && opts.scroll) {
@@ -563,12 +596,12 @@ function setChecksData(checks) {
       : c.label === 'On-chain checks' ? 'On-chain data was unavailable for this check.'
       : 'Reported by the data source.',
   }));
-  moreDropdown.innerHTML = [...MORE_DEFS, ...extraDefs].map(d => {
+  moreChecksEl.innerHTML = [...MORE_DEFS, ...extraDefs].map(d => {
     const row = checkData.find(c => d.labels.includes(c.label));
     return pillHtml(d, row || null);
   }).join('');
-  moreDropdown.querySelectorAll('button').forEach(b =>
-    b.addEventListener('click', () => { selectCheck(b.dataset.key, { scroll: true }); closeMore(); }));
+  moreChecksEl.querySelectorAll('button').forEach(b =>
+    b.addEventListener('click', () => selectCheck(b.dataset.key, { scroll: true })));
   checksPillsEl.querySelectorAll('button').forEach(b => {
     const def = CHECK_DEFS.find(d => d.key === b.dataset.key);
     const row = def && checkData.find(c => def.labels.includes(c.label));
@@ -577,9 +610,7 @@ function setChecksData(checks) {
     const dot = b.querySelector('.dot');
     if (dot) dot.className = 'dot' + (row ? ' ' + row.status : '');
   });
-  moreBtn.disabled = false;
-  syncPillHint(moreBtn);
-  // Default: Mint authority (first main pill), else first available check.
+  // Default: Mint authority (first main check), else first available check.
   const first = MAIN_DEFS.find(d => checkData.some(c => d.labels.includes(c.label)))
     || [...MORE_DEFS, ...extraDefs].find(d => checkData.some(c => d.labels.includes(c.label)));
   if (first) selectCheck(first.key);
@@ -593,59 +624,31 @@ function showChecksEmpty(msg) {
   lastTopPool = null;
   freshActive = false;
   freshPill.classList.remove('active');
-  checksPillsEl.querySelectorAll('button').forEach(b => {
-    b.disabled = true;
-    syncPillHint(b);
-    b.classList.remove('active');
-    const dot = b.querySelector('.dot');
-    if (dot) dot.className = 'dot';
-  });
-  moreBtn.disabled = true;
-  syncPillHint(moreBtn);
-  moreBtn.classList.remove('active');
-  closeMore();
+  document.querySelectorAll('#checksPills button, #moreChecks button')
+    .forEach(b => {
+      b.disabled = true;
+      syncPillHint(b);
+      b.classList.remove('active');
+      const dot = b.querySelector('.dot');
+      if (dot) dot.className = 'dot';
+    });
   checkDetailEl.innerHTML =
     `<p class="check-empty">${esc(msg || 'Paste a mint and check to see the details.')}</p>`;
 }
-function positionMoreDropdown() {
-  // The dropdown is position:fixed (it must escape the header's horizontal
-  // scroll row), so anchor it to the More button's viewport rect, clamped
-  // inside the viewport.
-  const r = moreBtn.getBoundingClientRect();
-  const w = moreDropdown.offsetWidth || 230;
-  let left = r.right - w;
-  left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
-  moreDropdown.style.left = left + 'px';
-  moreDropdown.style.top = (r.bottom + 6) + 'px';
+// ---- Sidebar collapse toggle (chevron): 260px menu <-> 64px icon rail.
+// Content is pushed by the flex layout, never overlaid (except the
+// expanded overlay on narrow screens, where the rail stays in flow).
+const sidebarToggle = document.getElementById('sidebarToggle');
+function setSidebarCollapsed(collapsed) {
+  document.body.classList.toggle('sidebar-collapsed', collapsed);
+  sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+  const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+  sidebarToggle.setAttribute('aria-label', label);
+  sidebarToggle.setAttribute('title', label);
 }
-function openMore() {
-  moreDropdown.hidden = false;
-  moreBtn.setAttribute('aria-expanded', 'true');
-  positionMoreDropdown();
-}
-function closeMore() {
-  moreDropdown.hidden = true;
-  moreBtn.setAttribute('aria-expanded', 'false');
-}
-moreBtn.addEventListener('click', (e) => {
-  e.stopPropagation();
-  if (moreBtn.disabled) return;
-  if (moreDropdown.hidden) openMore(); else closeMore();
-});
-document.addEventListener('click', (e) => {
-  if (!moreDropdown.hidden && !e.target.closest('.checks-more')) closeMore();
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !moreDropdown.hidden) closeMore();
-});
-// Keep the fixed dropdown glued to the More button.
-const headerChecksEl = document.getElementById('headerChecks');
-window.addEventListener('resize', () => {
-  if (!moreDropdown.hidden) positionMoreDropdown();
-});
-headerChecksEl.addEventListener('scroll', () => {
-  if (!moreDropdown.hidden) closeMore();
-});
+sidebarToggle.addEventListener('click', () =>
+  setSidebarCollapsed(!document.body.classList.contains('sidebar-collapsed')));
+if (window.matchMedia('(max-width: 899px)').matches) setSidebarCollapsed(true);
 renderChecksMenu();
 
 document.querySelectorAll('.examples button').forEach(b => {
@@ -1172,7 +1175,7 @@ if (MINT_RE.test(urlMint)) {
 </script>
 <script>
 // Sigrex-style dot terrain behind the lower hero: a perspective grid with
-// idle sway + one ember hill that follows the cursor. Only ember orange +
+// idle sway + one violet hill that follows the cursor. Only violet +
 // dim warm grey ever change colour near the cursor (lime is reserved for
 // the live dot).
 (function () {
@@ -1192,6 +1195,8 @@ if (MINT_RE.test(urlMint)) {
   function size() {
     W = hero.offsetWidth;
     H = cv.offsetHeight;
+    // Fewer columns on narrow screens so the dots stay dots, not a blob.
+    COLS = W < 640 ? 34 : 84;
     cv.width = W * dpr;
     cv.height = H * dpr;
     cv.style.width = W + 'px';
@@ -1237,21 +1242,22 @@ if (MINT_RE.test(urlMint)) {
       for (var c = 0; c < COLS; c++) {
         var x = (c + 0.5) * (W / COLS);
         var h = idle(x, t);
-        // ember hill under the cursor (local 2-D bump, Sigrex-like)
+        // violet hill under the cursor (local 2-D bump, Sigrex-like)
         var dx = (x - cx) / sigmaX;
         var dy = (yBase - cy) / sigmaY;
-        var bump = 48 * Math.exp(-(dx * dx + dy * dy)) * (0.75 + 0.25 * Math.sin(t * 1.2));
+        // No violet peak on narrow screens: it would flood the whole width.
+        var bump = W < 640 ? 0 : 48 * Math.exp(-(dx * dx + dy * dy)) * (0.75 + 0.25 * Math.sin(t * 1.2));
         var total = h + bump;
         var y = yBase - total * scale;
-        var peak = Math.max(0, (total - 26) / 34); // 0..1 near the ember peak
+        var peak = Math.max(0, (total - 26) / 34); // 0..1 near the violet peak
         if (peak > 0.02) {
-          ctx.fillStyle = 'rgba(255,107,26,' + (0.35 + 0.6 * peak).toFixed(2) + ')';
+          ctx.fillStyle = 'rgba(139,70,255,' + (0.35 + 0.6 * peak).toFixed(2) + ')';
           ctx.beginPath();
           ctx.arc(x, y, rad * (1 + 0.9 * peak), 0, Math.PI * 2);
           ctx.fill();
         } else {
           var a = 0.07 + 0.13 * tr + 0.08 * Math.min(1, total / 30);
-          ctx.fillStyle = 'rgba(216,196,180,' + a.toFixed(2) + ')';
+          ctx.fillStyle = 'rgba(185,182,204,' + a.toFixed(2) + ')';
           ctx.beginPath();
           ctx.arc(x, y, rad, 0, Math.PI * 2);
           ctx.fill();
@@ -1264,7 +1270,7 @@ if (MINT_RE.test(urlMint)) {
 })();
 </script>
 <script>
-// Ember sparks above the wave: plenty of tiny orange/red embers rising
+// Violet/lime sparks above the wave: plenty of tiny sparks rising
 // and fading out, respawning at the bottom. Lively on purpose (user asked
 // for "lebih rame") but still below the hero text so it stays readable.
 // Respects prefers-reduced-motion: one static frame, no animation loop.
@@ -1275,7 +1281,7 @@ if (MINT_RE.test(urlMint)) {
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
   var W = 0, H = 0;
   var ctx = cv.getContext('2d');
-  var COLORS = ['#ff6b1a', '#ff8a3d', '#f43f5e', '#ffb347'];
+  var COLORS = ['#8b46ff', '#b79cff', '#9dff3a', '#6d4bd8'];
   var COUNT = 70;
   var parts = [];
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1295,6 +1301,8 @@ if (MINT_RE.test(urlMint)) {
   function size() {
     W = hero.offsetWidth;
     H = cv.offsetHeight;
+    // Fewer columns on narrow screens so the dots stay dots, not a blob.
+    COLS = W < 640 ? 34 : 84;
     cv.width = W * dpr;
     cv.height = H * dpr;
     cv.style.width = W + 'px';
