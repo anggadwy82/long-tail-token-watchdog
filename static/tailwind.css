@@ -2349,8 +2349,11 @@
   }
   .swap-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
+  }
+  .swap-grid > * {
+    min-width: 0;
   }
   @media (min-width: 900px) {
     .swap-grid {
@@ -2399,6 +2402,7 @@
   .amount-bottom input {
     flex: 1 1 auto;
     min-width: 0;
+    width: 100%;
     background: none;
     border: 0;
     outline: none;

@@ -1089,7 +1089,8 @@
   .method-list b { color: #ffffff; }
 
   /* ---- Sell simulation: Kamino-style swap + token info card ---- */
-  .swap-grid { display: grid; grid-template-columns: 1fr; gap: 28px; }
+  .swap-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .swap-grid > * { min-width: 0; }
   @media (min-width: 900px) { .swap-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 38px; } }
   .pill-small {
     padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
@@ -1107,7 +1108,7 @@
   }
   .amount-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 10px; }
   .amount-bottom input {
-    flex: 1 1 auto; min-width: 0; background: none; border: 0; outline: none;
+    flex: 1 1 auto; min-width: 0; width: 100%; background: none; border: 0; outline: none;
     color: #ffffff; font-family: var(--font-display); font-size: 32px; font-weight: 700;
     font-variant-numeric: tabular-nums; padding: 0;
   }
