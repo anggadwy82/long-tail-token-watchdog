@@ -693,18 +693,25 @@ def fetch_sell_quote(mint, price_usd, decimals):
 
 def fetch_new_pools(api_key, api_base):
     """Newest Solana pools from CoinGecko (for the 'Fresh on Solana'
-    feed). Returns a list of {name, mint, liquidity_usd, dex}; empty
-    list on any failure — the feed just shows 'unavailable'."""
+    feed + hero ticker). Returns a list of {name, mint, symbol,
+    image_url, price_usd, liquidity_usd, dex}; empty list on any
+    failure — the feed just shows 'unavailable'. include=base_token
+    makes the same call carry each token's logo/symbol, and the pool
+    attributes carry base_token_price_usd."""
     if not api_key:
         return []
     try:
         _, data = _http_json(
             f"{api_base.rstrip('/')}/onchain/networks/solana/new_pools"
-            f"?page=1",
+            f"?page=1&include=base_token",
             {"x-cg-pro-api-key": api_key, "Accept": "application/json"},
             timeout=15)
     except Exception:  # noqa: BLE001
         return []
+    tokens = {}
+    for inc in (data.get("included") or []):
+        if isinstance(inc, dict) and inc.get("id"):
+            tokens[inc["id"]] = inc.get("attributes") or {}
     out = []
     for p in (data.get("data") or [])[:10]:
         attrs = p.get("attributes") or {}
@@ -722,9 +729,15 @@ def fetch_new_pools(api_key, api_base):
             mc = _f(attrs.get("fdv_usd"))
         vol = attrs.get("volume_usd") or {}
         chg = attrs.get("price_change_percentage") or {}
+        tok = tokens.get(base_tok) or {}
+        img = tok.get("image_url")
         out.append({
             "name": attrs.get("name"),
             "mint": mint,
+            "symbol": tok.get("symbol"),
+            "image_url": img if isinstance(img, str)
+                and img.startswith("https://") else None,
+            "price_usd": _f(attrs.get("base_token_price_usd")),
             "liquidity_usd": _f(attrs.get("reserve_in_usd")),
             "market_cap_usd": mc,
             "volume_24h_usd": _f(vol.get("h24")),

@@ -167,7 +167,7 @@
     </div>
   </section>
 
-  <div class="marquee" aria-hidden="true">
+  <div class="marquee" id="freshTicker" style="display:none" aria-label="Fresh tokens and prices">
     <div class="marquee-track" id="marqueeTrack"></div>
   </div>
 
@@ -373,8 +373,8 @@ function renderReasons(reasons) {
 // freeze −25, top-10 −20, liquidity −15, sell −10); the other 6 sit in
 // the More checks group. Clicking an item shows that check's value +
 // source + what it means in the detail card. Items carry an outline
-// icon, label and the check's status dot (icon + dot + tooltip when the
-// sidebar is collapsed to the icon rail).
+// icon and label only (status lives in the detail card); the label
+// becomes the tooltip when collapsed to the icon rail.
 const CHECK_DEFS = [
   { key: 'mint', labels: ['Mint authority'], short: 'Mint authority',
     blurb: 'Can the dev mint more tokens out of thin air? Revoked is safe.' },
@@ -460,7 +460,7 @@ function pillHtml(d, row) {
     ' data-label="' + esc(d.short) + '"' + (row ? '' : ' disabled') + '>' +
     checkIconSvg(d.key) +
     '<span class="side-label">' + esc(d.short) + '</span>' +
-    '<span class="dot' + (row ? ' ' + row.status : '') + '"></span></button></span>';
+    '</button></span>';
 }
 // Keep an item's wrapper tooltip in sync when its disabled state is
 // toggled directly (main items are not re-rendered after a check).
@@ -544,6 +544,31 @@ function selectCheck(key, opts) {
 // Fresh is not a check (no status dot), but it follows the same per-menu
 // rule: the newest-pools table lives only in the detail card, shown when
 // the Fresh sidebar item is clicked. Clicking any check hides it again.
+// Token logo: official image in a round frame, initial-letter fallback
+// behind it (revealed when there is no image or it fails to load).
+function tokenLogoHtml(p, cls) {
+  const label = (p.symbol || p.name || '?').trim();
+  const initial = esc((label[0] || '?').toUpperCase());
+  const img = p.image_url
+    ? `<img src="${esc(p.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`
+    : '';
+  return `<span class="token-logo ${cls || ''}" aria-hidden="true"><span>${initial}</span>${img}</span>`;
+}
+// Fresh-token prices are tiny: subscript-zero format ($0.0₅123) instead
+// of a long run of decimals. Null stays an honest dash.
+function fmtTokenPrice(v) {
+  if (v == null || !(v > 0)) return '—';
+  if (v >= 1) return '$' + v.toLocaleString('en-US',
+    { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (v >= 0.01) return '$' + v.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+  const s = v.toFixed(12);
+  const frac = s.split('.')[1] || '';
+  let zeros = 0;
+  while (frac[zeros] === '0') zeros++;
+  const sig = frac.slice(zeros, zeros + 4).replace(/0+$/, '');
+  const sub = String(zeros).split('').map(d => '₀₁₂₃₄₅₆₇₈₉'[+d]).join('');
+  return '$0.0' + sub + sig;
+}
 function freshRowHtml(p, i) {
   const money = v => v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US');
   const chg = p.change_24h_pct == null ? '—'
@@ -552,8 +577,9 @@ function freshRowHtml(p, i) {
     : `<span class="flat">0.0%</span>`;
   const name = esc(p.name || truncAddr(p.mint));
   const badge = p.launchpad ? `<span class="pill">${esc(p.launchpad)}</span>` : '';
-  return `<tr><td>${i + 1}</td><td><div><b>${name}</b>${badge}</div>` +
-    `<div class="mint" style="color:#8a8f9e">${esc(truncAddr(p.mint))}</div></td>` +
+  return `<tr><td>${i + 1}</td><td><div class="pool-cell">${tokenLogoHtml(p)}` +
+    `<div><div><b>${name}</b>${badge}</div>` +
+    `<div class="mint" style="color:#8a8f9e">${esc(truncAddr(p.mint))}</div></div></div></td>` +
     `<td>${ageLabel(p.pool_created_at)}</td>` +
     `<td class="num">${money(p.market_cap_usd)}</td>` +
     `<td class="num">${chg}</td>` +
@@ -628,8 +654,6 @@ function setChecksData(checks) {
     const row = def && checkData.find(c => def.labels.includes(c.label));
     b.disabled = !row;
     syncPillHint(b);
-    const dot = b.querySelector('.dot');
-    if (dot) dot.className = 'dot' + (row ? ' ' + row.status : '');
   });
   // Default: Mint authority (first main check), else first available check.
   const first = MAIN_DEFS.find(d => checkData.some(c => d.labels.includes(c.label)))
@@ -650,8 +674,6 @@ function showChecksEmpty(msg) {
       b.disabled = true;
       syncPillHint(b);
       b.classList.remove('active');
-      const dot = b.querySelector('.dot');
-      if (dot) dot.className = 'dot';
     });
   checkDetailEl.innerHTML =
     `<p class="check-empty">${esc(msg || 'Paste a mint and check to see the details.')}</p>`;
@@ -736,17 +758,39 @@ function countUpScore(el, score) { countUp(el, score, '/100', 850); }
   el.textContent = out;
 })();
 
-// Marquee of check names (duplicated track, fade mask, pause on hover).
-(function marquee() {
+// Fresh ticker: newest tokens + prices scrolling right-to-left
+// (duplicated track, fade mask, pause on hover). Fed by the same
+// /api/new-pools payload as the Fresh panel — one call, real data
+// only; hidden until that data arrives, never faked.
+function renderTicker(pools) {
+  const wrap = document.getElementById('freshTicker');
   const track = document.getElementById('marqueeTrack');
-  if (!track) return;
-  const names = ['Mint authority', 'Freeze authority', 'Top pool liquidity',
-    'Top-10 holders', 'Sell simulation', 'Price (USD)', 'Market cap',
-    'Volume 24h', 'LP lock', 'Creator holding', 'Insider network', 'Fresh pools'];
-  const seq = names.map(n => '<span>' + n + '</span><i>◆</i>').join('');
-  track.innerHTML = '<div class="marquee-seq">' + seq + '</div>' +
-    '<div class="marquee-seq" aria-hidden="true">' + seq + '</div>';
-})();
+  if (!wrap || !track) return;
+  const items = (pools || []).filter(p => p && p.mint);
+  if (!items.length) { wrap.style.display = 'none'; return; }
+  const item = (p, dup) => {
+    const sym = esc(p.symbol || (p.name || '').split('/')[0].trim() || truncAddr(p.mint));
+    const chg = p.change_24h_pct == null ? ''
+      : p.change_24h_pct > 0 ? `<span class="up">▲ ${p.change_24h_pct.toFixed(1)}%</span>`
+      : p.change_24h_pct < 0 ? `<span class="down">▼ ${Math.abs(p.change_24h_pct).toFixed(1)}%</span>`
+      : `<span class="flat">0.0%</span>`;
+    return `<button type="button" class="ticker-item" data-mint="${esc(p.mint)}"` +
+      (dup ? ' tabindex="-1" aria-hidden="true"' : '') +
+      ` title="Check ${sym}">${tokenLogoHtml(p, 'sm')}<b>${sym}</b>` +
+      `<span class="ticker-price">${fmtTokenPrice(p.price_usd)}</span>${chg}</button><i>◆</i>`;
+  };
+  track.innerHTML =
+    '<div class="marquee-seq">' + items.map(p => item(p, false)).join('') + '</div>' +
+    '<div class="marquee-seq" aria-hidden="true">' + items.map(p => item(p, true)).join('') + '</div>';
+  wrap.style.display = '';
+}
+document.getElementById('marqueeTrack').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-mint]');
+  if (!b) return;
+  input.value = b.dataset.mint;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  form.requestSubmit();
+});
 
 // Hero stats count up once when they enter the viewport.
 (function statsCountUp() {
@@ -1323,9 +1367,11 @@ async function loadFresh() {
     if (!pools.length) throw new Error('No pools returned.');
     lastFreshPools = pools;
     freshLoadError = null;
+    renderTicker(pools);
   } catch (err) {
     lastFreshPools = null;
     freshLoadError = err.message;
+    renderTicker(null);
   }
   // If the user is looking at Fresh right now, refresh the panel.
   if (freshActive) renderFreshDetail();
