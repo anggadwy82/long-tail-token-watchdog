@@ -1903,79 +1903,79 @@
     position: absolute;
     border-radius: 50%;
     object-fit: cover;
-    opacity: 0.17;
-    filter: brightness(2.2) saturate(1.3);
+    opacity: 0.36;
+    filter: saturate(1.15);
     animation: token-float 10s ease-in-out infinite alternate;
     will-change: transform;
   }
   .token-floats .tf-sol {
-    width: 76px;
-    height: 76px;
-    top: 14px;
-    left: 39%;
-    opacity: 0.18;
+    width: 96px;
+    height: 96px;
+    top: 18px;
+    left: 40%;
+    opacity: 0.40;
     animation-duration: 11s;
   }
   .token-floats .tf-bonk {
-    width: 64px;
-    height: 64px;
-    top: 96px;
-    left: 42.5%;
-    opacity: 0.18;
+    width: 80px;
+    height: 80px;
+    top: 132px;
+    left: 43.5%;
+    opacity: 0.38;
     animation-duration: 9s;
     animation-delay: -2s;
   }
   .token-floats .tf-jup {
-    width: 58px;
-    height: 58px;
-    top: 300px;
-    left: 12px;
-    opacity: 0.17;
+    width: 72px;
+    height: 72px;
+    top: 318px;
+    left: 10px;
+    opacity: 0.34;
     animation-duration: 12s;
     animation-delay: -4s;
   }
   .token-floats .tf-wif {
-    width: 56px;
-    height: 56px;
-    top: 44%;
-    left: 42.5%;
-    opacity: 0.17;
+    width: 72px;
+    height: 72px;
+    top: 392px;
+    left: 44%;
+    opacity: 0.36;
     animation-duration: 10s;
     animation-delay: -1s;
   }
-  .token-floats .tf-usdc {
-    width: 62px;
-    height: 62px;
-    bottom: 22px;
-    left: 38%;
-    opacity: 0.18;
-    animation-duration: 9.5s;
-    animation-delay: -3s;
-  }
   .token-floats .tf-popcat {
-    width: 66px;
-    height: 66px;
-    bottom: 96px;
-    left: 42.5%;
-    opacity: 0.17;
+    width: 80px;
+    height: 80px;
+    top: 512px;
+    left: 43%;
+    opacity: 0.36;
     animation-duration: 11.5s;
     animation-delay: -5s;
   }
   .token-floats .tf-pyth {
-    width: 52px;
-    height: 52px;
-    bottom: 150px;
-    left: 12px;
-    opacity: 0.16;
+    width: 64px;
+    height: 64px;
+    top: 556px;
+    left: 10px;
+    opacity: 0.32;
     animation-duration: 8.5s;
     animation-delay: -2.5s;
   }
+  .token-floats .tf-usdc {
+    width: 84px;
+    height: 84px;
+    top: 648px;
+    left: 40.5%;
+    opacity: 0.40;
+    animation-duration: 9.5s;
+    animation-delay: -3s;
+  }
   .token-floats .tf-ray {
-    width: 58px;
-    height: 58px;
-    top: 64%;
-    left: 42.5%;
-    opacity: 0.16;
+    width: 72px;
+    height: 72px;
+    top: 776px;
+    left: 12px;
+    opacity: 0.34;
     animation-duration: 10.5s;
     animation-delay: -6s;
   }
@@ -1989,32 +1989,32 @@
   }
   @media (max-width: 899px) {
     .token-floats .tf {
-      opacity: 0.13 !important;
+      opacity: 0.28 !important;
     }
     .token-floats .tf-sol {
-      width: 48px;
-      height: 48px;
+      width: 64px;
+      height: 64px;
       left: auto;
       right: 16px;
       top: 14px;
     }
     .token-floats .tf-bonk {
-      width: 42px;
-      height: 42px;
-      right: 76px;
-      top: 64px;
+      width: 56px;
+      height: 56px;
+      right: 88px;
+      top: 72px;
     }
     .token-floats .tf-jup {
-      width: 40px;
-      height: 40px;
-      top: 210px;
+      width: 52px;
+      height: 52px;
+      top: 226px;
       left: 10px;
     }
     .token-floats .tf-popcat {
-      width: 44px;
-      height: 44px;
+      width: 56px;
+      height: 56px;
       right: 14px;
-      bottom: 18px;
+      top: 560px;
     }
     .token-floats .tf-wif, .token-floats .tf-usdc, .token-floats .tf-pyth, .token-floats .tf-ray {
       display: none;
