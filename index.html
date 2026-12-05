@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <script>try{var t=localStorage.getItem('probols-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="/static/tailwind.css?v=20261205-themefix1">
+<link rel="stylesheet" href="/static/tailwind.css?v=20261205-neontube1">
 </head>
 <body>
 <!-- Probols brand mark (single definition, reused via <use>): three curved
@@ -383,8 +383,8 @@ function sparkline(points) {
     `style="stroke:${col}" stroke-width="2"/></svg>`;
 }
 
-// Transparent price-chart background inside the verdict card: laser
-// line + soft area from the checked token's REAL series — CoinGecko
+// Transparent price-chart background inside the verdict card: neon
+// tube (glow + glass body + core + highlight) + soft area from the checked token's REAL series — CoinGecko
 // 24h chart points when available, else prices derived from the real
 // % change windows (oldest -> now). No trend data = no chart, honest.
 function renderVerdictChart(data) {
@@ -424,17 +424,25 @@ function renderVerdictChart(data) {
       p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
   }
   const up = vals[vals.length - 1] >= vals[0];
+  // NEON TUBE, extra transparent: cyan glow halo, glass tube body,
+  // bright core, thin white highlight — all low opacity so the Score
+  // text stays dominant. Down trend switches the tube to rose.
   const line = up ? 'var(--verdict-chart-line)' : '#fda4af';
   const last = xy[xy.length - 1];
+  const tube = (w, op, style) =>
+    `<path d="${d}" fill="none" style="stroke:${line}${style || ''}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
   el.innerHTML =
     `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">` +
     '<defs><linearGradient id="verdictChartFill" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0%" style="stop-color:var(--verdict-chart-fill)" stop-opacity="0.38"/>' +
-    '<stop offset="100%" style="stop-color:var(--verdict-chart-fill)" stop-opacity="0.02"/>' +
+    '<stop offset="0%" style="stop-color:var(--verdict-chart-fill)" stop-opacity="0.16"/>' +
+    '<stop offset="100%" style="stop-color:var(--verdict-chart-fill)" stop-opacity="0.01"/>' +
     '</linearGradient></defs>' +
     `<path d="${d} L${W - PAD},${H} L${PAD},${H} Z" fill="url(#verdictChartFill)"/>` +
-    `<path d="${d}" fill="none" style="stroke:${line};filter:drop-shadow(0 0 6px ${line})" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>` +
-    `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="5" style="fill:${line}" opacity="0.95"/>` +
+    tube(15, 0.14, `;filter:drop-shadow(0 0 10px ${line})`) +
+    tube(8, 0.22) +
+    tube(3.5, 0.5) +
+    `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" transform="translate(0,-2)"/>` +
+    `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4" style="fill:${line}" opacity="0.7"/>` +
     '</svg>';
 }
 

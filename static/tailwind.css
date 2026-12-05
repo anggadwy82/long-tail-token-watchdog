@@ -458,8 +458,8 @@
   --logo-grad-1: #b79cff;
   --logo-grad-2: #8b5cf6;
   --logo-grad-3: #4338ca;
-  --verdict-chart-line: #c6ff7a;
-  --verdict-chart-fill: #9dff3a;
+  --verdict-chart-line: #67e8f9;
+  --verdict-chart-fill: #22d3ee;
 }
 html[data-theme="light"] {
   --color-bg: #ffffff;
@@ -491,7 +491,7 @@ html[data-theme="light"] {
   --logo-grad-1: #0369a1;
   --logo-grad-2: #0096c7;
   --logo-grad-3: #0077b6;
-  --verdict-chart-line: #a7f3ea;
+  --verdict-chart-line: #a5f3fc;
   --verdict-chart-fill: #ffffff;
 }
 @layer base {
