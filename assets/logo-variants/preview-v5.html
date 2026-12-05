@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Probols — logo variants, round 5 (abstract, no letters)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0d0908; color: #fff8f2;
+    font-family: Inter, system-ui, -apple-system, sans-serif; padding: 32px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .sub { color: #a98a76; font-size: 14px; margin: 0 0 28px; max-width: 960px; }
+  .grid { display: flex; gap: 18px; margin-bottom: 30px; flex-wrap: wrap; }
+  .tile { background: #17100b; border: 1px solid #2e1d14; border-radius: 18px;
+    padding: 18px; text-align: center; width: 170px; }
+  .tile .cap { font-size: 13px; font-weight: 700; margin-top: 12px; }
+  .tile .cap span { color: #a3e635; }
+  .variant { background: #17100b; border: 1px solid #3a241a; border-radius: 14px;
+    padding: 22px 24px; margin-bottom: 22px; max-width: 960px; }
+  .variant h2 { font-size: 19px; margin: 0 0 4px; }
+  .variant h2 span { color: #a3e635; }
+  .idea { color: #d8b9a5; font-size: 13.5px; margin: 0 0 18px; }
+  .label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    color: #a98a76; margin: 16px 0 8px; }
+  .lockup { display: flex; align-items: center; gap: 14px; background: #0d0908;
+    border: 1px solid #2e1d14; border-radius: 10px; height: 96px; padding: 0 22px; }
+  .lockup .word { font-size: 44px; font-weight: 900; letter-spacing: -0.02em;
+    color: #ffffff; line-height: 1; }
+  .lockup .word i { font-style: normal; color: #a3e635; }
+  .header-mock { display: flex; align-items: center; gap: 10px; background: #0d0908;
+    border: 1px solid #2e1d14; border-radius: 10px; height: 72px; padding: 0 18px; }
+  .header-mock .name { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+  .header-mock .tag { font-size: 12.5px; font-weight: 600; color: #a98a76; }
+  .header-mock-light { display: flex; align-items: center; gap: 10px; background: #ffffff;
+    border-radius: 10px; height: 72px; padding: 0 18px; }
+  .header-mock-light .name { font-size: 18px; font-weight: 800; color: #17100b; }
+  .header-mock-light .tag { font-size: 12.5px; font-weight: 600; color: #8a6f5c; }
+  .fav-row { display: flex; align-items: center; gap: 22px; padding: 12px 16px;
+    border-radius: 10px; }
+  .fav-row.dark { background: #0d0908; border: 1px solid #2e1d14; }
+  .fav-row.light { background: #ffffff; }
+  .fav-cell { text-align: center; font-size: 11px; color: #a98a76; }
+  .fav-cell img { display: block; margin: 0 auto 4px; image-rendering: auto; }
+  .fav-row.light .fav-cell { color: #8a6f5c; }
+  .note { color: #a98a76; font-size: 13px; max-width: 960px; }
+  .note b { color: #ffb37a; }
+</style>
+</head>
+<body>
+<h1>Probols — logo variants, round 5</h1>
+<p class="sub">Five NEW purely abstract marks — NO letters at all — in the
+reference app-icon style (mark centered in a dark squircle tile). Each
+mark is shown as an app icon, as a lockup with the "probols." wordmark on
+dark, in a header mock (dark + light), and as a favicon at 16 / 24 / 32px
+on dark and light. The 16 earlier marks are NOT shown here. Pick one —
+the live header keeps the interim Ember Eye mark until then.</p>
+
+<div class="grid">
+  <div class="tile"><img src="hexa/favicon.svg" width="120" height="120" alt="Hexa app icon"><div class="cap"><span>A.</span> Hexa</div></div>
+  <div class="tile"><img src="interlock/favicon.svg" width="120" height="120" alt="Interlock app icon"><div class="cap"><span>B.</span> Interlock</div></div>
+  <div class="tile"><img src="molecule/favicon.svg" width="120" height="120" alt="Molecule app icon"><div class="cap"><span>C.</span> Molecule</div></div>
+  <div class="tile"><img src="pixel-frame/favicon.svg" width="120" height="120" alt="Pixel Frame app icon"><div class="cap"><span>D.</span> Pixel Frame</div></div>
+  <div class="tile"><img src="pulse/favicon.svg" width="120" height="120" alt="Pulse app icon"><div class="cap"><span>E.</span> Pulse</div></div>
+</div>
+
+<section class="variant">
+  <h2><span>A.</span> Hexa</h2>
+  <p class="idea">A bold hexagon outline in an ember gradient with a solid lime core in the center. Clean crypto-geometry — reads as a token / gem at a glance.</p>
+  <div class="label">Lockup — dark</div>
+  <div class="lockup">
+    <img src="hexa/mark.svg" width="56" height="56" alt="Hexa mark">
+    <span class="word">probols<i>.</i></span>
+  </div>
+  <div class="label">Header mock — dark (40px)</div>
+  <div class="header-mock">
+    <img src="hexa/mark.svg" width="40" height="40" alt="Hexa mark">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Header mock — light (40px, on-light variant)</div>
+  <div class="header-mock-light">
+    <img src="hexa/mark-light.svg" width="40" height="40" alt="Hexa mark, on-light">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Favicon — dark background</div>
+  <div class="fav-row dark">
+    <div class="fav-cell"><img src="hexa/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="hexa/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="hexa/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+  <div class="label">Favicon — light background</div>
+  <div class="fav-row light">
+    <div class="fav-cell"><img src="hexa/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="hexa/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="hexa/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+</section>
+
+<section class="variant">
+  <h2><span>B.</span> Interlock</h2>
+  <p class="idea">Three interlocked rings forming a knot (nlnnet-style from the reference grid): ember deep, ember light, and lime. Connection / verification idea.</p>
+  <div class="label">Lockup — dark</div>
+  <div class="lockup">
+    <img src="interlock/mark.svg" width="56" height="56" alt="Interlock mark">
+    <span class="word">probols<i>.</i></span>
+  </div>
+  <div class="label">Header mock — dark (40px)</div>
+  <div class="header-mock">
+    <img src="interlock/mark.svg" width="40" height="40" alt="Interlock mark">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Header mock — light (40px, on-light variant)</div>
+  <div class="header-mock-light">
+    <img src="interlock/mark-light.svg" width="40" height="40" alt="Interlock mark, on-light">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Favicon — dark background</div>
+  <div class="fav-row dark">
+    <div class="fav-cell"><img src="interlock/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="interlock/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="interlock/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+  <div class="label">Favicon — light background</div>
+  <div class="fav-row light">
+    <div class="fav-cell"><img src="interlock/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="interlock/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="interlock/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+</section>
+
+<section class="variant">
+  <h2><span>C.</span> Molecule</h2>
+  <p class="idea">A node cluster: one lime center dot connected to six ember satellite dots (like the molecule icon in the reference grid). Network / on-chain data idea.</p>
+  <div class="label">Lockup — dark</div>
+  <div class="lockup">
+    <img src="molecule/mark.svg" width="56" height="56" alt="Molecule mark">
+    <span class="word">probols<i>.</i></span>
+  </div>
+  <div class="label">Header mock — dark (40px)</div>
+  <div class="header-mock">
+    <img src="molecule/mark.svg" width="40" height="40" alt="Molecule mark">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Header mock — light (40px, on-light variant)</div>
+  <div class="header-mock-light">
+    <img src="molecule/mark-light.svg" width="40" height="40" alt="Molecule mark, on-light">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Favicon — dark background</div>
+  <div class="fav-row dark">
+    <div class="fav-cell"><img src="molecule/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="molecule/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="molecule/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+  <div class="label">Favicon — light background</div>
+  <div class="fav-row light">
+    <div class="fav-cell"><img src="molecule/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="molecule/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="molecule/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+</section>
+
+<section class="variant">
+  <h2><span>D.</span> Pixel Frame</h2>
+  <p class="idea">Pixel dots forming four corner brackets — a scan frame (like the blue pixel-C in the reference grid). Ember pixels, one lime corner as the accent. Scanning / probing idea.</p>
+  <div class="label">Lockup — dark</div>
+  <div class="lockup">
+    <img src="pixel-frame/mark.svg" width="56" height="56" alt="Pixel Frame mark">
+    <span class="word">probols<i>.</i></span>
+  </div>
+  <div class="label">Header mock — dark (40px)</div>
+  <div class="header-mock">
+    <img src="pixel-frame/mark.svg" width="40" height="40" alt="Pixel Frame mark">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Header mock — light (40px, on-light variant)</div>
+  <div class="header-mock-light">
+    <img src="pixel-frame/mark-light.svg" width="40" height="40" alt="Pixel Frame mark, on-light">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Favicon — dark background</div>
+  <div class="fav-row dark">
+    <div class="fav-cell"><img src="pixel-frame/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="pixel-frame/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="pixel-frame/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+  <div class="label">Favicon — light background</div>
+  <div class="fav-row light">
+    <div class="fav-cell"><img src="pixel-frame/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="pixel-frame/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="pixel-frame/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+</section>
+
+<section class="variant">
+  <h2><span>E.</span> Pulse</h2>
+  <p class="idea">A single smooth signal / pulse line (heartbeat-style wave) crossing the tile — lime line with an ember-gradient glow behind it. Live signal / alive-or-dead idea.</p>
+  <div class="label">Lockup — dark</div>
+  <div class="lockup">
+    <img src="pulse/mark.svg" width="56" height="56" alt="Pulse mark">
+    <span class="word">probols<i>.</i></span>
+  </div>
+  <div class="label">Header mock — dark (40px)</div>
+  <div class="header-mock">
+    <img src="pulse/mark.svg" width="40" height="40" alt="Pulse mark">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Header mock — light (40px, on-light variant)</div>
+  <div class="header-mock-light">
+    <img src="pulse/mark-light.svg" width="40" height="40" alt="Pulse mark, on-light">
+    <span class="name">Probols</span><span class="tag">AI token checker for Solana</span>
+  </div>
+  <div class="label">Favicon — dark background</div>
+  <div class="fav-row dark">
+    <div class="fav-cell"><img src="pulse/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="pulse/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="pulse/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+  <div class="label">Favicon — light background</div>
+  <div class="fav-row light">
+    <div class="fav-cell"><img src="pulse/favicon-16.png" width="16" height="16" alt="">16px</div>
+    <div class="fav-cell"><img src="pulse/favicon-24.png" width="24" height="24" alt="">24px</div>
+    <div class="fav-cell"><img src="pulse/favicon-32.png" width="32" height="32" alt="">32px</div>
+  </div>
+</section>
+
+<p class="note">Round 5: Hexa / Interlock / Molecule / Pixel Frame / Pulse — all
+purely abstract, NO letters. No flame, no dog. Each mark is one fixed
+state.</p>
+</body>
+</html>
