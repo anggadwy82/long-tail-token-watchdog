@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Generate the three Probols logo variants (Lantern / Eye / Shield Check).
-No flame, no ember shape, no dog. One fixed state each.
-Writes SVG + favicon SVG/PNG/ICO under assets/logo-variants/<name>/.
+"""Generate the six Probols logo variants (Lantern / Eye / Shield Check /
+Lens / Radar / Monogram P). No flame, no ember shape, no dog. One fixed
+state each. Writes SVG + favicon SVG/PNG/ICO under
+assets/logo-variants/<name>/.
 """
 from pathlib import Path
 
@@ -87,6 +88,95 @@ def shield_mark_16():
     return shield_mark(EMBER, check_w=10)
 
 
+# ---------------- Lens (magnifier) ----------------
+def lens_mark(stops, check=True):
+    # Round lens (ember gradient ring), dark glass, lime check inside;
+    # handle at lower-right. viewBox 0 0 100 100.
+    g = grad("lensGrad", stops)
+    parts = [g]
+    parts.append('<circle cx="42" cy="42" r="33" fill="url(#lensGrad)"/>')
+    parts.append('<circle cx="42" cy="42" r="25" fill="#2A1608"/>')
+    if check:
+        parts.append('<path d="M31,42 L39,50 L55,32" fill="none" stroke="#A3E635" '
+                     'stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>')
+    parts.append('<rect x="60" y="60" width="11" height="32" rx="5.5" fill="#3A241A" '
+                 'transform="rotate(45 65 76)"/>')
+    return "".join(parts)
+
+
+def lens_mark_light():
+    # On-light: deeper ember ring so it reads on white.
+    return lens_mark(EMBER_DEEP)
+
+
+def lens_mark_16():
+    # 16px: ring + check only, handle shortened, no dot.
+    g = grad("lensGrad", EMBER)
+    return (g +
+            '<circle cx="42" cy="42" r="33" fill="url(#lensGrad)"/>'
+            '<circle cx="42" cy="42" r="24" fill="#2A1608"/>'
+            '<path d="M31,42 L39,50 L55,32" fill="none" stroke="#A3E635" '
+            'stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'
+            '<rect x="62" y="62" width="12" height="26" rx="6" fill="#3A241A" '
+            'transform="rotate(45 68 75)"/>')
+
+
+# ---------------- Radar ----------------
+def radar_mark(stops, blip=True, sweep=True):
+    # Concentric scan rings + lime blip; optional sweep wedge.
+    g = grad("radGrad", stops)
+    parts = [g]
+    if sweep:
+        parts.append('<path d="M50,50 L50,14 A36,36 0 0 1 86,50 Z" fill="#A3E635" '
+                     'opacity="0.22"/>')
+    parts.append('<circle cx="50" cy="50" r="36" fill="none" stroke="url(#radGrad)" '
+                 'stroke-width="6"/>')
+    parts.append('<circle cx="50" cy="50" r="23" fill="none" stroke="url(#radGrad)" '
+                 'stroke-width="5" opacity="0.75"/>')
+    parts.append('<circle cx="50" cy="50" r="10" fill="none" stroke="url(#radGrad)" '
+                 'stroke-width="4" opacity="0.5"/>')
+    if blip:
+        parts.append('<circle cx="68" cy="32" r="8" fill="#A3E635"/>')
+        parts.append('<circle cx="68" cy="32" r="13" fill="none" stroke="#A3E635" '
+                     'stroke-width="2.5" opacity="0.6"/>')
+    return "".join(parts)
+
+
+def radar_mark_16():
+    # 16px: outer ring + blip only, sweep and inner rings dropped.
+    g = grad("radGrad", EMBER)
+    return (g +
+            '<circle cx="50" cy="50" r="36" fill="none" stroke="url(#radGrad)" '
+            'stroke-width="8"/>'
+            '<circle cx="50" cy="50" r="10" fill="none" stroke="url(#radGrad)" '
+            'stroke-width="6" opacity="0.6"/>'
+            '<circle cx="68" cy="32" r="9" fill="#A3E635"/>')
+
+
+# ---------------- Monogram P ----------------
+def monogram_mark(stops, dot=True):
+    # Bold geometric "P": ember gradient stem + bowl, lime probe dot
+    # sitting in the bowl counter (the "probe" inside the letter).
+    g = grad("monoGrad", stops)
+    parts = [g]
+    parts.append('<path d="M28,8 H56 C76,8 88,20 88,34 C88,48 76,60 56,60 H44 V92 H28 Z" '
+                 'fill="url(#monoGrad)"/>')
+    parts.append('<path d="M44,24 H54 C63,24 70,28 70,34 C70,40 63,44 54,44 H44 Z" '
+                 'fill="#17100b"/>')
+    if dot:
+        parts.append('<circle cx="57" cy="34" r="6.5" fill="#A3E635"/>')
+    return "".join(parts)
+
+
+def monogram_mark_light():
+    return monogram_mark(EMBER_DEEP)
+
+
+def monogram_mark_16():
+    # 16px: same letterform, dot kept (it is the only detail and reads).
+    return monogram_mark(EMBER)
+
+
 def make_svg(inner):
     # inner already contains its <linearGradient> defs; wrap properly.
     if "<linearGradient" in inner:
@@ -128,6 +218,21 @@ VARIANTS = {
         "main": lambda: shield_mark(EMBER),
         "light": lambda: shield_mark(EMBER_DEEP),
         "mark16": shield_mark_16,
+    },
+    "lens": {
+        "main": lambda: lens_mark(EMBER),
+        "light": lambda: lens_mark_light(),
+        "mark16": lens_mark_16,
+    },
+    "radar": {
+        "main": lambda: radar_mark(EMBER),
+        "light": lambda: radar_mark(EMBER_DEEP),
+        "mark16": radar_mark_16,
+    },
+    "monogram": {
+        "main": lambda: monogram_mark(EMBER),
+        "light": lambda: monogram_mark_light(),
+        "mark16": monogram_mark_16,
     },
 }
 
