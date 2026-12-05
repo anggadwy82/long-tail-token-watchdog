@@ -1164,4 +1164,8 @@
   .token-info-row span { color: #9a97b5; flex-shrink: 0; }
   .token-info-row b { color: #f4f4fa; text-align: right; font-weight: 600;
     font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+  .raw-tbl { max-width: 100%; }
+  .raw-tbl td { overflow-wrap: anywhere; }
+  #rawDataBody { overflow-x: auto; }
 }
