@@ -940,15 +940,6 @@
   .venue:first-child {
     margin-left: 0;
   }
-  .src-logo {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    object-fit: cover;
-    display: inline-block;
-    vertical-align: -3px;
-    margin-right: 6px;
-  }
   .dex-logo {
     width: 16px;
     height: 16px;
