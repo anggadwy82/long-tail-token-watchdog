@@ -146,6 +146,13 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self._send(200, json.dumps({"pools": pools}))
             return
+        if parsed.path == "/api/sol-price":
+            try:
+                from watchdog import fetch_sol_price
+                self._send(200, json.dumps(fetch_sol_price(API_KEY, API_BASE)))
+            except Exception as e:  # noqa: BLE001 - surface as JSON
+                self._send(502, json.dumps({"error": str(e)}))
+            return
         if parsed.path == "/api/status":
             self._send(200, json.dumps({
                 "coingecko_key_configured": bool(API_KEY),

@@ -752,6 +752,26 @@ def fetch_new_pools(api_key, api_base):
         })
     return out
 
+
+def fetch_sol_price(api_key, api_base):
+    """Live SOL/USD from CoinGecko simple price (header pill).
+    Returns {price_usd, change_24h_pct}; Nones on any failure."""
+    out = {"price_usd": None, "change_24h_pct": None}
+    if not api_key:
+        return out
+    try:
+        _, data = _http_json(
+            f"{api_base.rstrip('/')}/simple/price?ids=solana"
+            f"&vs_currencies=usd&include_24hr_change=true",
+            {"x-cg-pro-api-key": api_key, "Accept": "application/json"},
+            timeout=10)
+    except Exception:  # noqa: BLE001
+        return out
+    sol = (data or {}).get("solana") or {}
+    out["price_usd"] = _f(sol.get("usd"))
+    out["change_24h_pct"] = _f(sol.get("usd_24h_change"))
+    return out
+
 # ---------------------------------------------------------------- verdict
 def verdict(market, onchain, lp_lock=None, sell_quote=None):
     """Rule-based verdict. Returns (verdict, score, checks, memo)."""
@@ -760,7 +780,7 @@ def verdict(market, onchain, lp_lock=None, sell_quote=None):
 
     def add(label, value, status, source):
         checks.append({"label": label, "value": value,
-                       "status": status, "source": source})
+                       "status": status, "source": source, "penalty": 0})
 
     # --- on-chain checks (always available) ---
     if onchain.get("available"):
@@ -769,31 +789,31 @@ def verdict(market, onchain, lp_lock=None, sell_quote=None):
         else:
             add("Mint authority", f"Live ({onchain['mint_authority'][:8]}…)",
                 "bad", "Solana RPC")
-            score -= 40
+            score -= 40; checks[-1]["penalty"] = 40
         if onchain["freeze_authority"] is None:
             add("Freeze authority", "Revoked", "ok", "Solana RPC")
         else:
             add("Freeze authority",
                 f"Live ({onchain['freeze_authority'][:8]}…)", "bad",
                 "Solana RPC")
-            score -= 25
+            score -= 25; checks[-1]["penalty"] = 25
         top10 = onchain.get("top10_holder_pct")
         if top10 is not None:
             if top10 > 50:
                 add("Top-10 holders", f"{top10}% of supply", "bad",
                     "Solana RPC")
-                score -= 20
+                score -= 20; checks[-1]["penalty"] = 20
             elif top10 > 30:
                 add("Top-10 holders", f"{top10}% of supply", "warn",
                     "Solana RPC")
-                score -= 10
+                score -= 10; checks[-1]["penalty"] = 10
             else:
                 add("Top-10 holders", f"{top10}% of supply", "ok",
                     "Solana RPC")
     else:
         add("On-chain checks", onchain.get("error") or "unavailable",
             "bad", "Solana RPC")
-        score -= 50
+        score -= 50; checks[-1]["penalty"] = 50
 
     # --- market checks (need the CoinGecko key) ---
     if market.get("available"):
@@ -805,13 +825,13 @@ def verdict(market, onchain, lp_lock=None, sell_quote=None):
             add("Market cap", f"${mc:,.0f}",
                 "warn" if mc < 10_000 else "info", "CoinGecko API")
             if mc < 10_000:
-                score -= 5
+                score -= 5; checks[-1]["penalty"] = 5
         if market.get("volume_24h_usd") is not None:
             vol = market["volume_24h_usd"]
             add("Volume 24h", f"${vol:,.0f}",
                 "warn" if vol < 1_000 else "info", "CoinGecko API")
             if vol < 1_000:
-                score -= 5
+                score -= 5; checks[-1]["penalty"] = 5
         pool = market.get("top_pool")
         if pool:
             liq = pool.get("liquidity_usd")
@@ -822,10 +842,10 @@ def verdict(market, onchain, lp_lock=None, sell_quote=None):
                        f"({pool.get('name') or pool.get('dex')}){suffix}")
                 if liq < 10_000:
                     add("Top pool liquidity", val, "bad", "CoinGecko API")
-                    score -= 15
+                    score -= 15; checks[-1]["penalty"] = 15
                 elif liq < 50_000:
                     add("Top pool liquidity", val, "warn", "CoinGecko API")
-                    score -= 5
+                    score -= 5; checks[-1]["penalty"] = 5
                 else:
                     add("Top pool liquidity", val, "ok", "CoinGecko API")
         # CoinGecko holder data, if the endpoint answered.
@@ -843,7 +863,7 @@ def verdict(market, onchain, lp_lock=None, sell_quote=None):
             if lp_lock.get("rugged"):
                 add("LP lock", "RugCheck flags this token as RUGGED",
                     "bad", "RugCheck")
-                score -= 40
+                score -= 40; checks[-1]["penalty"] = 40
             else:
                 lp_risks = [r for r in (lp_lock.get("risks") or [])
                             if any(k in r.lower() for k in
@@ -864,7 +884,7 @@ def verdict(market, onchain, lp_lock=None, sell_quote=None):
                     add("LP lock",
                         f"{val} — RugCheck: {', '.join(lp_risks)}",
                         "warn", "RugCheck")
-                    score -= 15
+                    score -= 15; checks[-1]["penalty"] = 15
                 else:
                     add("LP lock", val, "info", "RugCheck")
         else:
@@ -881,11 +901,11 @@ def verdict(market, onchain, lp_lock=None, sell_quote=None):
                 if cpct > 20:
                     add("Creator holding", f"{cpct:.2f}% · {who}",
                         "bad", "RugCheck")
-                    score -= 15
+                    score -= 15; checks[-1]["penalty"] = 15
                 elif cpct >= 5:
                     add("Creator holding", f"{cpct:.2f}% · {who}",
                         "warn", "RugCheck")
-                    score -= 5
+                    score -= 5; checks[-1]["penalty"] = 5
                 else:
                     add("Creator holding", f"{cpct:.2f}% · {who}",
                         "ok", "RugCheck")
@@ -904,10 +924,10 @@ def verdict(market, onchain, lp_lock=None, sell_quote=None):
                        f"~{total_pct:.2f}% of supply")
                 if total_pct > 20:
                     add("Insider network", val, "bad", "RugCheck")
-                    score -= 10
+                    score -= 10; checks[-1]["penalty"] = 10
                 elif total_pct >= 5:
                     add("Insider network", val, "warn", "RugCheck")
-                    score -= 5
+                    score -= 5; checks[-1]["penalty"] = 5
                 else:
                     add("Insider network", val, "ok", "RugCheck")
             else:
@@ -933,7 +953,7 @@ def verdict(market, onchain, lp_lock=None, sell_quote=None):
             add("Sell simulation",
                 "No sell route on Jupiter — exit may be blocked",
                 "bad", "Jupiter")
-            score -= 10
+            score -= 10; checks[-1]["penalty"] = 10
         else:
             add("Sell simulation",
                 sell_quote.get("error") or "unavailable",

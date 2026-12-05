@@ -29,6 +29,7 @@
 <header class="site-header">
   <div class="header-bar">
     <a href="#" class="header-logo" aria-label="Probols home"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#probolsMark"/></svg><span class="logo-word">probols</span><span class="logo-divider" aria-hidden="true"></span><span class="logo-tagline"><span>Probe</span><span>before you buy</span></span></a>
+    <div class="sol-pill" id="solPill" title="SOL price · CoinGecko API">SOL <b id="solPrice">—</b> <span id="solChg"></span></div>
   </div>
 </header>
 
@@ -37,16 +38,17 @@
   <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
   <nav>
     <div class="side-group">
-      <div class="side-group-title">Checks</div>
+      <button type="button" class="side-group-title" data-group-toggle aria-expanded="true">Checks <span class="group-chev">▾</span></button>
       <div id="checksPills"></div>
     </div>
     <div class="side-group">
-      <div class="side-group-title">More checks</div>
+      <button type="button" class="side-group-title" data-group-toggle aria-expanded="true">More checks <span class="group-chev">▾</span></button>
       <div id="moreChecks"></div>
     </div>
     <div class="side-group">
-      <div class="side-group-title">Explore</div>
-      <span class="pill-wrap"><button type="button" class="side-item" id="freshPill" title="Fresh"><svg class="side-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#probolsMark"/></svg><span class="side-label">Fresh</span></button></span>
+      <button type="button" class="side-group-title" data-group-toggle aria-expanded="true">Explore <span class="group-chev">▾</span></button>
+      <span class="pill-wrap"><button type="button" class="side-item" id="freshPill" title="Fresh"><svg class="side-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#probolsMark"/></svg><span class="side-label">Fresh</span><span class="side-badge">New</span></button></span>
+      <span class="pill-wrap"><a class="side-item" href="#methodology" title="How the score is calculated"><svg class="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 4h14M5 9h14M5 14h9M5 19h9"/></svg><span class="side-label">Methodology</span></a></span>
     </div>
   </nav>
 </aside>
@@ -172,6 +174,7 @@
   </div>
 
   <div id="result" class="mt-2">
+    <div id="scoreInsights" class="surface mt-4 p-4"></div>
     <div id="tiles" class="mt-4 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-4" style="display:none"></div>
     <div class="check-detail surface" id="checkDetail">
       <p class="check-empty">Paste a mint and check to see the details.</p>
@@ -272,6 +275,20 @@
     (CoinGecko × Superteam, 1–15 Dec 2026), AI Agents track.
     This is a research tool, not financial advice.
   </footer>
+
+  <section id="methodology" class="mt-16">
+    <h2 class="font-display text-[32px] font-extrabold tracking-[-0.02em] text-white">How the score is <span class="text-grad">calculated</span></h2>
+    <p class="mt-2 text-body">Every verdict starts at 100. Each failed check subtracts a fixed penalty — the same numbers shown in “Where the score went” after a check. Nothing is guessed: a check with no data subtracts nothing and says so.</p>
+    <ol class="method-list">
+      <li><b>Fetch live data.</b> CoinGecko market data, Solana RPC on-chain state, RugCheck report and a Jupiter sell quote, in parallel.</li>
+      <li><b>Authority.</b> Mint authority live −40, freeze authority live −25. On-chain data unreachable −50.</li>
+      <li><b>Holders.</b> Top-10 wallets over 50% of supply −20 (over 30% −10); creator over 20% −15 (5%+ −5); insider network over 20% −10 (5%+ −5).</li>
+      <li><b>Liquidity &amp; trading.</b> Top pool under $10k −15 (under $50k −5); market cap under $10k −5; 24h volume under $1k −5; no Jupiter sell route −10.</li>
+      <li><b>LP lock.</b> RugCheck flags the token as rugged −40; LP risk warnings −15.</li>
+      <li><b>Verdict.</b> Score 80–100 REAL, 50–79 RISKY, under 50 SKIP. If market data is unavailable the verdict is PARTIAL and says why.</li>
+    </ol>
+    <p class="mt-3 text-body">Sources: CoinGecko API (price, pools, holders), Solana RPC (authorities, supply), RugCheck (LP lock, creator, insiders), Jupiter (sell route). Fresh-pool trend lines are derived from CoinGecko’s real % change windows (5m–24h) — never drawn from invented points.</p>
+  </section>
 </main>
 </div>
 <script>
@@ -368,6 +385,71 @@ function renderReasons(reasons) {
   reasonsEl.style.display = 'block';
 }
 
+
+// ---- Score insights: where the score went + category heatmap ----
+// Penalties come from the API (each check carries its exact penalty),
+// so the stacked bar always sums with the score to 100 (pre-clamp).
+const PENALTY_CATS = [
+  ['Authority', ['Mint authority', 'Freeze authority', 'On-chain checks'], '#fb7185'],
+  ['Holders', ['Top-10 holders', 'Top-10 holders (CoinGecko)', 'Creator holding', 'Insider network'], '#f59e0b'],
+  ['Liquidity', ['Top pool liquidity', 'Market cap', 'Volume 24h'], '#38bdf8'],
+  ['LP lock', ['LP lock'], '#a78bfa'],
+  ['Sell', ['Sell simulation'], '#f472b6'],
+];
+const HEAT_CATS = [
+  ['Authority', ['Mint authority', 'Freeze authority']],
+  ['Liquidity', ['Top pool liquidity', 'LP lock', 'Market cap', 'Volume 24h']],
+  ['Holders', ['Top-10 holders', 'Top-10 holders (CoinGecko)', 'Creator holding', 'Insider network']],
+  ['Trading', ['Price (USD)', 'Sell simulation']],
+];
+function renderScoreInsights(data) {
+  const el = document.getElementById('scoreInsights');
+  if (!el) return;
+  if (!data) {
+    el.innerHTML = '<b class="text-white">Where the score went</b>' +
+      '<p class="cd-blurb">Check a token to see the penalty breakdown and category heatmap.</p>';
+    return;
+  }
+  const checks = data.checks || [];
+  const cats = PENALTY_CATS.map(([name, labels, color]) => ({
+    name, color,
+    pts: checks.filter(c => labels.includes(c.label))
+      .reduce((a, c) => a + (c.penalty || 0), 0),
+    items: checks.filter(c => labels.includes(c.label) && (c.penalty || 0) > 0),
+  })).filter(c => c.pts > 0);
+  const lost = cats.reduce((a, c) => a + c.pts, 0);
+  const kept = Math.max(0, 100 - lost);
+  const seg = (w, color, title) => w > 0
+    ? `<span class="stack-seg" style="width:${w}%;background:${color}" title="${esc(title)}"></span>` : '';
+  const bar = '<div class="stack-bar">' +
+    seg(kept, '#9dff3a', 'Kept: ' + data.score + '/100') +
+    cats.map(c => seg(c.pts, c.color, c.name + ': −' + c.pts)).join('') + '</div>';
+  const legend = cats.length
+    ? cats.map(c => `<span class="stack-legend"><i style="background:${c.color}"></i>${c.name} −${c.pts}` +
+        ` <span class="flat">(${c.items.map(i => esc(i.label) + ' −' + i.penalty).join(', ')})</span></span>`).join('')
+    : '<span class="stack-legend">No penalties — full score kept.</span>';
+  const heat = HEAT_CATS.map(([name, labels]) => {
+    const cells = labels.map(l => {
+      const c = checks.find(x => x.label === l);
+      if (!c) return `<span class="heat-cell none" title="${esc(l)}: no data">·</span>`;
+      return `<span class="heat-cell ${esc(c.status)}" title="${esc(l)}: ${esc(c.value)}"></span>`;
+    }).join('');
+    return `<div class="heat-row"><span class="heat-name">${name}</span>${cells}</div>`;
+  }).join('');
+  el.innerHTML =
+    '<div class="insights-grid"><div>' +
+    '<b class="text-white">Where the score went</b>' +
+    `<span class="text-sm text-muted"> ${data.score}/100 kept · −${lost} in penalties</span>` +
+    bar + '<div class="stack-legends">' + legend + '</div></div>' +
+    '<div><b class="text-white">Check heatmap</b>' + heat +
+    '<div class="heat-legend"><span class="heat-cell ok"></span> ok ' +
+    '<span class="heat-cell warn"></span> warn ' +
+    '<span class="heat-cell bad"></span> bad ' +
+    '<span class="heat-cell info"></span> info ' +
+    '<span class="heat-cell none">·</span> no data</div></div></div>';
+}
+renderScoreInsights(null);
+
 // ---- Checks menu: sidebar groups (Checks / More checks / Explore) ----
 // The 5 main checks decide the verdict (each can cut the score: mint −40,
 // freeze −25, top-10 −20, liquidity −15, sell −10); the other 6 sit in
@@ -413,6 +495,9 @@ let lastTopPool = null;  // last data.top_pool object, reused by the liquidity d
 let freshActive = false; // the Fresh panel is showing in the detail card
 let lastFreshPools = null; // last /api/new-pools result, or null while loading
 let freshLoadError = null; // set when /api/new-pools fails
+let freshFilter = 'all';   // all | pump | raydium | other
+let freshSort = { key: null, dir: -1 };
+let freshWindow = '24h';   // trend window: 1h | 24h (API max is 24h)
 
 function holdersRowsHtml(holders) {
   return holders.map(h => {
@@ -460,6 +545,7 @@ function pillHtml(d, row) {
     ' data-label="' + esc(d.short) + '"' + (row ? '' : ' disabled') + '>' +
     checkIconSvg(d.key) +
     '<span class="side-label">' + esc(d.short) + '</span>' +
+    (d.key === 'sell' ? '<span class="side-badge">New</span>' : '') +
     '</button></span>';
 }
 // Keep an item's wrapper tooltip in sync when its disabled state is
@@ -511,6 +597,7 @@ function selectCheck(key, opts) {
   if (!def || !row) return;
   activeCheckKey = key;
   freshActive = false;
+  renderScoreInsights(null);
   freshPill.classList.remove('active');
   document.querySelectorAll('#checksPills button, #moreChecks button')
     .forEach(b => b.classList.toggle('active', b.dataset.key === key));
@@ -574,7 +661,8 @@ function fmtTokenPrice(v) {
 // No data -> honest dash, never an invented line.
 function sparklineHtml(p) {
   const chg = p.price_changes || {};
-  const keys = ['h24', 'h6', 'h1', 'm30', 'm15', 'm5'];
+  const keys = freshWindow === '1h'
+    ? ['h1', 'm30', 'm15', 'm5'] : ['h24', 'h6', 'h1', 'm30', 'm15', 'm5'];
   if (p.price_usd == null || !(p.price_usd > 0) ||
       keys.every(k => chg[k] == null)) return '<span class="flat">—</span>';
   const pts = keys.map(k => chg[k] == null ? null
@@ -595,12 +683,17 @@ function sparklineHtml(p) {
     `<polyline points="${coords}" fill="none" stroke="${color}" stroke-width="1.8" ` +
     `stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 }
+let freshMaxLiq = 0;
 function freshRowHtml(p, i) {
   const money = v => v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US');
-  const chg = p.change_24h_pct == null ? '—'
-    : p.change_24h_pct > 0 ? `<span class="up">▲ ${p.change_24h_pct.toFixed(1)}%</span>`
-    : p.change_24h_pct < 0 ? `<span class="down">▼ ${Math.abs(p.change_24h_pct).toFixed(1)}%</span>`
+  const chgVal = freshWindow === '1h'
+    ? (p.price_changes || {}).h1 : p.change_24h_pct;
+  const chg = chgVal == null ? '—'
+    : chgVal > 0 ? `<span class="up">▲ ${chgVal.toFixed(1)}%</span>`
+    : chgVal < 0 ? `<span class="down">▼ ${Math.abs(chgVal).toFixed(1)}%</span>`
     : `<span class="flat">0.0%</span>`;
+  const liqPct = freshMaxLiq > 0 && p.liquidity_usd != null
+    ? Math.max(2, Math.round(p.liquidity_usd / freshMaxLiq * 100)) : 0;
   const name = esc(p.name || truncAddr(p.mint));
   const badge = p.launchpad ? `<span class="pill">${esc(p.launchpad)}</span>` : '';
   return `<tr><td>${i + 1}</td><td><div class="pool-cell">${tokenLogoHtml(p)}` +
@@ -611,8 +704,38 @@ function freshRowHtml(p, i) {
     `<td class="num">${chg}</td>` +
     `<td>${sparklineHtml(p)}</td>` +
     `<td class="num">${money(p.volume_24h_usd)}</td>` +
-    `<td class="num">${money(p.liquidity_usd)}</td>` +
+    `<td class="num">${money(p.liquidity_usd)}` +
+    `<span class="liq-bar"><i style="width:${liqPct}%"></i></span></td>` +
     `<td><button type="button" data-mint="${esc(p.mint)}">Check →</button></td></tr>`;
+}
+function freshVisiblePools() {
+  let pools = (lastFreshPools || []).filter(p => {
+    if (freshFilter === 'pump') return p.launchpad === 'pump.fun';
+    if (freshFilter === 'raydium')
+      return (p.dex || '').toLowerCase().includes('raydium');
+    if (freshFilter === 'other')
+      return p.launchpad !== 'pump.fun' &&
+        !(p.dex || '').toLowerCase().includes('raydium');
+    return true;
+  });
+  if (freshSort.key) {
+    const k = freshSort.key;
+    pools = [...pools].sort((a, b) => {
+      const va = k === 'age' ? Date.parse(a.pool_created_at || 0)
+        : k === 'chg' ? (freshWindow === '1h'
+            ? (a.price_changes || {}).h1 : a.change_24h_pct)
+        : a[k];
+      const vb = k === 'age' ? Date.parse(b.pool_created_at || 0)
+        : k === 'chg' ? (freshWindow === '1h'
+            ? (b.price_changes || {}).h1 : b.change_24h_pct)
+        : b[k];
+      if (va == null && vb == null) return 0;
+      if (va == null) return 1;
+      if (vb == null) return -1;
+      return (va - vb) * freshSort.dir;
+    });
+  }
+  return pools;
 }
 function renderFreshDetail() {
   const head =
@@ -628,11 +751,31 @@ function renderFreshDetail() {
       `<p class="cd-blurb">Loading newest pools…</p>`;
     return;
   }
+  const pools = freshVisiblePools();
+  freshMaxLiq = Math.max(0, ...pools.map(p => p.liquidity_usd || 0));
+  const fbtn = (key, label) =>
+    `<button type="button" class="seg-btn${freshFilter === key ? ' active' : ''}" data-fresh-filter="${key}">${label}</button>`;
+  const wbtn = (key, label) =>
+    `<button type="button" class="seg-btn${freshWindow === key ? ' active' : ''}" data-fresh-window="${key}">${label}</button>`;
+  const th = (key, label, cls, tip) => {
+    const arrow = freshSort.key === key ? (freshSort.dir < 0 ? ' ↓' : ' ↑') : '';
+    return `<th class="${cls || ''}"><button type="button" class="th-sort" data-fresh-sort="${key}">${label}${arrow}</button>` +
+      (tip ? ` <span class="th-tip" title="${esc(tip)}">?</span>` : '') + '</th>';
+  };
   checkDetailEl.innerHTML = head +
+    `<div class="fresh-controls"><span class="seg">${fbtn('all', 'All')}${fbtn('pump', 'Pump.fun')}${fbtn('raydium', 'Raydium')}${fbtn('other', 'Other')}</span>` +
+    `<span class="seg" title="Trend window (CoinGecko data goes up to 24h)">${wbtn('1h', '1H')}${wbtn('24h', '24H')}</span></div>` +
     `<div class="cd-holders"><div class="tbl-wrap"><table class="tbl feed wide">` +
-    `<thead><tr><th>#</th><th>Pool</th><th>Age</th><th class="num">Market cap</th>` +
-    `<th class="num">24h</th><th>Trend</th><th class="num">24h volume</th><th class="num">Liquidity</th><th></th></tr></thead>` +
-    `<tbody>${lastFreshPools.map(freshRowHtml).join('')}</tbody></table></div></div>`;
+    `<thead><tr><th>#</th><th>Pool <span class="th-tip" title="Newest pool per token, logo from CoinGecko">?</span></th>` +
+    th('age', 'Age', '', 'Time since the pool was created') +
+    th('market_cap_usd', 'Market cap', 'num', 'Fully diluted value when market cap is not reported') +
+    th('chg', freshWindow === '1h' ? '1h' : '24h', 'num', 'Price change in the selected window') +
+    `<th>Trend <span class="th-tip" title="Derived from real CoinGecko % change windows">?</span></th>` +
+    th('volume_24h_usd', '24h volume', 'num', 'Traded volume, last 24 hours') +
+    th('liquidity_usd', 'Liquidity', 'num', 'Pool reserves in USD; bar is relative to the deepest pool shown') +
+    `<th></th></tr></thead>` +
+    `<tbody>${pools.length ? pools.map(freshRowHtml).join('')
+      : '<tr><td colspan="9" class="flat">No pools match this filter right now.</td></tr>'}</tbody></table></div></div>`;
 }
 function selectFresh(opts) {
   freshActive = true;
@@ -653,6 +796,18 @@ document.getElementById('footerFresh').addEventListener('click', (e) => {
 // Fresh "Check →" buttons live inside the detail card (rendered by JS),
 // so one delegated listener covers every fresh table render.
 checkDetailEl.addEventListener('click', (e) => {
+  const fb = e.target.closest('button[data-fresh-filter]');
+  if (fb) { freshFilter = fb.dataset.freshFilter; renderFreshDetail(); return; }
+  const wb = e.target.closest('button[data-fresh-window]');
+  if (wb) { freshWindow = wb.dataset.freshWindow; renderFreshDetail(); return; }
+  const sb = e.target.closest('button[data-fresh-sort]');
+  if (sb) {
+    const k = sb.dataset.freshSort;
+    if (freshSort.key === k) freshSort.dir *= -1;
+    else freshSort = { key: k, dir: -1 };
+    renderFreshDetail();
+    return;
+  }
   const b = e.target.closest('button[data-mint]');
   if (!b) return;
   input.value = b.dataset.mint;
@@ -1344,16 +1499,20 @@ form.addEventListener('submit', async (e) => {
     sellSimWrap.style.display = 'block';
     runSellSim();
     setChecksData(data.checks || []);
+    renderScoreInsights(data);
     // Key-number tiles (stats strip, real check data only).
     const tileDefs = [
-      ['Price (USD)', 'Price'], ['Market cap', 'Market cap'],
-      ['Volume 24h', 'Volume 24h'], ['Top pool liquidity', 'Top pool liquidity'],
+      [null, 'Score', data.score + '/100 · ' + data.verdict],
+      ['Top pool liquidity', 'Top pool liquidity'],
+      ['Top-10 holders', 'Top-10 holders'],
+      ['Sell simulation', 'Sell simulation'],
     ];
     const tilesEl = document.getElementById('tiles');
-    const tiles = tileDefs.map(([label, name]) => {
-      const c = (data.checks || []).find(x => x.label === label);
-      if (!c) return '';
-      return `<div class="tile"><div class="num">${esc(String(c.value).split(' (')[0])}</div>` +
+    const tiles = tileDefs.map(([label, name, fixed]) => {
+      const c = label ? (data.checks || []).find(x => x.label === label) ||
+        (data.checks || []).find(x => x.label === label + ' (CoinGecko)') : null;
+      const val = fixed || (c ? String(c.value).split(' (')[0] : '—');
+      return `<div class="tile"><div class="num">${esc(val)}</div>` +
         `<div class="lbl">${name}</div></div>`;
     }).join('');
     tilesEl.innerHTML = tiles;
@@ -1403,6 +1562,46 @@ async function loadFresh() {
   // If the user is looking at Fresh right now, refresh the panel.
   if (freshActive) renderFreshDetail();
 }
+
+// Sidebar groups open/close per group (rail mode always shows icons).
+document.querySelectorAll('[data-group-toggle]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const group = btn.closest('.side-group');
+    const closed = group.classList.toggle('closed');
+    btn.setAttribute('aria-expanded', String(!closed));
+  });
+});
+// Live SOL price pill (CoinGecko via /api/sol-price, refresh 60s).
+async function loadSolPrice() {
+  try {
+    const r = await fetch('/api/sol-price');
+    const d = await r.json();
+    document.getElementById('solPrice').textContent =
+      d.price_usd == null ? '—' : '$' + d.price_usd.toLocaleString('en-US',
+        { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const chgEl = document.getElementById('solChg');
+    if (d.change_24h_pct == null) { chgEl.textContent = ''; }
+    else {
+      chgEl.textContent = (d.change_24h_pct >= 0 ? '▲ ' : '▼ ') +
+        Math.abs(d.change_24h_pct).toFixed(1) + '%';
+      chgEl.className = d.change_24h_pct >= 0 ? 'up' : 'down';
+    }
+  } catch (_) {
+    document.getElementById('solPrice').textContent = '—';
+  }
+}
+loadSolPrice();
+setInterval(loadSolPrice, 60000);
+// "/" focuses the mint input (unless already typing somewhere).
+document.addEventListener('keydown', (e) => {
+  if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  e.preventDefault();
+  input.focus();
+  input.select();
+});
+
 loadFresh();
 
 // Auto-run from a shared link: ?mint=<address> checks that token on
