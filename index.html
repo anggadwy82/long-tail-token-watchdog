@@ -15,13 +15,13 @@
      Seasons-inspired model. Source: assets/logo-variants/probols/mark.svg -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="probolsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-    <stop offset="0%" stop-color="#B79CFF"/><stop offset="45%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#4338CA"/>
+    <stop offset="0%" stop-color="#0369a1"/><stop offset="45%" stop-color="#0096c7"/><stop offset="100%" stop-color="#0077b6"/>
   </linearGradient>
   <g id="probolsMark" fill="none" stroke="url(#probolsGrad)" stroke-width="12" stroke-linecap="round">
     <path d="M32 86 V16"/>
     <path d="M32 20 C56 13 78 25 78 42 C78 59 56 69 32 62"/>
     <path d="M32 37 C46 33 59 36 59 44 C59 52 46 55 32 52"/>
-    <circle cx="74" cy="80" r="7" fill="#9DFF3A" stroke="none"/>
+    <circle cx="74" cy="80" r="7" fill="#008f83" stroke="none"/>
   </g>
 </defs></svg>
 <div class="bg-glow" aria-hidden="true"></div>
@@ -93,7 +93,7 @@
 
         <div class="sources">
           <span>DATA:</span>
-          <span class="src-pill"><i style="background:#a3e635"></i>CoinGecko</span>
+          <span class="src-pill"><i style="background:#008f83"></i>CoinGecko</span>
           <span class="src-pill"><i style="background:#9945ff"></i>Solana</span>
           <span class="src-pill"><i style="background:#d6d6ce"></i>RugCheck</span>
           <span class="src-pill"><i style="background:#1f5cff"></i>Jupiter</span>
@@ -117,7 +117,7 @@
             </div>
             <svg class="demo-spark" viewBox="0 0 220 44" preserveAspectRatio="none" aria-hidden="true">
               <path id="demoSparkPath" d="M2 36 C30 34 48 28 72 29 C96 30 112 20 138 17 C164 14 188 9 218 5"
-                    fill="none" stroke="#9dff3a" stroke-width="2.5" stroke-linecap="round"/>
+                    fill="none" stroke="#008f83" stroke-width="2.5" stroke-linecap="round"/>
             </svg>
           </div>
         </div>
@@ -167,7 +167,7 @@
         <div class="secure-box">
           <div class="head">
             <div class="shield">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a3e635" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="M9 11.5l2 2 4-4"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#008f83" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="M9 11.5l2 2 4-4"/></svg>
             </div>
             <div>
               <h3>Secure and private by design</h3>
@@ -215,18 +215,18 @@
       <p class="check-empty">Paste a mint and check to see the details.</p>
     </div>
     <div id="chartWrap" class="surface mt-4 p-4" style="display:none">
-      <div><b class="text-white">Price — last 24h</b> <span class="text-sm text-muted" id="chartChg"></span></div>
+      <div><b class="text-ink">Price — last 24h</b> <span class="text-sm text-muted" id="chartChg"></span></div>
       <div id="chartSvg" class="mt-2"></div>
     </div>
     <div id="topHoldersWrap" class="surface mt-4 p-4" style="display:none">
-      <div><b class="text-white">Top Holders</b> <span class="text-sm text-muted" id="topHoldersSummary"></span></div>
+      <div><b class="text-ink">Top Holders</b> <span class="text-sm text-muted" id="topHoldersSummary"></span></div>
       <div id="topHoldersBody" class="mt-3"></div>
     </div>
       <div id="sellSimWrap" class="surface mt-4 p-4" style="display:none">
         <div class="swap-grid">
           <div class="swap-panel">
             <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <b class="text-white" style="font-size:19px">Sell simulation</b>
+              <b class="text-ink" style="font-size:19px">Sell simulation</b>
               <span class="pill-small">Swap · Jupiter quote</span>
             </div>
             <p class="text-sm text-muted" style="margin:6px 0 0">Simulation only — no trade is executed, no wallet needed.</p>
@@ -264,39 +264,39 @@
   </section>
 
   <section id="how" class="mt-16">
-    <h2 class="font-display text-[32px] font-extrabold tracking-[-0.02em] text-white">How it <span class="text-grad">works</span></h2>
+    <h2 class="font-display text-[32px] font-extrabold tracking-[-0.02em] text-ink">How it <span class="text-grad">works</span></h2>
     <p class="mt-2 text-body">Three steps. Every number traceable to its source.</p>
     <div class="mt-6 grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto_1fr_auto_1fr] md:items-stretch">
-      <div class="surface p-6"><div class="step-num">1</div><h3 class="mb-1 text-[15px] font-bold text-white">Paste a mint</h3>
+      <div class="surface p-6"><div class="step-num">1</div><h3 class="mb-1 text-[15px] font-bold text-ink">Paste a mint</h3>
         <p class="m-0 text-[13px] leading-relaxed text-muted">Any Solana token address — or tap a fresh pool below.</p></div>
       <div class="rotate-90 justify-self-center text-xl text-muted md:rotate-0 md:self-center">→</div>
-      <div class="surface p-6"><div class="step-num">2</div><h3 class="mb-1 text-[15px] font-bold text-white">Agent checks live</h3>
+      <div class="surface p-6"><div class="step-num">2</div><h3 class="mb-1 text-[15px] font-bold text-ink">Agent checks live</h3>
         <p class="m-0 text-[13px] leading-relaxed text-muted">CoinGecko market data, Solana RPC, RugCheck and Jupiter — in parallel.</p></div>
       <div class="rotate-90 justify-self-center text-xl text-muted md:rotate-0 md:self-center">→</div>
-      <div class="surface p-6"><div class="step-num">3</div><h3 class="mb-1 text-[15px] font-bold text-white">Verdict + evidence</h3>
+      <div class="surface p-6"><div class="step-num">3</div><h3 class="mb-1 text-[15px] font-bold text-ink">Verdict + evidence</h3>
         <p class="m-0 text-[13px] leading-relaxed text-muted">REAL, RISKY or SKIP with a score — and every check listed with its source.</p></div>
     </div>
   </section>
 
   <section id="whatChecks" class="mt-16">
-    <h2 class="font-display text-[32px] font-extrabold tracking-[-0.02em] text-white">What it <span class="text-grad">checks</span></h2>
+    <h2 class="font-display text-[32px] font-extrabold tracking-[-0.02em] text-ink">What it <span class="text-grad">checks</span></h2>
     <p class="mt-2 text-body">Eight live checks behind every verdict. Nothing is guessed.</p>
     <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="surface p-6"><div class="card-tag">Solana RPC</div><h3 class="mb-1 mt-2 text-[15px] font-bold text-white">Mint authority</h3>
+      <div class="surface p-6"><div class="card-tag">Solana RPC</div><h3 class="mb-1 mt-2 text-[15px] font-bold text-ink">Mint authority</h3>
         <p class="m-0 text-[13px] leading-relaxed text-muted">Can the dev mint more tokens out of thin air? Revoked is safe.</p></div>
-      <div class="surface p-6"><div class="card-tag">Solana RPC</div><h3 class="mb-1 mt-2 text-[15px] font-bold text-white">Freeze authority</h3>
+      <div class="surface p-6"><div class="card-tag">Solana RPC</div><h3 class="mb-1 mt-2 text-[15px] font-bold text-ink">Freeze authority</h3>
         <p class="m-0 text-[13px] leading-relaxed text-muted">Can anyone freeze your tokens? Revoked means no one can.</p></div>
-      <div class="surface p-6"><div class="card-tag">CoinGecko API</div><h3 class="mb-1 mt-2 text-[15px] font-bold text-white">Top holders</h3>
+      <div class="surface p-6"><div class="card-tag">CoinGecko API</div><h3 class="mb-1 mt-2 text-[15px] font-bold text-ink">Top holders</h3>
         <p class="m-0 text-[13px] leading-relaxed text-muted">How much of the supply the top 10 wallets control — and who they are.</p></div>
-      <div class="surface p-6"><div class="card-tag">CoinGecko API</div><h3 class="mb-1 mt-2 text-[15px] font-bold text-white">Liquidity</h3>
+      <div class="surface p-6"><div class="card-tag">CoinGecko API</div><h3 class="mb-1 mt-2 text-[15px] font-bold text-ink">Liquidity</h3>
         <p class="m-0 text-[13px] leading-relaxed text-muted">Real pool depth and 24h volume — can you actually sell?</p></div>
-      <div class="surface p-6"><div class="card-tag">RugCheck</div><h3 class="mb-1 mt-2 text-[15px] font-bold text-white">LP lock</h3>
+      <div class="surface p-6"><div class="card-tag">RugCheck</div><h3 class="mb-1 mt-2 text-[15px] font-bold text-ink">LP lock</h3>
         <p class="m-0 text-[13px] leading-relaxed text-muted">How much liquidity is locked, and by how many lockers.</p></div>
-      <div class="surface p-6"><div class="card-tag">Jupiter</div><h3 class="mb-1 mt-2 text-[15px] font-bold text-white">Sell simulation</h3>
+      <div class="surface p-6"><div class="card-tag">Jupiter</div><h3 class="mb-1 mt-2 text-[15px] font-bold text-ink">Sell simulation</h3>
         <p class="m-0 text-[13px] leading-relaxed text-muted">A real $1 sell quote — if no route exists, the token may be unsellable.</p></div>
-      <div class="surface p-6"><div class="card-tag">RugCheck</div><h3 class="mb-1 mt-2 text-[15px] font-bold text-white">Creator wallet</h3>
+      <div class="surface p-6"><div class="card-tag">RugCheck</div><h3 class="mb-1 mt-2 text-[15px] font-bold text-ink">Creator wallet</h3>
         <p class="m-0 text-[13px] leading-relaxed text-muted">Who launched it, and how much of the supply they still hold.</p></div>
-      <div class="surface p-6"><div class="card-tag">RugCheck</div><h3 class="mb-1 mt-2 text-[15px] font-bold text-white">Insider network</h3>
+      <div class="surface p-6"><div class="card-tag">RugCheck</div><h3 class="mb-1 mt-2 text-[15px] font-bold text-ink">Insider network</h3>
         <p class="m-0 text-[13px] leading-relaxed text-muted">Linked wallets moving together — how much supply they control.</p></div>
     </div>
   </section>
@@ -314,7 +314,7 @@
   </footer>
 
   <section id="methodology" class="mt-16">
-    <h2 class="font-display text-[32px] font-extrabold tracking-[-0.02em] text-white">How the score is <span class="text-grad">calculated</span></h2>
+    <h2 class="font-display text-[32px] font-extrabold tracking-[-0.02em] text-ink">How the score is <span class="text-grad">calculated</span></h2>
     <p class="mt-2 text-body">Every verdict starts at 100. Each failed check subtracts a fixed penalty — the same numbers shown in “Where the score went” after a check. Nothing is guessed: a check with no data subtracts nothing and says so.</p>
     <ol class="method-list">
       <li><b>Fetch live data.</b> CoinGecko market data, Solana RPC on-chain state, RugCheck report and a Jupiter sell quote, in parallel.</li>
@@ -365,41 +365,67 @@ function sparkline(points) {
     return x.toFixed(1) + ',' + y.toFixed(1);
   }).join(' ');
   const up = vals[vals.length - 1] >= vals[0];
-  const col = up ? '#a3e635' : '#f43f5e';
+  const col = up ? '#008f83' : '#f43f5e';
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="90" role="img" ` +
     `aria-label="24h price chart"><polyline points="${xy}" fill="none" ` +
     `stroke="${col}" stroke-width="2"/></svg>`;
 }
 
-function bubbleChart(holders) {
-  // Top-10 holders as circles sized by share (sqrt scale), packed in
-  // rows. Insider-linked wallets get a red ring. No cluster analysis
-  // is claimed — this visualises the same top-10 list, nothing more.
-  const items = holders.filter(h => h.pct != null).slice(0, 10);
-  if (!items.length) return '';
-  const W = 640, GAP = 10;
-  const maxPct = Math.max(...items.map(h => h.pct));
-  let x = 0, y = 0, rowH = 0;
-  const parts = [];
-  for (const h of items) {
-    const r = Math.round(16 + Math.sqrt(h.pct) * 9);
-    if (x + r * 2 > W && x > 0) { x = 0; y += rowH + GAP; rowH = 0; }
-    const cx = x + r, cy = y + r;
-    const op = (0.65 + 0.35 * (h.pct / maxPct)).toFixed(2);
-    const stroke = h.insider ? ' stroke="#f43f5e" stroke-width="3"' : '';
-    const label = h.pct.toFixed(2) + '%';
-    const who = esc((h.label ? h.label + ' · ' : '') + (h.address || ''));
-    parts.push(`<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#8b46ff" ` +
-      `fill-opacity="${op}"${stroke}/>` +
-      `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" ` +
-      `fill="#ffffff">${label}</text>` +
-      `<title>${who} — ${label}${h.insider ? ' · insider-linked' : ''}</title></g>`);
-    x += r * 2 + GAP;
-    rowH = Math.max(rowH, r * 2);
+function holderWave(holders) {
+  // Model GELOMBANG (opsi W): top holders sorted largest -> smallest as
+  // coloured points along a blue wave — filled blue area under a bright
+  // cyan-teal line. Point size + % label from the real holder share;
+  // clicking a point/label opens the wallet on Solscan. Fewer than 2
+  // holders with a share = honest note, no invented wave.
+  const items = holders.filter(h => h.pct != null)
+    .slice().sort((a, b) => b.pct - a.pct).slice(0, 10);
+  if (items.length < 2) {
+    return '<p class="cd-blurb">Holder wave needs at least 2 holders with a reported share — not available for this token.</p>';
   }
-  const H = y + rowH;
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" ` +
-    `style="max-width:560px;height:auto;display:block" aria-label="Top holder bubbles">${parts.join('')}</svg>`;
+  const W = 720, H = 250, PL = 44, PR = 44, PT = 42, PB = 46;
+  const maxPct = Math.max(...items.map(h => h.pct)) || 1;
+  const cols = ['#0077b6', '#00a99d', '#00b4d8', '#4361ee', '#0096c7',
+    '#06d6a0', '#118ab2', '#3a86ff', '#00c7b7', '#023e8a'];
+  const pts = items.map((h, i) => {
+    const x = PL + (i / (items.length - 1)) * (W - PL - PR);
+    const y = PT + (1 - Math.sqrt(h.pct / maxPct)) * (H - PT - PB);
+    const r = 7 + Math.sqrt(h.pct / maxPct) * 11;
+    return { h, x, y, r, col: cols[i % cols.length] };
+  });
+  // Smooth wave through the points (Catmull-Rom -> cubic Bezier).
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i],
+      p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  const area = d + ` L ${pts[pts.length - 1].x.toFixed(1)} ${H - 18} L ${pts[0].x.toFixed(1)} ${H - 18} Z`;
+  const parts = [
+    `<defs><linearGradient id="holderWaveFill" x1="0" y1="0" x2="0" y2="1">` +
+    '<stop offset="0%" stop-color="#00b4d8" stop-opacity="0.45"/>' +
+    '<stop offset="100%" stop-color="#0077b6" stop-opacity="0.08"/></linearGradient></defs>',
+    `<path d="${area}" fill="url(#holderWaveFill)"/>`,
+    `<path d="${d}" fill="none" stroke="#00a99d" stroke-width="3.5" stroke-linecap="round"/>`,
+  ];
+  pts.forEach((pt, i) => {
+    const label = pt.h.pct.toFixed(2) + '%';
+    const who = esc((pt.h.label ? pt.h.label + ' · ' : '') + (pt.h.address || ''));
+    const above = i % 2 === 0;
+    const ly = above ? pt.y - pt.r - 10 : pt.y + pt.r + 20;
+    const ring = pt.h.insider ? ' stroke="#e11d48" stroke-width="3"' : ' stroke="#ffffff" stroke-width="2.5"';
+    const inner =
+      `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${pt.r.toFixed(1)}" fill="${pt.col}"${ring}/>` +
+      `<text x="${pt.x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="#14202b">${label}</text>` +
+      `<text x="${pt.x.toFixed(1)}" y="${H - 2}" text-anchor="middle" font-size="11" fill="#64748b">#${i + 1}</text>` +
+      `<title>${who} — ${label}${pt.h.insider ? ' · insider-linked' : ''}</title>`;
+    parts.push(pt.h.address
+      ? `<a href="https://solscan.io/account/${esc(pt.h.address)}" target="_blank" rel="noopener">${inner}</a>`
+      : `<g>${inner}</g>`);
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" ` +
+    `style="max-width:760px;height:auto;display:block" aria-label="Top holder wave">${parts.join('')}</svg>`;
 }
 
 // ---- "Why this verdict" — plain-English reasons under the verdict card ----
@@ -429,7 +455,7 @@ const PENALTY_CATS = [
   ['Authority', ['Mint authority', 'Freeze authority', 'On-chain checks'], '#fb7185'],
   ['Holders', ['Top-10 holders', 'Top-10 holders (CoinGecko)', 'Creator holding', 'Insider network'], '#f59e0b'],
   ['Liquidity', ['Top pool liquidity', 'Market cap', 'Volume 24h'], '#38bdf8'],
-  ['LP lock', ['LP lock'], '#a78bfa'],
+  ['LP lock', ['LP lock'], '#0284c7'],
   ['Sell', ['Sell simulation'], '#f472b6'],
 ];
 const HEAT_CATS = [
@@ -442,7 +468,7 @@ function renderScoreInsights(data) {
   const el = document.getElementById('scoreInsights');
   if (!el) return;
   if (!data) {
-    el.innerHTML = '<b class="text-white">Where the score went</b>' +
+    el.innerHTML = '<b class="text-ink">Where the score went</b>' +
       '<p class="cd-blurb">Check a token to see the penalty breakdown and category heatmap.</p>';
     return;
   }
@@ -459,7 +485,7 @@ function renderScoreInsights(data) {
   const seg = (w, color, title) => w > 0
     ? `<span class="stack-seg" style="width:${(w / total * 100).toFixed(1)}%;background:${color}" title="${esc(title)}"></span>` : '';
   const bar = '<div class="stack-bar">' +
-    seg(kept, '#9dff3a', 'Kept: ' + data.score + '/100') +
+    seg(kept, '#008f83', 'Kept: ' + data.score + '/100') +
     cats.map(c => seg(c.pts, c.color, c.name + ': −' + c.pts)).join('') + '</div>';
   const legend = cats.length
     ? cats.map(c => `<span class="stack-legend"><i style="background:${c.color}"></i>${c.name} −${c.pts}` +
@@ -475,10 +501,10 @@ function renderScoreInsights(data) {
   }).join('');
   el.innerHTML =
     '<div class="insights-grid"><div>' +
-    '<b class="text-white">Where the score went</b>' +
+    '<b class="text-ink">Where the score went</b>' +
     `<span class="text-sm text-muted"> ${data.score}/100 kept · −${lost} in penalties</span>` +
     bar + '<div class="stack-legends">' + legend + '</div></div>' +
-    '<div><b class="text-white">Check heatmap</b>' + heat +
+    '<div><b class="text-ink">Check heatmap</b>' + heat +
     '<div class="heat-legend"><span class="heat-cell ok"></span> ok ' +
     '<span class="heat-cell warn"></span> warn ' +
     '<span class="heat-cell bad"></span> bad ' +
@@ -742,7 +768,8 @@ function holdersDetail(row) {
     ['Top 3', holders.length ? sum(3).toFixed(2) + '%' : '—'],
     ['Everyone else', holders.length ? Math.max(0, 100 - total).toFixed(2) + '%' : '—'],
   ]) + (holders.length
-    ? `<div class="cd-holders"><h4>Concentration</h4>${bars}` +
+    ? `<div class="cd-holders"><h4>Holder wave</h4><p class="cd-blurb">Largest to smallest · point size = share of supply · click a point for Solscan. Table below.</p>${holderWave(holders)}</div>` +
+      `<div class="cd-holders"><h4>Concentration</h4>${bars}` +
       '<p class="cd-blurb">Bar length is proportional to share of supply (capped at 50%). Labels come from CoinGecko / RugCheck known accounts; insider tags from the RugCheck graph. Full table below.</p></div>'
     : '<p class="cd-blurb">Top holder list unavailable for this token.</p>') +
     penaltyNote(row);
@@ -768,7 +795,7 @@ function priceDetail(row) {
          max === min ? H / 2 : PAD + (1 - (v - min) / (max - min)) * (H - 2 * PAD)])
         .filter(Boolean);
       const up = vals[vals.length - 1] >= vals[0];
-      const col = up ? '#9dff3a' : '#fb7185';
+      const col = up ? '#008f83' : '#fb7185';
       trend = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" role="img" aria-label="Price trend from real change windows" style="display:block;width:100%;height:110px">` +
         `<polyline points="${xy.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px ${col})"/></svg>`;
     }
@@ -918,7 +945,7 @@ function insiderDetail(row) {
           solscanLink(h.address) + ' · ' + (h.pct == null ? '—' : h.pct.toFixed(2) + '%')])) + '</div>'
       : '') +
     (lastHolders.length
-      ? `<div class="cd-holders"><h4>Holder bubbles</h4><p class="cd-blurb">Circle size = share of supply · red ring = insider-linked wallet (RugCheck)</p><div class="mt-2">${bubbleChart(lastHolders)}</div></div>`
+      ? `<div class="cd-holders"><h4>Holder wave</h4><p class="cd-blurb">Point size = share of supply, largest to smallest · red ring = insider-linked wallet (RugCheck) · click a point for Solscan</p><div class="mt-2">${holderWave(lastHolders)}</div></div>`
       : '') +
     '<p class="cd-blurb">Insider network over 20% of supply costs 10 points; 5% or more costs 5.</p>' +
     penaltyNote(row);
@@ -1064,7 +1091,7 @@ function sparklineHtml(p) {
       p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
   }
   const up = vals[vals.length - 1] >= vals[0];
-  const color = up ? '#9dff3a' : '#fb7185';
+  const color = up ? '#008f83' : '#fb7185';
   const last = xy[xy.length - 1];
   return `<svg class="sparkline" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">` +
     `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" ` +
@@ -1424,8 +1451,8 @@ document.getElementById('marqueeTrack').addEventListener('click', (e) => {
   const scoreEl = document.getElementById('demoScore');
   const spark = document.getElementById('demoSparkPath');
   const examples = [
-    { mint: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263', sym: 'BONK', verdict: 'REAL', score: 100, color: '#9dff3a' },
-    { mint: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN', sym: 'JUP', verdict: 'REAL', score: 95, color: '#9dff3a' },
+    { mint: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263', sym: 'BONK', verdict: 'REAL', score: 100, color: '#008f83' },
+    { mint: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN', sym: 'JUP', verdict: 'REAL', score: 95, color: '#008f83' },
     { mint: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', sym: 'USDC', verdict: 'SKIP', score: 35, color: '#f43f5e' },
   ];
   const sparkLen = spark.getTotalLength();
@@ -1581,10 +1608,10 @@ function renderRawData(raw) {
   rows.push(['Mint address', addr(lastMint)]);
   rows.push(['Mint authority', raw.mint_authority == null
     ? (raw.onchain_available === false ? ocUnav
-      : '<b style="color:#a3e635">Revoked</b>') : addr(raw.mint_authority)]);
+      : '<b style="color:#008f83">Revoked</b>') : addr(raw.mint_authority)]);
   rows.push(['Freeze authority', raw.freeze_authority == null
     ? (raw.onchain_available === false ? ocUnav
-      : '<b style="color:#a3e635">Revoked</b>') : addr(raw.freeze_authority)]);
+      : '<b style="color:#008f83">Revoked</b>') : addr(raw.freeze_authority)]);
   const human = humanSupply(raw.supply, raw.decimals);
   rows.push(['Supply', human == null
     ? (raw.onchain_available === false ? ocUnav : unav)
@@ -1784,7 +1811,7 @@ function renderSellSim(q) {
     ' → ' + esc(routeTxt) +
     (hops.length ? ' (' + esc(hops.join(' → ')) + ')' : '') + '.</p>' +
     '<p class="cd-blurb">Price impact: <b style="color:' +
-    (impactWarn ? '#f43f5e' : '#a3e635') + '">' + impactTxt + '</b>' +
+    (impactWarn ? '#f43f5e' : '#008f83') + '">' + impactTxt + '</b>' +
     (impactWarn
       ? ' — high impact: selling this much moves the price a lot.'
       : '') +
@@ -2178,13 +2205,13 @@ if (MINT_RE.test(urlMint)) {
         var y = yBase - total * scale;
         var peak = Math.max(0, (total - 26) / 34); // 0..1 near the violet peak
         if (peak > 0.02) {
-          ctx.fillStyle = 'rgba(139,70,255,' + (0.35 + 0.6 * peak).toFixed(2) + ')';
+          ctx.fillStyle = 'rgba(0,150,199,' + (0.35 + 0.6 * peak).toFixed(2) + ')';
           ctx.beginPath();
           ctx.arc(x, y, rad * (1 + 0.9 * peak), 0, Math.PI * 2);
           ctx.fill();
         } else {
           var a = 0.07 + 0.13 * tr + 0.08 * Math.min(1, total / 30);
-          ctx.fillStyle = 'rgba(185,182,204,' + a.toFixed(2) + ')';
+          ctx.fillStyle = 'rgba(100,116,139,' + a.toFixed(2) + ')';
           ctx.beginPath();
           ctx.arc(x, y, rad, 0, Math.PI * 2);
           ctx.fill();
@@ -2208,7 +2235,7 @@ if (MINT_RE.test(urlMint)) {
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
   var W = 0, H = 0;
   var ctx = cv.getContext('2d');
-  var COLORS = ['#8b46ff', '#b79cff', '#9dff3a', '#6d4bd8'];
+  var COLORS = ['#0096c7', '#0369a1', '#008f83', '#00a9ce'];
   var COUNT = 70;
   var parts = [];
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
