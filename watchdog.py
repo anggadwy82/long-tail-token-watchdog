@@ -1128,6 +1128,7 @@ def check_token(mint, api_key, api_base, rpc_urls):
         "name": market.get("name"),
         "symbol": market.get("symbol"),
         "image_url": market.get("image_url"),
+        "price_usd": market.get("price_usd"),
         "top_pool": market.get("top_pool"),
         "top10_holder_pct": (
             onchain.get("top10_holder_pct")

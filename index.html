@@ -198,30 +198,43 @@
       </div>
 
       <div id="sellSimWrap" class="surface mt-4 p-4" style="display:none">
-        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <b class="text-white">Sell Simulation</b>
-          <span class="text-sm text-muted">Real Jupiter quote — simulation only, no trade is executed, no wallet needed.</span>
+        <div class="swap-grid">
+          <div class="swap-panel">
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <b class="text-white" style="font-size:19px">Sell simulation</b>
+              <span class="pill-small">Swap · Jupiter quote</span>
+            </div>
+            <p class="text-sm text-muted" style="margin:6px 0 0">Simulation only — no trade is executed, no wallet needed.</p>
+            <div class="amount-box">
+              <div class="amount-top"><span>You sell</span>
+                <span class="token-pill" id="sellTokenPill"><span id="sellSymbol">Token</span></span>
+              </div>
+              <div class="amount-bottom">
+                <input id="sellAmount" type="text" inputmode="decimal" value="10000" aria-label="Amount to sell">
+                <span class="amount-usd" id="sellAmountUsd">—</span>
+              </div>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center gap-2">
+              <button type="button" class="chip" data-amt="1000">1K</button>
+              <button type="button" class="chip" data-amt="10000">10K</button>
+              <button type="button" class="chip" data-amt="100000">100K</button>
+              <button type="button" class="chip" data-amt="1000000">1M</button>
+              <button type="button" class="chip" id="sellPctBtn" title="1% of total supply">1% supply</button>
+            </div>
+            <label class="swap-label" for="sellOutSelect">You receive</label>
+            <select id="sellOutSelect" class="swap-select" aria-label="Receive token">
+              <option value="SOL" selected>SOL — Solana</option>
+              <option value="USDC">USDC — USD Coin</option>
+            </select>
+            <div class="swap-label-row"><span>Slippage</span><b id="sellSlipVal">1%</b></div>
+            <input id="sellSlip" type="range" min="0.1" max="5" step="0.1" value="1"
+                   class="slip-slider" aria-label="Slippage percent">
+            <div class="slip-labels"><span>0.1%</span><span>1%</span><span>5%</span></div>
+            <button id="sellSimBtn" type="button" class="swap-cta">Simulate sell</button>
+            <div id="sellSimOut" class="mt-3"></div>
+          </div>
+          <aside class="token-info" id="tokenInfo" aria-label="Token information"></aside>
         </div>
-        <div class="mt-3 flex flex-wrap items-center gap-2">
-          <input id="sellAmount" type="text" inputmode="decimal" value="10000" aria-label="Amount to sell"
-                 style="max-width:170px;padding:9px 12px;border:1px solid #2a2658;border-radius:10px;background:#0d1029;color:#f4f4fa;font-size:14px;font-family:var(--font-mono)">
-          <span id="sellSymbol" class="text-sm text-muted"></span>
-          <button type="button" class="chip" data-amt="1000">1K</button>
-          <button type="button" class="chip" data-amt="10000">10K</button>
-          <button type="button" class="chip" data-amt="100000">100K</button>
-          <button type="button" class="chip" data-amt="1000000">1M</button>
-          <button type="button" class="chip" id="sellPctBtn" title="1% of total supply">1% supply</button>
-          <span role="group" aria-label="Receive token">
-            <button type="button" class="check-pill active" data-out="SOL">SOL</button>
-            <button type="button" class="check-pill" data-out="USDC">USDC</button>
-          </span>
-          <label class="text-sm text-muted">Slippage
-            <input id="sellSlip" type="text" inputmode="decimal" value="1" aria-label="Slippage percent"
-                   style="width:64px;padding:9px 10px;border:1px solid #2a2658;border-radius:10px;background:#0d1029;color:#f4f4fa;font-size:14px;font-family:var(--font-mono)"> %
-          </label>
-          <button id="sellSimBtn" type="button" class="btn-primary">Simulate sell →</button>
-        </div>
-        <div id="sellSimOut" class="mt-3"></div>
       </div>
     </div>
   </div>
@@ -418,9 +431,10 @@ function renderScoreInsights(data) {
     items: checks.filter(c => labels.includes(c.label) && (c.penalty || 0) > 0),
   })).filter(c => c.pts > 0);
   const lost = cats.reduce((a, c) => a + c.pts, 0);
-  const kept = Math.max(0, 100 - lost);
+  const kept = data.score;
+  const total = Math.max(1, kept + lost);
   const seg = (w, color, title) => w > 0
-    ? `<span class="stack-seg" style="width:${w}%;background:${color}" title="${esc(title)}"></span>` : '';
+    ? `<span class="stack-seg" style="width:${(w / total * 100).toFixed(1)}%;background:${color}" title="${esc(title)}"></span>` : '';
   const bar = '<div class="stack-bar">' +
     seg(kept, '#9dff3a', 'Kept: ' + data.score + '/100') +
     cats.map(c => seg(c.pts, c.color, c.name + ': −' + c.pts)).join('') + '</div>';
@@ -1284,6 +1298,56 @@ function sellHopSymbol(addr) {
   return truncAddr(addr);
 }
 
+
+// Token info card beside the swap panel: everything the check knows,
+// honest dash where a source did not answer.
+function renderTokenInfo(data) {
+  const el = document.getElementById('tokenInfo');
+  if (!el || !data) return;
+  const checks = data.checks || [];
+  const find = (...labels) => checks.find(c => labels.includes(c.label));
+  const val = (...labels) => { const c = find(...labels); return c ? c.value : '—'; };
+  const raw = data.raw || {};
+  const chg = data.chart ? data.chart.change_24h_pct : null;
+  const chgHtml = chg == null ? ''
+    : ` <span class="${chg >= 0 ? 'up' : 'down'}">${chg >= 0 ? '▲' : '▼'} ${Math.abs(chg).toFixed(2)}% 24h</span>`;
+  const poolAge = data.top_pool ? ageLabel(data.top_pool.pool_created_at) : '—';
+  const rows = [
+    ['Verdict', data.verdict + ' · ' + data.score + '/100'],
+    ['Price', val('Price (USD)')],
+    ['Liquidity', val('Top pool liquidity')],
+    ['Market cap', val('Market cap')],
+    ['Volume 24h', val('Volume 24h')],
+    ['Top-10 holders', val('Top-10 holders', 'Top-10 holders (CoinGecko)')],
+    ['Mint authority', val('Mint authority')],
+    ['Freeze authority', val('Freeze authority')],
+    ['LP lock', val('LP lock')],
+    ['Creator holding', val('Creator holding')],
+    ['Insider network', val('Insider network')],
+    ['Pool age', poolAge],
+    ['Mint', truncAddr(data.mint)],
+  ];
+  const logo = data.image_url
+    ? `<img class="token-info-logo" src="${esc(data.image_url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`
+    : `<span class="token-info-logo fallback">${esc(((data.symbol || '?')[0] || '?').toUpperCase())}</span>`;
+  el.innerHTML =
+    `<div class="token-info-head">${logo}<div><b>${esc(data.symbol || 'Unknown token')}</b>` +
+    `<span>${esc(data.name || '')}</span></div></div>` +
+    `<div class="token-info-price">${esc(val('Price (USD)'))}${chgHtml}</div>` +
+    rows.map(([k, v]) =>
+      `<div class="token-info-row"><span>${k}</span><b>${esc(String(v))}</b></div>`).join('');
+}
+function updateSellAmountUsd() {
+  const el = document.getElementById('sellAmountUsd');
+  if (!el) return;
+  const amt = parseFloat(sellAmountEl.value.replace(/[,_\s]/g, ''));
+  const price = lastSellCtx ? lastSellCtx.priceUsd : null;
+  el.textContent = (Number.isFinite(amt) && price != null)
+    ? '≈ $' + (amt * price).toLocaleString('en-US',
+        { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    : '—';
+}
+
 function renderSellSim(q) {
   if (!q) { sellSimOut.innerHTML = ''; return; }
   if (!q.available) {
@@ -1318,6 +1382,16 @@ function renderSellSim(q) {
       : '') +
     ' · Minimum received after ' + (q.slippage_bps / 100) +
     '% slippage: <b>' + esc(minTxt) + '</b>.</p>' +
+    ((q.route && q.route.length)
+      ? '<div class="route-rows">' + q.route.map(leg =>
+          '<div class="route-row"><span class="route-radio"></span>' +
+          '<b>' + esc(leg.label || 'Jupiter') + '</b>' +
+          '<span class="flat">' + esc(sellHopSymbol(leg.input_mint)) +
+          ' → ' + esc(sellHopSymbol(leg.output_mint)) + '</span>' +
+          (leg.percent != null
+            ? '<span class="route-pct">' + leg.percent + '%</span>' : '') +
+          '</div>').join('') + '</div>'
+      : '') +
     '<p class="cd-blurb">Simulation only — no trade is executed, ' +
     'no wallet is connected.</p>';
 }
@@ -1365,11 +1439,20 @@ function scheduleSellSim() {
 }
 
 sellSimBtn.addEventListener('click', runSellSim);
-sellAmountEl.addEventListener('input', scheduleSellSim);
-sellSlipEl.addEventListener('input', scheduleSellSim);
+sellAmountEl.addEventListener('input', () => { updateSellAmountUsd(); scheduleSellSim(); });
+sellSlipEl.addEventListener('input', () => {
+  document.getElementById('sellSlipVal').textContent =
+    parseFloat(sellSlipEl.value).toFixed(1).replace(/\.0$/, '') + '%';
+  scheduleSellSim();
+});
+document.getElementById('sellOutSelect').addEventListener('change', (e) => {
+  sellOut = e.target.value;
+  runSellSim();
+});
 sellSimWrap.querySelectorAll('.chip[data-amt]').forEach(b =>
   b.addEventListener('click', () => {
     sellAmountEl.value = b.dataset.amt;
+    updateSellAmountUsd();
     runSellSim();
   }));
 document.getElementById('sellPctBtn').addEventListener('click', () => {
@@ -1387,6 +1470,7 @@ document.getElementById('sellPctBtn').addEventListener('click', () => {
     const human = humanSupply(onePctRaw, lastSellCtx.decimals);
     if (human == null) throw new Error('bad supply');
     sellAmountEl.value = human.replace(/,/g, '');
+    updateSellAmountUsd();
     runSellSim();
   } catch (e) {
     sellSimOut.innerHTML =
@@ -1394,13 +1478,6 @@ document.getElementById('sellPctBtn').addEventListener('click', () => {
       'enter an amount manually.</p>';
   }
 });
-sellSimWrap.querySelectorAll('button[data-out]').forEach(b =>
-  b.addEventListener('click', () => {
-    sellOut = b.dataset.out;
-    sellSimWrap.querySelectorAll('button[data-out]').forEach(x =>
-      x.classList.toggle('active', x === b));
-    runSellSim();
-  }));
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -1494,8 +1571,11 @@ form.addEventListener('submit', async (e) => {
     // so the panel is never empty after a check.
     lastSellCtx = { mint: data.mint, symbol: sym,
       decimals: data.raw ? data.raw.decimals : null,
-      supply: data.raw ? data.raw.supply : null };
-    sellSymbolEl.textContent = sym ? sym : '';
+      supply: data.raw ? data.raw.supply : null,
+      priceUsd: data.raw ? data.raw.price_usd : null };
+    sellSymbolEl.textContent = sym || 'Token';
+    renderTokenInfo(data);
+    updateSellAmountUsd();
     sellSimWrap.style.display = 'block';
     runSellSim();
     setChecksData(data.checks || []);
