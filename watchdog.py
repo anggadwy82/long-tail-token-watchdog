@@ -269,6 +269,10 @@ def fetch_market(mint, api_key, api_base):
                 "rank": h.get("rank"),
                 "address": h.get("address"),
                 "label": h.get("label"),
+                # Human-readable token amount as returned by CoinGecko
+                # (NOT raw base units — the RPC rows carry raw units
+                # instead; the UI formats each source accordingly).
+                "amount": h.get("amount"),
                 "pct": _f(h.get("percentage")),
                 "value_usd": _f(h.get("value")),
             })
@@ -316,15 +320,38 @@ def fetch_onchain(mint, rpc_urls):
         return out
 
     # Holder concentration from the chain itself (keyless fallback).
+    # NOTE (5 Dec 2026, verified live): publicnode BLOCKS
+    # getTokenLargestAccounts/getTokenSupply on its free tier
+    # ("Indexed requests require a personal token"), and mainnet-beta
+    # 429s the call persistently from both this VM's and Cloudflare's
+    # egress — so top_holders_rpc is often unavailable and the UI falls
+    # back to the CoinGecko top_holders rows (same check, labelled
+    # with their source). The rows below are still attempted first on
+    # every check: if an endpoint ever answers, RPC data wins.
+    out["top_holders_rpc"] = {"available": False, "holders": [],
+                              "top10_pct": None, "error": None}
     try:
         val = _rpc_first("getTokenLargestAccounts", [mint], rpc_urls)
         accounts = (val or {}).get("value") or []
         supply = float(out["supply"]) if out["supply"] else 0
         if accounts and supply > 0:
+            rows = []
+            for a in accounts[:10]:
+                amt = float(a.get("amount", 0))
+                rows.append({"address": a.get("address"),
+                             # Raw base units; the UI formats them with
+                             # the mint decimals (humanSupply, BigInt).
+                             "amount": a.get("amount"),
+                             "pct": round(amt / supply * 100, 2)})
+            out["top_holders_rpc"] = {
+                "available": True, "holders": rows,
+                "top10_pct": round(sum(r["pct"] for r in rows), 2),
+                "error": None}
             top10 = sum(float(a.get("amount", 0)) for a in accounts[:10])
             out["top10_holder_pct"] = round(top10 / supply * 100, 2)
-    except Exception:  # noqa: BLE001 - holder share is optional
-        pass
+    except Exception as e:  # noqa: BLE001 - holder share is optional
+        out["top_holders_rpc"] = {"available": False, "holders": [],
+                                  "top10_pct": None, "error": str(e)}
     return out
 
 # ---------------------------------------------------------------- extras
@@ -339,6 +366,135 @@ BROWSER_UA = {
     "Accept": "application/json",
 }
 WSOL_MINT = "So11111111111111111111111111111111111111112"
+USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+# Output-token decimals, for exact base-unit <-> human conversion.
+# SOL is 9 (lamports), USDC is 6. Never floats for on-chain amounts.
+OUTPUT_DECIMALS = {WSOL_MINT: 9, USDC_MINT: 6}
+
+
+def _human_to_base_units(amount_str, decimals):
+    """Exact human amount -> base units (int). Decimal arithmetic only —
+    never float, so 0.1 BONK with 5 decimals is exactly 10000 units."""
+    from decimal import Decimal, InvalidOperation
+    try:
+        amt = Decimal(str(amount_str).strip())
+    except (InvalidOperation, ValueError, AttributeError):
+        return None
+    if amt <= 0 or amt > Decimal("1000000000000000"):
+        return None
+    scaled = amt * (Decimal(10) ** int(decimals))
+    if scaled != scaled.to_integral_value():
+        # More fractional digits than the token has decimals — truncate,
+        # never round up (a sell must never exceed the typed amount).
+        scaled = scaled.to_integral_value(rounding="ROUND_DOWN")
+    return int(scaled)
+
+
+def _base_units_to_human(raw, decimals):
+    """Exact base units (int/str) -> human decimal string, trailing
+    zeros trimmed. No floats."""
+    try:
+        s = str(int(raw))
+    except (TypeError, ValueError):
+        return None
+    if decimals == 0:
+        return s
+    s = s.rjust(decimals + 1, "0")
+    whole, frac = s[:-decimals], s[-decimals:].rstrip("0")
+    return whole + "." + frac if frac else whole
+
+
+def fetch_quote(mint, amount_human, output_mint, slippage_bps, rpc_urls):
+    """Interactive sell simulation: a REAL Jupiter quote for an
+    arbitrary sell size. Read-only — no swap is built, signed or sent.
+    Uses api.jup.ag (Swap API v1): quote-api.jup.ag is unreachable
+    from this VM (verified 3 Dec 2026 and again 5 Dec, HTTP 000),
+    while api.jup.ag answers 200 with the same quote shape.
+    Returns a dict with available/error; never raises, never invents
+    a quote — no route / network failure is reported as such."""
+    out = {"available": False, "error": None, "mint": mint,
+           "input_amount": None, "input_amount_raw": None,
+           "output_mint": output_mint, "output_amount": None,
+           "output_amount_raw": None, "min_received": None,
+           "min_received_raw": None, "price_impact_pct": None,
+           "slippage_bps": slippage_bps, "route": [],
+           "route_labels": []}
+    if output_mint not in OUTPUT_DECIMALS:
+        out["error"] = "Output token must be SOL or USDC."
+        return out
+    try:
+        slippage_bps = int(slippage_bps)
+    except (TypeError, ValueError):
+        slippage_bps = 100
+    slippage_bps = max(1, min(5000, slippage_bps))
+    out["slippage_bps"] = slippage_bps
+    # Decimals come from the chain itself (one RPC call). Without them
+    # the amount cannot be converted exactly — report unavailable.
+    try:
+        val = _rpc_first("getAccountInfo",
+                         [mint, {"encoding": "jsonParsed"}], rpc_urls)
+        acct = (val or {}).get("value")
+        if not acct:
+            out["error"] = "Mint account not found on Solana mainnet."
+            return out
+        decimals = acct["data"]["parsed"]["info"].get("decimals")
+    except Exception as e:  # noqa: BLE001
+        out["error"] = f"Solana RPC did not answer ({e}) — decimals unknown."
+        return out
+    if decimals is None:
+        out["error"] = "Token decimals unknown."
+        return out
+    amount_raw = _human_to_base_units(amount_human, decimals)
+    if amount_raw is None or amount_raw <= 0:
+        out["error"] = ("Invalid sell amount — enter a positive number "
+                        "(at most the token's decimals of precision).")
+        return out
+    out["input_amount"] = str(amount_human).strip()
+    out["input_amount_raw"] = str(amount_raw)
+    url = (f"https://api.jup.ag/swap/v1/quote?inputMint={mint}"
+           f"&outputMint={output_mint}&amount={amount_raw}"
+           f"&slippageBps={slippage_bps}")
+    try:
+        _, d = _http_json(url, dict(BROWSER_UA), timeout=15)
+    except urllib.error.HTTPError as e:
+        try:
+            body = e.read().decode("utf-8", "replace")
+        except Exception:  # noqa: BLE001
+            body = ""
+        if "route" in body.lower():
+            out["error"] = "no-route"
+        else:
+            out["error"] = f"Jupiter quote HTTP {e.code}"
+        return out
+    except Exception as e:  # noqa: BLE001
+        out["error"] = f"Jupiter quote failed: {e}"
+        return out
+    if d.get("outAmount") is None:
+        out["error"] = "no-route"
+        return out
+    out_decimals = OUTPUT_DECIMALS[output_mint]
+    out["output_amount_raw"] = str(d["outAmount"])
+    out["output_amount"] = _base_units_to_human(d["outAmount"],
+                                                out_decimals)
+    if d.get("otherAmountThreshold") is not None:
+        out["min_received_raw"] = str(d["otherAmountThreshold"])
+        out["min_received"] = _base_units_to_human(
+            d["otherAmountThreshold"], out_decimals)
+    out["price_impact_pct"] = _f(d.get("priceImpactPct"))
+    legs = []
+    labels = []
+    for leg in (d.get("routePlan") or []):
+        info = leg.get("swapInfo") or {}
+        legs.append({"label": info.get("label"),
+                     "input_mint": info.get("inputMint"),
+                     "output_mint": info.get("outputMint"),
+                     "percent": leg.get("percent")})
+        if info.get("label") and info["label"] not in labels:
+            labels.append(info["label"])
+    out["route"] = legs
+    out["route_labels"] = labels
+    out["available"] = True
+    return out
 
 
 def fetch_chart(coin_id, api_key, api_base):
@@ -944,6 +1100,10 @@ def check_token(mint, api_key, api_base, rpc_urls):
         "market_available": bool(market.get("available")),
         "onchain_available": bool(onchain.get("available")),
         "top_holders": holders,
+        # RPC-sourced holder rows (getTokenLargestAccounts +
+        # getTokenSupply). Often unavailable — see fetch_onchain note;
+        # the UI falls back to top_holders (CoinGecko) when it is.
+        "top_holders_rpc": onchain.get("top_holders_rpc"),
         "lp_lock": lp_lock,
         "sell_quote": sell_quote,
         "chart": chart,

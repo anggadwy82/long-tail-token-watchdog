@@ -34,7 +34,6 @@
       </div>
       <button type="button" class="check-pill fresh-pill" id="freshPill">Fresh</button>
     </div>
-    <button type="button" class="btn-outline" onclick="document.getElementById('check').scrollIntoView({behavior:'smooth'});document.getElementById('mint').focus()">Check token</button>
   </div>
 </header>
 
@@ -148,12 +147,43 @@
         <div><b class="text-white">Price — last 24h</b> <span class="text-sm text-muted" id="chartChg"></span></div>
         <div id="chartSvg" class="mt-2"></div>
       </div>
+      <div id="topHoldersWrap" class="surface mt-4 p-4" style="display:none">
+        <div><b class="text-white">Top Holders</b> <span class="text-sm text-muted" id="topHoldersSummary"></span></div>
+        <div id="topHoldersBody" class="mt-3"></div>
+      </div>
       <div id="rawDataWrap" class="surface mt-4 p-4" style="display:none">
         <details id="rawData" class="raw-data">
           <summary>SHOW THE DATA — raw values behind this verdict</summary>
           <div id="rawDataBody" class="mt-3"></div>
           <p class="raw-disclaimer">Verdicts are a guide, not a guarantee. Every value above comes straight from the listed sources — check it yourself before you ape in.</p>
         </details>
+      </div>
+
+      <div id="sellSimWrap" class="surface mt-4 p-4" style="display:none">
+        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <b class="text-white">Sell Simulation</b>
+          <span class="text-sm text-muted">Real Jupiter quote — simulation only, no trade is executed, no wallet needed.</span>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <input id="sellAmount" type="text" inputmode="decimal" value="10000" aria-label="Amount to sell"
+                 style="max-width:170px;padding:9px 12px;border:1px solid #3a241a;border-radius:10px;background:#1a0f0a;color:#fff8f2;font-size:14px;font-family:var(--font-mono)">
+          <span id="sellSymbol" class="text-sm text-muted"></span>
+          <button type="button" class="chip" data-amt="1000">1K</button>
+          <button type="button" class="chip" data-amt="10000">10K</button>
+          <button type="button" class="chip" data-amt="100000">100K</button>
+          <button type="button" class="chip" data-amt="1000000">1M</button>
+          <button type="button" class="chip" id="sellPctBtn" title="1% of total supply">1% supply</button>
+          <span role="group" aria-label="Receive token">
+            <button type="button" class="check-pill active" data-out="SOL">SOL</button>
+            <button type="button" class="check-pill" data-out="USDC">USDC</button>
+          </span>
+          <label class="text-sm text-muted">Slippage
+            <input id="sellSlip" type="text" inputmode="decimal" value="1" aria-label="Slippage percent"
+                   style="width:64px;padding:9px 10px;border:1px solid #3a241a;border-radius:10px;background:#1a0f0a;color:#fff8f2;font-size:14px;font-family:var(--font-mono)"> %
+          </label>
+          <button id="sellSimBtn" type="button" class="btn-primary">Simulate sell →</button>
+        </div>
+        <div id="sellSimOut" class="mt-3"></div>
       </div>
     </div>
   </div>
@@ -771,6 +801,203 @@ function renderRawData(raw) {
     '</tbody></table>';
 }
 
+function fmtHumanNum(s) {
+  // Thousands separators for an already-human decimal string
+  // (CoinGecko holder amounts), keeping the fraction as returned.
+  if (s == null) return null;
+  const parts = String(s).split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return parts.join('.');
+}
+
+function renderTopHolders(rpc, cg, decimals) {
+  // Top Holders section: RPC rows first (Solana RPC — amounts in raw
+  // base units, formatted with the mint decimals), CoinGecko rows as
+  // fallback (same check, labelled with their source). Display-only:
+  // nothing here touches the verdict or the score. When neither
+  // source has rows, the section says "unavailable" — never invented
+  // or zero-filled holder data.
+  const summary = document.getElementById('topHoldersSummary');
+  const body = document.getElementById('topHoldersBody');
+  let rows = null, source = null, amountKind = null;
+  if (rpc && rpc.available && (rpc.holders || []).length) {
+    rows = rpc.holders; source = 'Solana RPC'; amountKind = 'raw';
+  } else if (cg && cg.length) {
+    rows = cg; source = 'CoinGecko API'; amountKind = 'human';
+  }
+  if (!rows) {
+    summary.textContent = '';
+    body.innerHTML = '<p class="cd-blurb">Top holder data unavailable — ' +
+      'Solana RPC did not answer and CoinGecko has no holder list for ' +
+      'this token.</p>';
+    return;
+  }
+  const total = rows.reduce((s, h) => s + (h.pct || 0), 0);
+  summary.textContent = 'Top 10 hold ' + total.toFixed(2) +
+    '% of supply · ' + source;
+  const short = a => a && a.length > 9
+    ? a.slice(0, 4) + '…' + a.slice(-4) : (a || '—');
+  body.innerHTML = '<div class="tbl-wrap"><table class="tbl"><thead><tr>' +
+    '<th>#</th><th>Holder</th><th>Amount</th><th>Share</th></tr></thead><tbody>' +
+    rows.map((h, i) => {
+      const amt = amountKind === 'raw'
+        ? humanSupply(h.amount, decimals)
+        : fmtHumanNum(h.amount);
+      const pct = h.pct == null ? '—' : h.pct.toFixed(2) + '%';
+      const bar = h.pct == null ? ''
+        : `<span class="bar" style="width:${Math.min(60, h.pct * 3)}px"></span>`;
+      const link = h.address
+        ? `<a href="https://solscan.io/account/${esc(h.address)}" ` +
+          `target="_blank" rel="noopener" ` +
+          `class="text-link hover:underline font-mono">${esc(short(h.address))}</a>`
+        : '—';
+      return `<tr><td>${h.rank == null ? i + 1 : h.rank}</td>` +
+        `<td class="addr">${link}</td>` +
+        `<td>${amt == null ? '—' : esc(amt)}</td><td>${bar}${pct}</td></tr>`;
+    }).join('') + '</tbody></table></div>' +
+    '<p class="raw-disclaimer">Holder addresses link out to Solscan — ' +
+    'check them yourself before you ape in.</p>';
+}
+
+// ---- Sell Simulation — a REAL Jupiter quote for any sell size ----
+// The panel reuses the last check's mint/decimals/supply. Amounts are
+// sent to /api/quote as human strings; the server converts them to
+// base units with exact integer math. Simulation only: no swap is
+// ever built, signed or sent. A "no route" answer is shown honestly
+// (no liquidity at this size), never a fabricated quote.
+const sellSimWrap = document.getElementById('sellSimWrap');
+const sellAmountEl = document.getElementById('sellAmount');
+const sellSymbolEl = document.getElementById('sellSymbol');
+const sellSlipEl = document.getElementById('sellSlip');
+const sellSimBtn = document.getElementById('sellSimBtn');
+const sellSimOut = document.getElementById('sellSimOut');
+let lastSellCtx = null;   // { mint, symbol, decimals, supply } of last check
+let sellOut = 'SOL';      // receive token: SOL | USDC
+let sellSimTimer = null;  // debounce for typing in amount/slippage
+
+// Mint address -> display symbol, for the route hop path. Known mints
+// are SOL/USDC; the checked token maps to its own symbol; anything
+// else is shown truncated — never guessed.
+function sellHopSymbol(addr) {
+  if (!addr) return '—';
+  if (addr === 'So11111111111111111111111111111111111111112') return 'SOL';
+  if (addr === 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v') return 'USDC';
+  if (lastSellCtx && addr === lastSellCtx.mint)
+    return lastSellCtx.symbol || truncAddr(addr);
+  return truncAddr(addr);
+}
+
+function renderSellSim(q) {
+  if (!q) { sellSimOut.innerHTML = ''; return; }
+  if (!q.available) {
+    const msg = q.error === 'no-route'
+      ? 'No route — no liquidity for this pair/amount on Jupiter. This sell may not be possible at this size.'
+      : 'Quote unavailable: ' + (q.error || 'Jupiter did not answer.');
+    sellSimOut.innerHTML = '<p class="cd-blurb">' + esc(msg) + '</p>';
+    return;
+  }
+  const impact = q.price_impact_pct;
+  const impactTxt = impact == null ? '—' : impact.toFixed(2) + '%';
+  const impactWarn = impact != null && impact >= 5;
+  // Hop path: input token -> ... -> output token (e.g. BONK -> USDC -> SOL).
+  const hops = [];
+  if (q.route && q.route.length) {
+    hops.push(sellHopSymbol(q.route[0].input_mint));
+    q.route.forEach(leg => hops.push(sellHopSymbol(leg.output_mint)));
+  }
+  const routeTxt = (q.route_labels || []).join(' + ') || 'Jupiter';
+  const minTxt = q.min_received != null
+    ? q.min_received + ' ' + sellOut : '—';
+  const sym = lastSellCtx && lastSellCtx.symbol ? lastSellCtx.symbol : '';
+  sellSimOut.innerHTML =
+    '<div class="cd-value">≈ ' + esc(q.output_amount) + ' ' + sellOut + '</div>' +
+    '<p class="cd-blurb">Selling ' + esc(q.input_amount) + ' ' + esc(sym) +
+    ' → ' + esc(routeTxt) +
+    (hops.length ? ' (' + esc(hops.join(' → ')) + ')' : '') + '.</p>' +
+    '<p class="cd-blurb">Price impact: <b style="color:' +
+    (impactWarn ? '#f43f5e' : '#a3e635') + '">' + impactTxt + '</b>' +
+    (impactWarn
+      ? ' — high impact: selling this much moves the price a lot.'
+      : '') +
+    ' · Minimum received after ' + (q.slippage_bps / 100) +
+    '% slippage: <b>' + esc(minTxt) + '</b>.</p>' +
+    '<p class="cd-blurb">Simulation only — no trade is executed, ' +
+    'no wallet is connected.</p>';
+}
+
+async function runSellSim() {
+  if (!lastSellCtx) return;
+  const amt = sellAmountEl.value.replace(/[,_\s]/g, '').trim();
+  if (!amt) {
+    sellSimOut.innerHTML =
+      '<p class="cd-blurb">Enter an amount to simulate.</p>';
+    return;
+  }
+  const slip = parseFloat(sellSlipEl.value);
+  const bps = Number.isFinite(slip)
+    ? Math.max(1, Math.min(5000, Math.round(slip * 100))) : 100;
+  sellSimOut.innerHTML =
+    '<p class="cd-blurb">Getting a real Jupiter quote…</p>';
+  sellSimBtn.disabled = true;
+  try {
+    const r = await fetch('/api/quote?mint=' +
+      encodeURIComponent(lastSellCtx.mint) +
+      '&amount=' + encodeURIComponent(amt) +
+      '&output=' + sellOut + '&slippageBps=' + bps);
+    const q = await r.json();
+    if (!r.ok) throw new Error(q.error || ('HTTP ' + r.status));
+    renderSellSim(q);
+  } catch (err) {
+    sellSimOut.innerHTML = '<p class="cd-blurb">Quote unavailable: ' +
+      esc(err.message) + '</p>';
+  } finally {
+    sellSimBtn.disabled = false;
+  }
+}
+
+function scheduleSellSim() {
+  clearTimeout(sellSimTimer);
+  sellSimTimer = setTimeout(runSellSim, 500);
+}
+
+sellSimBtn.addEventListener('click', runSellSim);
+sellAmountEl.addEventListener('input', scheduleSellSim);
+sellSlipEl.addEventListener('input', scheduleSellSim);
+sellSimWrap.querySelectorAll('.chip[data-amt]').forEach(b =>
+  b.addEventListener('click', () => {
+    sellAmountEl.value = b.dataset.amt;
+    runSellSim();
+  }));
+document.getElementById('sellPctBtn').addEventListener('click', () => {
+  // 1% of total supply, in human units — BigInt math on the raw
+  // supply, so no float ever touches the amount.
+  if (!lastSellCtx || lastSellCtx.supply == null ||
+      lastSellCtx.decimals == null) {
+    sellSimOut.innerHTML =
+      '<p class="cd-blurb">Supply unknown for this token — ' +
+      'enter an amount manually.</p>';
+    return;
+  }
+  try {
+    const onePctRaw = (BigInt(String(lastSellCtx.supply)) / 100n).toString();
+    const human = humanSupply(onePctRaw, lastSellCtx.decimals);
+    if (human == null) throw new Error('bad supply');
+    sellAmountEl.value = human.replace(/,/g, '');
+    runSellSim();
+  } catch (e) {
+    sellSimOut.innerHTML =
+      '<p class="cd-blurb">Could not compute 1% of supply — ' +
+      'enter an amount manually.</p>';
+  }
+});
+sellSimWrap.querySelectorAll('button[data-out]').forEach(b =>
+  b.addEventListener('click', () => {
+    sellOut = b.dataset.out;
+    sellSimWrap.querySelectorAll('button[data-out]').forEach(x =>
+      x.classList.toggle('active', x === b));
+    runSellSim();
+  }));
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const mint = input.value.trim();
@@ -787,6 +1014,10 @@ form.addEventListener('submit', async (e) => {
   renderReasons(null);
   shareBtn.style.display = 'none';
   rawDataWrap.style.display = 'none';
+  document.getElementById('topHoldersWrap').style.display = 'none';
+  sellSimWrap.style.display = 'none';
+  sellSimOut.innerHTML = '';
+  lastSellCtx = null;
   rawDataEl.open = false;
   lastMint = null;
   showChecksEmpty('Checking market data + chain…');
@@ -844,11 +1075,25 @@ form.addEventListener('submit', async (e) => {
     renderRawData(data.raw || null);
     rawDataEl.open = false;
     rawDataWrap.style.display = 'block';
+    // Top Holders: RPC rows first, CoinGecko rows as fallback —
+    // display-only, never touches the verdict or the score.
+    renderTopHolders(data.top_holders_rpc, data.top_holders,
+      data.raw ? data.raw.decimals : null);
+    document.getElementById('topHoldersWrap').style.display = 'block';
     // Top holders list — stored for the detail card, before setChecksData
     // picks the default pill (so a default Top-10 holders pick would
     // already render with fresh data). Shown only when that pill is clicked.
     lastHolders = data.top_holders || [];
     lastTopPool = data.top_pool || null;
+    // Sell Simulation — context for the panel (decimals + supply from
+    // the raw on-chain data); auto-runs once with the default amount
+    // so the panel is never empty after a check.
+    lastSellCtx = { mint: data.mint, symbol: sym,
+      decimals: data.raw ? data.raw.decimals : null,
+      supply: data.raw ? data.raw.supply : null };
+    sellSymbolEl.textContent = sym ? sym : '';
+    sellSimWrap.style.display = 'block';
+    runSellSim();
     setChecksData(data.checks || []);
     // Key-number tiles (stats strip, real check data only).
     const tileDefs = [
