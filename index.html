@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <script>try{var t=localStorage.getItem('probols-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="/static/tailwind.css?v=20261205-neontube1">
+<link rel="stylesheet" href="/static/tailwind.css?v=20261205-menus1">
 </head>
 <body>
 <!-- Probols brand mark (single definition, reused via <use>): three curved
@@ -51,6 +51,12 @@
     <div class="side-group">
       <button type="button" class="side-group-title" data-group-toggle aria-expanded="true">More checks <span class="group-chev">▾</span></button>
       <div id="moreChecks"></div>
+    </div>
+    <div class="side-group">
+      <button type="button" class="side-group-title" data-group-toggle aria-expanded="true">Workspace <span class="group-chev">▾</span></button>
+      <span class="pill-wrap" title="Overview"><button type="button" class="side-item" id="overviewPill" title="Overview"><svg class="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span class="side-label">Overview</span><span class="side-badge">New</span></button></span>
+      <span class="pill-wrap" title="Watchlist"><button type="button" class="side-item" id="watchlistPill" title="Watchlist"><svg class="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.6 2.5 5.2 5.7.7-4.2 3.9 1.1 5.6-5.1-2.8-5.1 2.8 1.1-5.6L3.8 9.5l5.7-.7z"/></svg><span class="side-label">Watchlist</span><span class="side-badge">New</span></button></span>
+      <span class="pill-wrap" title="Compare"><button type="button" class="side-item" id="comparePill" title="Compare"><svg class="side-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v18M16 3v18M3.5 8h9M11.5 16h9"/></svg><span class="side-label">Compare</span><span class="side-badge">New</span></button></span>
     </div>
     <div class="side-group">
       <button type="button" class="side-group-title" data-group-toggle aria-expanded="true">Explore <span class="group-chev">▾</span></button>
@@ -172,6 +178,7 @@
           <div class="score" id="verdictScore"></div>
           <p class="memo" id="verdictMemo"></p>
           <button id="shareBtn" type="button" class="btn-share" style="display:none">⧉ Copy result link</button>
+          <button id="watchStarBtn" type="button" class="btn-share btn-star" style="display:none" title="Save to Watchlist" aria-pressed="false">☆ Watchlist</button>
         </div>
 
         <div class="reasons" id="verdictReasons" style="display:none"></div>
@@ -624,6 +631,10 @@ const checksPillsEl = document.getElementById('checksPills');
 const moreChecksEl = document.getElementById('moreChecks');
 const checkDetailEl = document.getElementById('checkDetail');
 const freshPill = document.getElementById('freshPill');
+const overviewPill = document.getElementById('overviewPill');
+const watchlistPill = document.getElementById('watchlistPill');
+const comparePill = document.getElementById('comparePill');
+const watchStarBtn = document.getElementById('watchStarBtn');
 let checkData = null;    // last data.checks array, or null before any check
 let lastCheckData = null; // full last /api/check payload (detail screens)
 let chartAvailable = false; // 24h chart exists for the checked token
@@ -1068,7 +1079,7 @@ function updateMenuContext(title) {
   const d = lastCheckData;
   const tokEl = document.getElementById('menuContextToken');
   const verEl = document.getElementById('menuContextVerdict');
-  if (d && title !== 'Fresh on Solana') {
+  if (d && !['Fresh on Solana', 'Watchlist', 'Compare'].includes(title)) {
     const logo = d.image_url
       ? `<img class="menu-context-logo" src="${esc(d.image_url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`
       : '';
@@ -1086,7 +1097,7 @@ function selectCheck(key, opts) {
   if (!def || !row) return;
   activeCheckKey = key;
   freshActive = false;
-  freshPill.classList.remove('active');
+  clearExploreActive();
   document.querySelectorAll('#checksPills button, #moreChecks button')
     .forEach(b => b.classList.toggle('active', b.dataset.key === key));
   // Dashboard stays; only this menu's detail shows below it.
@@ -1102,6 +1113,296 @@ function selectCheck(key, opts) {
     menuViewEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
+
+// ---- Workspace menus: Overview / Watchlist / Compare ----
+// Same per-menu rule as checks: dashboard stays visible, exactly one
+// menu detail shows below it. Overview + Compare read the existing
+// /api/check payload; Watchlist is localStorage-only in this browser.
+function clearExploreActive() {
+  [freshPill, overviewPill, watchlistPill, comparePill]
+    .forEach(p => p && p.classList.remove('active'));
+}
+function checkRowOf(data, labels) {
+  return data ? (data.checks || []).find(c => labels.includes(c.label)) : null;
+}
+function checkValOf(data, labels) {
+  const c = checkRowOf(data, labels);
+  return c ? c.value : '—';
+}
+const TRY_TOKENS = [
+  ['BONK', 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263'],
+  ['USDC', 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'],
+  ['JUP', 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN'],
+];
+function tryChipsHtml(attr) {
+  return TRY_TOKENS.map(([sym, mint]) =>
+    `<button type="button" class="chip" ${attr}="${mint}">${sym}</button>`).join(' ');
+}
+function menuHeadHtml(title, src) {
+  return `<div class="cd-head"><h3>${esc(title)}</h3>` +
+    `<span class="cd-src">${esc(src)}</span></div>`;
+}
+function showWorkspaceMenu(pill, title, opts) {
+  activeCheckKey = null;
+  freshActive = false;
+  document.querySelectorAll('#checksPills button, #moreChecks button')
+    .forEach(b => b.classList.remove('active'));
+  clearExploreActive();
+  pill.classList.add('active');
+  showDetailPanels(title.toLowerCase());
+  updateMenuContext(title);
+  if (opts && opts.scroll) {
+    menuViewEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+// Overview: one-screen summary of the checked token; every card jumps
+// to its own detail menu. No check yet = honest empty state.
+function renderOverviewDetail() {
+  const d = lastCheckData;
+  const head = menuHeadHtml('Overview', 'Summary of the checked token');
+  if (!d) {
+    checkDetailEl.innerHTML = head +
+      '<p class="cd-blurb">No token checked yet — paste a mint above, or try one:</p>' +
+      `<p class="examples mt-4">Try: ${tryChipsHtml('data-try-mint')}</p>`;
+    return;
+  }
+  const det = d.detail || {};
+  const chg = (det.price_changes || {}).h24;
+  const lp = d.lp_lock || {};
+  const q = d.sell_quote || {};
+  const auth = key => checkValOf(d, [key]);
+  const cards = [
+    ['price', 'Price (USD)',
+      det.price_usd == null ? '—' : fmtTokenPrice(det.price_usd),
+      chg == null ? '24h change unavailable' : '24h ' + (chg >= 0 ? '▲ ' : '▼ ') + Math.abs(chg).toFixed(2) + '%'],
+    ['liquidity', 'Top pool liquidity',
+      fmtMoney((d.top_pool || {}).liquidity_usd),
+      esc((d.top_pool || {}).name || (d.top_pool || {}).dex || '')],
+    ['top10', 'Top-10 holders',
+      esc(checkValOf(d, ['Top-10 holders', 'Top-10 holders (CoinGecko)'])),
+      'share of supply'],
+    ['mint', 'Authority',
+      'Mint ' + esc(auth('Mint authority')),
+      'Freeze ' + esc(auth('Freeze authority'))],
+    ['lplock', 'LP lock',
+      lp.locked_pct == null ? esc(checkValOf(d, ['LP lock']))
+        : lp.locked_pct + '% locked',
+      fmtMoney(lp.locked_usd) + (lp.lockers_count == null ? '' : ' · ' + lp.lockers_count + ' lockers')],
+    ['sell', 'Sell simulation',
+      q.available && q.out_sol != null ? '$1 → ~' + q.out_sol.toFixed(4) + ' SOL' : 'No route / unavailable',
+      q.price_impact_pct == null ? 'Jupiter quote' : 'impact ' + q.price_impact_pct.toFixed(2) + '%'],
+    ['mcap', 'Market cap', fmtMoney(det.market_cap_usd), ''],
+    ['vol', 'Volume 24h', fmtMoney(det.volume_24h_usd), ''],
+  ];
+  const saved = isWatchlisted(d.mint);
+  checkDetailEl.innerHTML = head +
+    `<div class="cd-value">${esc(d.symbol || 'Unknown token')} — ${esc(d.verdict)} · ${d.score}/100</div>` +
+    `<p class="cd-blurb">${esc(d.name || '')} · ${esc(truncAddr(d.mint))} — tap a card for its full detail.</p>` +
+    `<p class="mt-3"><button type="button" class="chip" data-watch-toggle aria-pressed="${saved}">${saved ? '★ Saved in Watchlist' : '☆ Save to Watchlist'}</button></p>` +
+    '<div class="overview-grid">' + cards.map(([key, lbl, val, sub]) => {
+      const def = findCheckDef(key);
+      const row = def && findCheckRow(def);
+      return `<button type="button" class="overview-card" data-overview-target="${key}"${row ? '' : ' disabled'}>` +
+        `<span class="dc-lbl">${esc(lbl)}</span>` +
+        `<span class="overview-val">${val}</span>` +
+        (sub ? `<span class="dc-sub">${sub}</span>` : '') + '</button>';
+    }).join('') + '</div>';
+}
+function selectOverview(opts) {
+  showWorkspaceMenu(overviewPill, 'Overview', opts);
+  renderOverviewDetail();
+}
+
+// Watchlist: checked tokens saved in this browser (localStorage).
+// Score shown is the snapshot from when it was saved — labelled as
+// such, never claimed live. Click re-checks; × removes the item.
+const WATCH_KEY = 'probols-watchlist-v1';
+function loadWatchlist() {
+  try {
+    const items = JSON.parse(localStorage.getItem(WATCH_KEY) || '[]');
+    return Array.isArray(items) ? items.filter(i => i && i.mint) : [];
+  } catch (e) { return []; }
+}
+function saveWatchlist(items) {
+  try { localStorage.setItem(WATCH_KEY, JSON.stringify(items.slice(0, 50))); }
+  catch (e) { /* private mode etc. — list just will not persist */ }
+}
+function isWatchlisted(mint) {
+  return !!mint && loadWatchlist().some(i => i.mint === mint);
+}
+function recordWatchlist(data) {
+  if (!data || !data.mint) return;
+  const items = loadWatchlist().filter(i => i.mint !== data.mint);
+  items.unshift({
+    mint: data.mint, symbol: data.symbol || '', name: data.name || '',
+    image_url: data.image_url || '', score: data.score,
+    verdict: data.verdict, saved_at: new Date().toISOString(),
+  });
+  saveWatchlist(items);
+  syncWatchStar();
+}
+function removeWatchlist(mint) {
+  saveWatchlist(loadWatchlist().filter(i => i.mint !== mint));
+  syncWatchStar();
+}
+function syncWatchStar() {
+  const mint = lastCheckData ? lastCheckData.mint : null;
+  if (!mint) { watchStarBtn.style.display = 'none'; return; }
+  const saved = isWatchlisted(mint);
+  watchStarBtn.style.display = 'inline-flex';
+  watchStarBtn.textContent = saved ? '★ Watchlist' : '☆ Watchlist';
+  watchStarBtn.setAttribute('aria-pressed', String(saved));
+  watchStarBtn.title = saved ? 'Remove from Watchlist' : 'Save to Watchlist';
+}
+watchStarBtn.addEventListener('click', () => {
+  if (!lastCheckData) return;
+  if (isWatchlisted(lastCheckData.mint)) removeWatchlist(lastCheckData.mint);
+  else recordWatchlist(lastCheckData);
+  if (watchlistPill.classList.contains('active')) renderWatchlistDetail();
+  if (overviewPill.classList.contains('active')) renderOverviewDetail();
+});
+function renderWatchlistDetail() {
+  const items = loadWatchlist();
+  const head = menuHeadHtml('Watchlist', 'Saved in this browser');
+  if (!items.length) {
+    checkDetailEl.innerHTML = head +
+      '<p class="cd-blurb">Watchlist is empty — check a token and it is saved here, or try one:</p>' +
+      `<p class="examples mt-4">Try: ${tryChipsHtml('data-try-mint')}</p>`;
+    return;
+  }
+  const rows = items.map(i => {
+    const when = i.saved_at
+      ? new Date(i.saved_at).toLocaleString('en-GB',
+          { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+      : '—';
+    const logo = tokenLogoHtml(
+      { symbol: i.symbol, name: i.name, image_url: i.image_url }, 'watch-logo');
+    return `<div class="watch-row">` +
+      `<button type="button" class="watch-main" data-watch-check="${esc(i.mint)}" title="Check again">` +
+      logo +
+      `<span class="watch-id"><b>${esc(i.symbol || 'Unknown token')}</b>` +
+      `<span>${esc(i.name || '')} · ${esc(truncAddr(i.mint))}</span></span>` +
+      `<span class="watch-score"><b>${esc(i.verdict || '—')} · ${i.score == null ? '—' : i.score + '/100'}</b>` +
+      `<span>snapshot ${esc(when)}</span></span></button>` +
+      `<button type="button" class="watch-remove" data-watch-remove="${esc(i.mint)}" title="Remove from Watchlist" aria-label="Remove ${esc(i.symbol || i.mint)} from Watchlist">×</button></div>`;
+  }).join('');
+  checkDetailEl.innerHTML = head +
+    '<p class="cd-blurb">Tokens you checked, newest first. Score is the snapshot from when it was saved — tap a token to check it live again.</p>' +
+    `<div class="watch-list">${rows}</div>`;
+}
+function selectWatchlist(opts) {
+  showWorkspaceMenu(watchlistPill, 'Watchlist', opts);
+  renderWatchlistDetail();
+}
+
+// Compare: two mints side by side from the same /api/check the main
+// check uses. Winner = higher score, marked on its column. Each side
+// reports its own error honestly; a failed side never fakes numbers.
+const compareState = {
+  a: { mint: '', data: null, error: null, loading: false },
+  b: { mint: '', data: null, error: null, loading: false },
+};
+function compareMetrics(data) {
+  if (!data) return null;
+  const det = data.detail || {};
+  const chg = (det.price_changes || {}).h24;
+  const lp = data.lp_lock || {};
+  return [
+    ['Score / verdict', data.score + '/100 · ' + data.verdict],
+    ['Price (USD)', (det.price_usd == null ? '—' : fmtTokenPrice(det.price_usd)) +
+      (chg == null ? '' : ' (' + (chg >= 0 ? '▲ ' : '▼ ') + Math.abs(chg).toFixed(2) + '% 24h)')],
+    ['Top pool liquidity', fmtMoney((data.top_pool || {}).liquidity_usd)],
+    ['Top-10 holders', checkValOf(data, ['Top-10 holders', 'Top-10 holders (CoinGecko)'])],
+    ['Mint authority', checkValOf(data, ['Mint authority'])],
+    ['Freeze authority', checkValOf(data, ['Freeze authority'])],
+    ['LP lock', lp.locked_pct == null ? checkValOf(data, ['LP lock'])
+      : lp.locked_pct + '% locked · ' + fmtMoney(lp.locked_usd)],
+  ];
+}
+function compareSideHtml(side, label) {
+  const s = compareState[side];
+  const chips = TRY_TOKENS.map(([sym, mint]) =>
+    `<button type="button" class="chip" data-compare-try="${side}:${mint}">${sym}</button>`).join(' ');
+  let status = '';
+  if (s.loading) status = '<p class="cd-blurb">Checking…</p>';
+  else if (s.error) status = `<p class="cd-blurb" style="color:#f43f5e">${esc(s.error)}</p>`;
+  else if (s.data) {
+    const d = s.data;
+    const logo = tokenLogoHtml(
+      { symbol: d.symbol, name: d.name, image_url: d.image_url }, 'watch-logo');
+    status = `<div class="compare-token">${logo}<div><b>${esc(d.symbol || 'Unknown token')}</b>` +
+      `<span>${esc(d.name || '')} · ${esc(truncAddr(d.mint))}</span></div></div>`;
+  }
+  return `<div class="compare-side"><label class="swap-label" for="compare-${side}">${label}</label>` +
+    `<input id="compare-${side}" class="compare-input" type="text" autocomplete="off" spellcheck="false" ` +
+    `placeholder="Solana mint address" value="${esc(s.mint)}" data-compare-input="${side}">` +
+    `<p class="examples mt-2">Try: ${chips}</p>${status}</div>`;
+}
+function renderCompareDetail() {
+  const head = menuHeadHtml('Compare', 'Two tokens, same checks');
+  const a = compareState.a, b = compareState.b;
+  let table = '';
+  if (a.data || b.data) {
+    const ma = compareMetrics(a.data), mb = compareMetrics(b.data);
+    const labels = (ma || mb).map(r => r[0]);
+    const winner = a.data && b.data
+      ? (a.data.score === b.data.score ? 'tie'
+        : a.data.score > b.data.score ? 'a' : 'b') : null;
+    const headCell = (side, s) => {
+      const name = s.data ? (s.data.symbol || truncAddr(s.data.mint)) : '—';
+      const badge = winner === side ? ' <span class="winner-badge">★ Winner</span>'
+        : winner === 'tie' ? ' <span class="winner-badge">Tie</span>' : '';
+      return `<th class="${winner === side ? 'winner-col' : ''}">${esc(name)}${badge}</th>`;
+    };
+    const rows = labels.map((lbl, i) =>
+      `<tr><td>${esc(lbl)}</td>` +
+      `<td class="${winner === 'a' ? 'winner-col' : ''}">${esc(ma ? ma[i][1] : '—')}</td>` +
+      `<td class="${winner === 'b' ? 'winner-col' : ''}">${esc(mb ? mb[i][1] : '—')}</td></tr>`).join('');
+    table = `<div class="cd-holders"><div class="tbl-wrap"><table class="tbl compare-tbl">` +
+      `<thead><tr><th>Metric</th>${headCell('a', a)}${headCell('b', b)}</tr></thead>` +
+      `<tbody>${rows}</tbody></table></div>` +
+      '<p class="cd-blurb">Winner is the higher Probols score. Both sides use the same live checks as the main verdict.</p></div>';
+  }
+  checkDetailEl.innerHTML = head +
+    '<p class="cd-blurb">Paste two mint addresses and compare score, price, liquidity, holders, authority and LP lock side by side.</p>' +
+    `<div class="compare-grid">${compareSideHtml('a', 'Token A')}${compareSideHtml('b', 'Token B')}</div>` +
+    `<p class="mt-4"><button type="button" class="swap-cta compare-cta" data-compare-run${a.loading || b.loading ? ' disabled' : ''}>Compare tokens</button></p>` +
+    table;
+}
+async function runCompareSide(side) {
+  const s = compareState[side];
+  const mint = (s.mint || '').trim();
+  s.data = null; s.error = null;
+  if (!mint) { s.error = 'Paste a mint address first.'; return; }
+  if (!MINT_RE.test(mint)) { s.error = 'That does not look like a Solana mint address.'; return; }
+  s.loading = true;
+  try {
+    const r = await fetch('/api/check?mint=' + encodeURIComponent(mint));
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
+    s.data = data;
+  } catch (err) {
+    s.error = 'Check failed: ' + err.message;
+  } finally {
+    s.loading = false;
+  }
+}
+async function runCompare() {
+  renderCompareDetail();
+  await Promise.all([runCompareSide('a'), runCompareSide('b')]);
+  if (comparePill.classList.contains('active')) renderCompareDetail();
+}
+function selectCompare(opts) {
+  if (!compareState.a.mint && lastCheckData) compareState.a.mint = lastCheckData.mint;
+  if (!compareState.b.mint) compareState.b.mint = TRY_TOKENS[2][1];
+  showWorkspaceMenu(comparePill, 'Compare', opts);
+  renderCompareDetail();
+}
+overviewPill.addEventListener('click', () => selectOverview({ scroll: true }));
+watchlistPill.addEventListener('click', () => selectWatchlist({ scroll: true }));
+comparePill.addEventListener('click', () => selectCompare({ scroll: true }));
+
 
 // ---- Fresh panel: same detail card, no check item active ----
 // Fresh is not a check (no status dot), but it follows the same per-menu
@@ -1273,6 +1574,7 @@ function selectFresh(opts) {
   activeCheckKey = null;
   document.querySelectorAll('#checksPills button, #moreChecks button')
     .forEach(b => b.classList.remove('active'));
+  clearExploreActive();
   freshPill.classList.add('active');
   showDetailPanels('fresh');
   updateMenuContext('Fresh on Solana');
@@ -1286,7 +1588,7 @@ function selectFresh(opts) {
 function showDashboard() {
   activeCheckKey = null;
   freshActive = false;
-  freshPill.classList.remove('active');
+  clearExploreActive();
   document.querySelectorAll('#checksPills button, #moreChecks button')
     .forEach(b => b.classList.remove('active'));
   menuViewEl.style.display = 'none';
@@ -1313,6 +1615,39 @@ document.getElementById('footerFresh').addEventListener('click', (e) => {
 // Fresh "Check →" buttons live inside the detail card (rendered by JS),
 // so one delegated listener covers every fresh table render.
 checkDetailEl.addEventListener('click', (e) => {
+  const ov = e.target.closest('button[data-overview-target]');
+  if (ov) { selectCheck(ov.dataset.overviewTarget, { scroll: true }); return; }
+  const wt = e.target.closest('button[data-watch-toggle]');
+  if (wt && lastCheckData) {
+    if (isWatchlisted(lastCheckData.mint)) removeWatchlist(lastCheckData.mint);
+    else recordWatchlist(lastCheckData);
+    renderOverviewDetail();
+    return;
+  }
+  const wr = e.target.closest('button[data-watch-remove]');
+  if (wr) { removeWatchlist(wr.dataset.watchRemove); renderWatchlistDetail(); return; }
+  const wc = e.target.closest('button[data-watch-check]');
+  if (wc) {
+    input.value = wc.dataset.watchCheck;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    form.requestSubmit();
+    return;
+  }
+  const tm = e.target.closest('button[data-try-mint]');
+  if (tm) {
+    input.value = tm.dataset.tryMint;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    form.requestSubmit();
+    return;
+  }
+  const ct = e.target.closest('button[data-compare-try]');
+  if (ct) {
+    const [side, mint] = ct.dataset.compareTry.split(':');
+    compareState[side].mint = mint;
+    renderCompareDetail();
+    return;
+  }
+  if (e.target.closest('button[data-compare-run]')) { runCompare(); return; }
   const fb = e.target.closest('button[data-fresh-filter]');
   if (fb) { freshFilter = fb.dataset.freshFilter; renderFreshDetail(); return; }
   const wb = e.target.closest('button[data-fresh-window]');
@@ -1330,6 +1665,16 @@ checkDetailEl.addEventListener('click', (e) => {
   input.value = b.dataset.mint;
   window.scrollTo({ top: 0, behavior: 'smooth' });
   form.requestSubmit();
+});
+checkDetailEl.addEventListener('input', (e) => {
+  const inp = e.target.closest('input[data-compare-input]');
+  if (inp) compareState[inp.dataset.compareInput].mint = inp.value;
+});
+checkDetailEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.closest('input[data-compare-input]')) {
+    e.preventDefault();
+    runCompare();
+  }
 });
 function setChecksData(checks) {
   checkData = checks || [];
@@ -1358,7 +1703,7 @@ function setChecksData(checks) {
   // state after a check; a menu detail appears only when clicked.
   activeCheckKey = null;
   freshActive = false;
-  freshPill.classList.remove('active');
+  clearExploreActive();
   document.querySelectorAll('#checksPills button, #moreChecks button')
     .forEach(b => b.classList.remove('active'));
   menuViewEl.style.display = 'none';
@@ -1373,7 +1718,7 @@ function showChecksEmpty(msg) {
   lastHolders = [];
   lastTopPool = null;
   freshActive = false;
-  freshPill.classList.remove('active');
+  clearExploreActive();
   document.querySelectorAll('#checksPills button, #moreChecks button')
     .forEach(b => {
       b.disabled = true;
@@ -2004,6 +2349,7 @@ form.addEventListener('submit', async (e) => {
   go.disabled = true;
   renderReasons(null);
   shareBtn.style.display = 'none';
+  watchStarBtn.style.display = 'none';
   rawDataWrap.style.display = 'none';
   document.getElementById('topHoldersWrap').style.display = 'none';
   sellSimWrap.style.display = 'none';
@@ -2074,6 +2420,7 @@ form.addEventListener('submit', async (e) => {
     // Panel stays hidden until the Top-10 holders menu is clicked.
     document.getElementById('topHoldersWrap').style.display = 'none';
     lastCheckData = data;
+    recordWatchlist(data);
     lastHolders = data.top_holders || [];
     lastTopPool = data.top_pool || null;
     // Sell Simulation — context for the panel (decimals + supply from
