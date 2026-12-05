@@ -3659,6 +3659,11 @@ html[data-theme="dark"] ::selection {
 html[data-theme="dark"] body {
   background: var(--color-bg);
 }
+html[data-theme="dark"] .surface {
+  background: #0d1029;
+  border: 1px solid #2a2658;
+  box-shadow: none;
+}
 html[data-theme="dark"] .token-floats .tf {
   filter: brightness(1.18) saturate(1.25);
 }
