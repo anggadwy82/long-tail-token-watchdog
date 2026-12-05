@@ -1688,3 +1688,7 @@ html[data-theme="dark"] .compare-tbl .winner-col { background: rgba(157, 255, 58
 button:focus-visible, a:focus-visible, input:focus-visible {
   outline: 2px solid var(--color-brand); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } }
+
+/* Verdict actions: roomy gap between Copy result link and Watchlist. */
+.verdict-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 14px; }
+.verdict-actions .btn-share { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 4px; cursor: pointer; }

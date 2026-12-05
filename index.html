@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <script>try{var t=localStorage.getItem('probols-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="/static/tailwind.css?v=20261205-polish1">
+<link rel="stylesheet" href="/static/tailwind.css?v=20261205-perf1">
 </head>
 <body>
 <!-- Probols brand mark (single definition, reused via <use>): three curved
@@ -177,8 +177,10 @@
           </div>
           <div class="score" id="verdictScore"></div>
           <p class="memo" id="verdictMemo"></p>
-          <button id="shareBtn" type="button" class="btn-share" style="display:none">⧉ Copy result link</button>
-          <button id="watchStarBtn" type="button" class="btn-share btn-star" style="display:none" title="Save to Watchlist" aria-pressed="false">☆ Watchlist</button>
+          <div class="verdict-actions">
+            <button id="shareBtn" type="button" class="btn-share" style="display:none">⧉ Copy result link</button>
+            <button id="watchStarBtn" type="button" class="btn-share btn-star" style="display:none" title="Save to Watchlist" aria-pressed="false">☆ Watchlist</button>
+          </div>
         </div>
 
         <div class="reasons" id="verdictReasons" style="display:none"></div>
@@ -454,7 +456,7 @@ function renderVerdictChart(data) {
     '<stop offset="100%" style="stop-color:var(--verdict-chart-fill)" stop-opacity="0.01"/>' +
     '</linearGradient></defs>' +
     `<path d="${d} L${W - PAD},${H} L${PAD},${H} Z" fill="url(#verdictChartFill)"/>` +
-    tube(15, 0.14, `;filter:drop-shadow(0 0 10px ${line})`) +
+    tube(15, 0.14, `;filter:drop-shadow(0 0 5px ${line})`) +
     tube(8, 0.22) +
     tube(3.5, 0.5) +
     `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" transform="translate(0,-2)"/>` +
@@ -891,7 +893,7 @@ function priceDetail(row) {
       const up = vals[vals.length - 1] >= vals[0];
       const col = up ? 'var(--color-real)' : '#fb7185';
       trend = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" role="img" aria-label="Price trend from real change windows" style="display:block;width:100%;height:110px">` +
-        `<polyline points="${xy.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" style="stroke:${col}" stroke-width="2.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px ${col})"/></svg>`;
+        `<polyline points="${xy.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" style="stroke:${col}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
     }
   }
   return detailCards([
@@ -1480,9 +1482,9 @@ function sparklineHtml(p) {
   return `<svg class="sparkline" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">` +
     `<path d="${d}" fill="none" style="stroke:${color}" stroke-width="2" ` +
     `stroke-linejoin="round" stroke-linecap="round" ` +
-    `style="filter:drop-shadow(0 0 3px ${color})"/>` +
+    `style="filter:drop-shadow(0 0 2px ${color})"/>` +
     `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.4" ` +
-    `fill="${color}" style="filter:drop-shadow(0 0 4px ${color})"/></svg>`;
+    `fill="${color}" style="filter:drop-shadow(0 0 2px ${color})"/></svg>`;
 }
 let freshMaxLiq = 0;
 function freshRowHtml(p, i) {
@@ -2568,10 +2570,10 @@ if (MINT_RE.test(urlMint)) {
   var cv = document.getElementById('wave');
   if (!cv) return;
   var hero = cv.parentElement;
-  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   var W = 0, H = 0;
   var ctx = cv.getContext('2d');
-  var COLS = 84, ROWS = 26;
+  var COLS = 52, ROWS = 18;
   var horizonY = 40;
   var mx = 0.5, my = 0.30, tx = 0.5, ty = 0.30; // hill position (fractions)
   var hasMouse = false;
@@ -2582,7 +2584,7 @@ if (MINT_RE.test(urlMint)) {
     W = hero.offsetWidth;
     H = cv.offsetHeight;
     // Fewer columns on narrow screens so the dots stay dots, not a blob.
-    COLS = W < 640 ? 34 : 84;
+    COLS = W < 640 ? 28 : 52;
     cv.width = W * dpr;
     cv.height = H * dpr;
     cv.style.width = W + 'px';
@@ -2650,9 +2652,17 @@ if (MINT_RE.test(urlMint)) {
         }
       }
     }
-    if (!reduced) requestAnimationFrame(draw);
+    if (!reduced && !document.hidden && heroVisible) requestAnimationFrame(draw);
+    else waveQueued = false;
   }
-  requestAnimationFrame(draw);
+  var heroVisible = true, waveQueued = false;
+  function waveKick() { if (!waveQueued && !reduced) { waveQueued = true; requestAnimationFrame(draw); } }
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) {
+    heroVisible = e[0].isIntersecting; if (heroVisible) waveKick();
+  }).observe(hero);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) waveKick(); });
+  waveKick();
+  if (reduced) requestAnimationFrame(draw);
 })();
 </script>
 <script>
@@ -2664,13 +2674,13 @@ if (MINT_RE.test(urlMint)) {
   var cv = document.getElementById('sparks');
   if (!cv) return;
   var hero = cv.parentElement;
-  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   var W = 0, H = 0;
   var ctx = cv.getContext('2d');
   var COLORS = document.documentElement.dataset.theme === 'light'
     ? ['#0096c7', '#0369a1', '#008f83', '#00a9ce']
     : ['#8b46ff', '#b79cff', '#9dff3a', '#6d4bd8'];
-  var COUNT = 70;
+  var COUNT = 34;
   var parts = [];
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -2690,7 +2700,7 @@ if (MINT_RE.test(urlMint)) {
     W = hero.offsetWidth;
     H = cv.offsetHeight;
     // Fewer columns on narrow screens so the dots stay dots, not a blob.
-    COLS = W < 640 ? 34 : 84;
+    COLS = W < 640 ? 28 : 52;
     cv.width = W * dpr;
     cv.height = H * dpr;
     cv.style.width = W + 'px';
@@ -2738,19 +2748,21 @@ if (MINT_RE.test(urlMint)) {
         ctx.beginPath();
         ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2);
         ctx.fill();
-        // faint halo, same colour, wider + dimmer
-        ctx.globalAlpha = a * 0.25;
-        ctx.beginPath();
-        ctx.arc(q.x, q.y, q.r * 2.6, 0, Math.PI * 2);
-        ctx.fill();
       }
       if (q.y < -6 || fade <= 0) spawn(q, false);
     }
     ctx.globalAlpha = 1;
-    requestAnimationFrame(tick);
+    if (!document.hidden && heroVisible) requestAnimationFrame(tick);
+    else sparkQueued = false;
   }
+  var heroVisible = true, sparkQueued = false;
+  function sparkKick() { if (!sparkQueued && !reduced) { sparkQueued = true; requestAnimationFrame(tick); } }
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) {
+    heroVisible = e[0].isIntersecting; if (heroVisible) sparkKick();
+  }).observe(hero);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) sparkKick(); });
   if (reduced) drawStatic();
-  else requestAnimationFrame(tick);
+  else sparkKick();
 })();
 </script>
 <script>
@@ -2760,53 +2772,59 @@ document.getElementById('themeToggle').addEventListener('click', () => {
   try { localStorage.setItem('probols-theme', next); } catch (e) {}
 });
 </script>
-<script type="module">
-/* Polish layer (Anime.js, MIT): entrance stagger, detail/menu
-   transitions, holder-wave draw. Enhancement only — content is
-   visible without it, and reduced-motion skips everything. */
-const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (!RM) {
-  try {
-    const { animate, stagger } = await import('https://cdn.jsdelivr.net/npm/animejs@4/+esm');
-    // Entrance: hero copy, stats, source pills, sidebar items.
-    animate('.hero-badge, .hero-title, .hero-sub, .chat-box, .examples, .sources, .stats .stat',
-      { opacity: [0, 1], y: [18, 0], delay: stagger(55), duration: 620, ease: 'outCubic' });
-    animate('.sidebar .side-item',
-      { opacity: [0, 1], x: [-14, 0], delay: stagger(26), duration: 460, ease: 'outCubic' });
-    animate('.verdict', { opacity: [0, 1], y: [22, 0], scale: [0.985, 1], duration: 680, ease: 'outCubic' });
-    // Detail/menu transitions: re-rendered detail children stagger in;
-    // holder wave line draws itself, points pop in sequence.
-    const detail = document.getElementById('checkDetail');
-    let queued = false;
-    const polishDetail = () => {
-      queued = false;
-      const kids = detail.querySelectorAll(':scope > *, .cd-cards > *, .fresh-table tbody tr');
-      if (kids.length) animate(kids,
-        { opacity: [0, 1], y: [12, 0], delay: stagger(34), duration: 440, ease: 'outCubic' });
-      detail.querySelectorAll('svg[aria-label="Top holder wave"]').forEach(svg => {
-        const line = svg.querySelectorAll('path')[1];
-        if (line && line.getTotalLength) {
-          const len = line.getTotalLength();
-          line.style.strokeDasharray = len;
-          animate(line, { strokeDashoffset: [len, 0], duration: 950, ease: 'inOutQuad',
-            onComplete: () => { line.style.strokeDasharray = 'none'; } });
-        }
-        const pts = svg.querySelectorAll('a, g');
-        if (pts.length) animate(pts,
-          { opacity: [0, 1], scale: [0.6, 1], delay: stagger(70), duration: 420, ease: 'outBack' });
+<script>
+/* Polish layer (lightweight WAAPI, no CDN): short entrance for key
+   elements only, detail/menu transition, holder-wave draw once.
+   Enhancement only; reduced-motion skips everything. */
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!Element.prototype.animate) return;
+  var EASE = 'cubic-bezier(.22,.61,.36,1)';
+  function rise(els, dy, dur, step, cap) {
+    Array.prototype.slice.call(els, 0, cap).forEach(function (el, i) {
+      el.animate(
+        [{ opacity: 0, transform: 'translateY(' + dy + 'px)' },
+         { opacity: 1, transform: 'translateY(0)' }],
+        { duration: dur, delay: i * step, easing: EASE, fill: 'backwards' });
+    });
+  }
+  // Entrance: only the key hero elements + verdict (no sidebar/stats/pills).
+  rise(document.querySelectorAll('.hero-title, .hero-sub, .chat-box'), 14, 380, 45, 3);
+  var verdict = document.querySelector('.verdict');
+  if (verdict) verdict.animate(
+    [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0)' }],
+    { duration: 420, easing: EASE, fill: 'backwards' });
+  // Detail/menu transition: first few children only, short.
+  var detail = document.getElementById('checkDetail');
+  var queued = false;
+  function polishDetail() {
+    queued = false;
+    if (!detail) return;
+    rise(detail.querySelectorAll(':scope > *, .cd-cards > *'), 8, 260, 28, 8);
+    detail.querySelectorAll('svg[aria-label="Top holder wave"]').forEach(function (svg) {
+      var line = svg.querySelectorAll('path')[1];
+      if (line && line.getTotalLength) {
+        var len = line.getTotalLength();
+        line.style.strokeDasharray = len;
+        var a = line.animate(
+          [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+          { duration: 550, easing: 'ease-in-out', fill: 'backwards' });
+        a.onfinish = function () { line.style.strokeDasharray = 'none'; };
+      }
+      Array.prototype.slice.call(svg.querySelectorAll('a'), 0, 10).forEach(function (el, i) {
+        el.animate([{ opacity: 0 }, { opacity: 1 }],
+          { duration: 300, delay: i * 35, easing: EASE, fill: 'backwards' });
       });
-    };
-    if (detail) new MutationObserver(() => {
-      if (!queued) { queued = true; requestAnimationFrame(polishDetail); }
-    }).observe(detail, { childList: true });
-    // Tiles after a check stagger in too.
-    const tiles = document.getElementById('tiles');
-    if (tiles) new MutationObserver(() => {
-      const t = tiles.querySelectorAll('.tile');
-      if (t.length) animate(t, { opacity: [0, 1], y: [14, 0], delay: stagger(60), duration: 460, ease: 'outCubic' });
-    }).observe(tiles, { childList: true });
-  } catch (e) { /* CDN unreachable: page works exactly as before. */ }
-}
+    });
+  }
+  if (detail) new MutationObserver(function () {
+    if (!queued) { queued = true; requestAnimationFrame(polishDetail); }
+  }).observe(detail, { childList: true });
+  var tiles = document.getElementById('tiles');
+  if (tiles) new MutationObserver(function () {
+    rise(tiles.querySelectorAll('.tile'), 10, 300, 40, 6);
+  }).observe(tiles, { childList: true });
+})();
 </script>
 </body>
 </html>
