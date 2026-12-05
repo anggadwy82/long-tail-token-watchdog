@@ -550,7 +550,7 @@ function tokenLogoHtml(p, cls) {
   const label = (p.symbol || p.name || '?').trim();
   const initial = esc((label[0] || '?').toUpperCase());
   const img = p.image_url
-    ? `<img src="${esc(p.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`
+    ? `<img src="${esc(p.image_url)}" alt="" loading="${cls ? 'lazy' : 'eager'}" referrerpolicy="no-referrer" onerror="this.remove()">`
     : '';
   return `<span class="token-logo ${cls || ''}" aria-hidden="true"><span>${initial}</span>${img}</span>`;
 }
