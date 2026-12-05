@@ -170,7 +170,7 @@ def fetch_market(mint, api_key, api_base):
            "volume_24h_usd": None, "top_pool": None,
            "top10_holder_pct": None, "top_holders": None,
            "coingecko_coin_id": None, "symbol": None, "name": None,
-           "oldest_pool_created_at": None}
+           "image_url": None, "oldest_pool_created_at": None}
     if not api_key:
         out["error"] = ("No CoinGecko API key configured. Claim the free "
                         "Analyst key via the hackathon access form "
@@ -190,6 +190,9 @@ def fetch_market(mint, api_key, api_base):
         out["coingecko_coin_id"] = attrs.get("coingecko_coin_id")
         out["symbol"] = attrs.get("symbol")
         out["name"] = attrs.get("name")
+        # Official token logo (CoinGecko onchain image_url); None when
+        # the token has no logo — the UI hides the <img> entirely then.
+        out["image_url"] = attrs.get("image_url") or None
         out["available"] = True
     except urllib.error.HTTPError as e:
         out["error"] = f"CoinGecko token endpoint HTTP {e.code}"
@@ -902,6 +905,7 @@ def check_token(mint, api_key, api_base, rpc_urls):
         "mint": mint,
         "symbol": market.get("symbol"),
         "name": market.get("name"),
+        "image_url": market.get("image_url"),
         "verdict": label,
         "score": score,
         "checks": checks,

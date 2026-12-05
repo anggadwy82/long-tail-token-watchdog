@@ -77,6 +77,7 @@
             <h2 id="verdictWord">—</h2>
           </div>
           <div id="tokenLine" class="flex flex-wrap items-baseline gap-x-3 gap-y-1" style="display:none">
+            <img id="tokenLogo" alt="" style="display:none;width:40px;height:40px;border-radius:10px;object-fit:cover;flex-shrink:0;align-self:center">
             <span id="tokenSymbol" class="font-display text-[28px] font-extrabold tracking-[-0.02em] text-white"></span>
             <span id="tokenName" class="text-muted"></span>
             <span id="tokenMint" class="font-mono text-[13px] text-muted"></span>
@@ -633,6 +634,7 @@ form.addEventListener('submit', async (e) => {
   extrasEl.style.display = 'none';
   liveRow.style.display = 'none';
   verdictMark.style.display = 'none';
+  document.getElementById('tokenLogo').style.display = 'none';
   verdictBig.textContent = '…';
   document.getElementById('verdictWord').textContent = '…';
   loading.style.display = 'block';
@@ -658,6 +660,20 @@ form.addEventListener('submit', async (e) => {
     document.getElementById('tokenName').textContent = shownName;
     document.getElementById('tokenMint').textContent =
       data.mint.slice(0, 4) + '…' + data.mint.slice(-4);
+    // Official token logo from CoinGecko (image_url). Hidden entirely
+    // when the token has no logo, or when the image fails to load —
+    // never a broken-image icon; the card then looks as before.
+    const logoEl = document.getElementById('tokenLogo');
+    const imgUrl = (data.image_url || '').trim();
+    if (imgUrl) {
+      logoEl.onerror = () => { logoEl.style.display = 'none'; };
+      logoEl.alt = sym || 'token logo';
+      logoEl.src = imgUrl;
+      logoEl.style.display = 'block';
+    } else {
+      logoEl.removeAttribute('src');
+      logoEl.style.display = 'none';
+    }
     document.getElementById('tokenLine').style.display = 'flex';
     document.getElementById('verdictWord').textContent = data.verdict;
     verdictBig.textContent = data.score + '/100';
