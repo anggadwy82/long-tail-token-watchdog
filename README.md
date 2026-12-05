@@ -141,9 +141,9 @@ labelled **PARTIAL**.
 
 ## Screenshots
 
-![Probols dashboard — verdict card with official data-source logos](shots/probols-clean-dashboard-v1-20261205.png)
-![Top pool liquidity detail — pool list and trade-impact checks](shots/probols-menu-liquidity-v2-20261205.png)
-![Fresh on Solana — newest pools with token logos and trend sparklines](shots/probols-menu-fresh-v2-20261205.png)
+![Probols dashboard — white-blue theme, verdict card with official data-source logos](shots/probols-white-dashboard-v1-20261205.png)
+![Top-10 holders — wave (Gelombang) concentration view](shots/probols-white-holders-wave-v1-20261205.png)
+![Fresh on Solana — newest pools with token logos and trend sparklines](shots/probols-white-fresh-v1-20261205.png)
 
 ## Project
 
