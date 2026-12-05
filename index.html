@@ -80,10 +80,10 @@
 
         <div class="sources">
           <span>DATA:</span>
-          <span class="src-pill"><i style="background:#a3e635"></i>CoinGecko</span>
-          <span class="src-pill"><i style="background:#9945ff"></i>Solana</span>
-          <span class="src-pill"><i style="background:#d6d6ce"></i>RugCheck</span>
-          <span class="src-pill"><i style="background:#1f5cff"></i>Jupiter</span>
+          <span class="src-pill" title="CoinGecko API"><img class="src-logo" src="/assets/source-logos/coingecko.svg" alt="">CoinGecko</span>
+          <span class="src-pill" title="Solana RPC"><img class="src-logo" src="/assets/source-logos/solana.png" alt="">Solana</span>
+          <span class="src-pill" title="RugCheck"><img class="src-logo" src="/assets/source-logos/rugcheck.png" alt="">RugCheck</span>
+          <span class="src-pill" title="Jupiter"><img class="src-logo" src="/assets/source-logos/jupiter.svg" alt="">Jupiter</span>
         </div>
 
         <div class="stats">
@@ -128,11 +128,14 @@
             <span id="tokenName" class="text-muted"></span>
             <span id="tokenMint" class="font-mono text-[13px] text-muted"></span>
           </div>
+          <!-- Official source logos: CoinGecko brand kit CG-Symbol,
+               Solana Foundation logomark, RugCheck favicon, Jupiter
+               favicon. Tooltip names each data source. -->
           <div class="venues">
-            <div class="venue" style="background:#1d7a4f" title="CoinGecko API — market data">CG</div>
-            <div class="venue" style="background:#6d28d9" title="Solana RPC — on-chain data">SOL</div>
-            <div class="venue" style="background:#3a3a34" title="RugCheck — LP lock, creator, insiders">RC</div>
-            <div class="venue" style="background:#1f5cff" title="Jupiter — sell quote">JUP</div>
+            <div class="venue" title="CoinGecko API — market data"><img src="/assets/source-logos/coingecko.svg" alt="CoinGecko"></div>
+            <div class="venue" title="Solana RPC — on-chain data"><img src="/assets/source-logos/solana.png" alt="Solana"></div>
+            <div class="venue" title="RugCheck — LP lock, creator, insiders"><img src="/assets/source-logos/rugcheck.png" alt="RugCheck"></div>
+            <div class="venue" title="Jupiter — sell quote"><img src="/assets/source-logos/jupiter.svg" alt="Jupiter"></div>
           </div>
           <div class="passport-bottom">
             <div>
@@ -685,7 +688,7 @@ function liquidityDetail(row) {
       share == null ? '—' : (share < 0.1 ? 'under 0.1%' : share.toFixed(1) + '%') + ' of top pool'];
   });
   const poolRows = pools.map((p, i) =>
-    `<tr><td>${i + 1}</td><td><b>${esc(p.name || '—')}</b><div class="mint" style="color:#8a8f9e">${esc(p.dex || '')} · ${p.pool_address ? solscanLink(p.pool_address) : '—'}</div></td>` +
+    `<tr><td>${i + 1}</td><td><b>${esc(p.name || '—')}</b><div class="mint" style="color:#8a8f9e">${(p.dex || '').toLowerCase().includes('raydium') ? '<img class="dex-logo" src="/assets/source-logos/raydium.png" alt="Raydium" title="Raydium">' : ''}${esc(p.dex || '')} · ${p.pool_address ? solscanLink(p.pool_address) : '—'}</div></td>` +
     `<td class="num">${fmtMoney(p.liquidity_usd)}</td>` +
     `<td class="num">${fmtMoney(p.volume_24h_usd)}</td>` +
     `<td class="num">${p.trades_24h == null ? '—' : p.trades_24h.toLocaleString('en-US')}</td>` +
