@@ -912,6 +912,43 @@
 }
 
 @layer components {
+  /* ---- Cover backdrop: transparent floating big-token logos ---- */
+  .token-floats {
+    position: absolute; inset: 0; z-index: 0; overflow: hidden;
+    pointer-events: none; user-select: none;
+  }
+  .token-floats .tf {
+    position: absolute; border-radius: 50%; object-fit: cover;
+    opacity: 0.24; filter: saturate(1.05);
+    box-shadow: 0 0 34px rgba(139, 70, 255, 0.22);
+    animation: token-float 9s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  .token-floats .tf-sol    { width: 92px; height: 92px; top: -12px;  left: 42%;   opacity: 0.42; animation-duration: 10s; }
+  .token-floats .tf-bonk   { width: 84px; height: 84px; top: 34%;    right: -20px; opacity: 0.48; animation-duration: 8s; animation-delay: -2s; }
+  .token-floats .tf-jup    { width: 72px; height: 72px; top: 36%;    left: -22px; opacity: 0.40; animation-duration: 11s; animation-delay: -4s; }
+  .token-floats .tf-wif    { width: 68px; height: 68px; top: 50%;    left: 48.5%;   opacity: 0.34; animation-duration: 9.5s; animation-delay: -1s; }
+  .token-floats .tf-usdc   { width: 66px; height: 66px; bottom: 1%;  left: 43%;   opacity: 0.40; animation-duration: 8.5s; animation-delay: -3s; }
+  .token-floats .tf-popcat { width: 88px; height: 88px; bottom: 34%; right: -24px; opacity: 0.44; animation-duration: 10.5s; animation-delay: -5s; }
+  .token-floats .tf-pyth   { width: 58px; height: 58px; top: 78%;    left: 48.5%;   opacity: 0.34; animation-duration: 7.5s; animation-delay: -2.5s; }
+  .token-floats .tf-ray    { width: 64px; height: 64px; bottom: 42%; left: -18px; opacity: 0.36; animation-duration: 9s; animation-delay: -6s; }
+  @keyframes token-float {
+    from { transform: translateY(-7px) rotate(-2.5deg); }
+    to   { transform: translateY(9px) rotate(2.5deg); }
+  }
+  @media (max-width: 899px) {
+    .token-floats .tf { opacity: 0.22 !important; }
+    .token-floats .tf-sol { width: 54px; height: 54px; left: auto; right: 4%; top: 2px; }
+    .token-floats .tf-bonk { width: 46px; height: 46px; right: 22%; top: 44px; }
+    .token-floats .tf-popcat { width: 52px; height: 52px; right: 2%; bottom: 2%; }
+    .token-floats .tf-wif, .token-floats .tf-pyth, .token-floats .tf-usdc { display: none; }
+    .token-floats .tf-jup { width: 42px; height: 42px; top: 34%; }
+    .token-floats .tf-ray { width: 40px; height: 40px; bottom: 8%; left: 2%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .token-floats .tf { animation: none; }
+  }
+
   /* ---- Motion layer: glyph field, demo loop, marquee ---- */
   .glyph-field {
     position: absolute; top: 0; right: -10px; z-index: 0;
