@@ -129,3 +129,7 @@ version stays reachable after a new deploy. Do not delete old deployments.
 - Fix: real cell padding + hairline row dividers + muted labels (both themes via CSS vars); RPC reason now ONE footnote under the table ("Solana RPC did not answer — on-chain values above couldn't be fetched."); pool Created date human ("6 Dec 2026, 08:27 UTC"); logo URL display truncated to 42 chars (full href kept).
 - No data invented: unavailable stays unavailable; Revoked only when RPC actually answered.
 - Live verified by curl: page refs tailwind.css?v=20261206-rawdata, served CSS has .raw-footnote, /api/check returns JSON (Lone RISKY 75).
+- Visual check via device browser 19:32-19:33 WIB (hard refresh, section expanded): label/value gap confirmed, "Solana RPC did not answer" exactly 1x as footnote, Created "6 Dec 2026, 08:27 UTC", logo URL truncated with ellipsis. (Live verdict at that moment: SKIP 35/100 — live data varies as upstream answers.)
+
+## 2026-12-06 ~19:36 WIB — Disclaimer spacing (commit 25f1b7e, deploy a89d18af)
+- User: disclaimer line under SHOW THE DATA was too cramped ("kemepetan"). Fix: .raw-disclaimer now margin-top 14px, 12.5px muted text (was unstyled, 0 margin). Live verified: page refs tailwind.css?v=20261206-rawdata2, served CSS has the rule.
