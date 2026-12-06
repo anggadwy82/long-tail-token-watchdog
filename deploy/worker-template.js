@@ -1011,7 +1011,8 @@ async function handleRequest(request, env) {
       headers: { "Content-Type": "image/x-icon", "Cache-Control": "public, max-age=86400" },
     });
   }
-  if (url.pathname === "/assets/og-probols.png") {
+  if (url.pathname === "/assets/og-probols.png" || url.pathname === "/assets/og-probols-v2.png") {
+    // Both paths serve OG v2 (2026-12-06); v1 PNG file stays in the repo as backup.
     return new Response(b64decode(OG_PNG_B64), {
       headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" },
     });
