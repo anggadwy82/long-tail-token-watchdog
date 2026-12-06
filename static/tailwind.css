@@ -2932,6 +2932,11 @@ html[data-theme="light"] {
     font-size: 12.5px;
     color: var(--color-muted);
   }
+  .raw-disclaimer {
+    margin-top: 14px;
+    font-size: 12.5px;
+    color: var(--color-muted);
+  }
   #rawDataBody {
     overflow-x: auto;
   }

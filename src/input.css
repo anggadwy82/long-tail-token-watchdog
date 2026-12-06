@@ -1292,6 +1292,7 @@ html[data-theme="light"] {
   .raw-tbl tr + tr th, .raw-tbl tr + tr td { border-top: 1px solid var(--color-line-soft); }
   .raw-tbl td { overflow-wrap: anywhere; }
   .raw-footnote { margin-top: 10px; font-size: 12.5px; color: var(--color-muted); }
+  .raw-disclaimer { margin-top: 14px; font-size: 12.5px; color: var(--color-muted); }
   #rawDataBody { overflow-x: auto; }
 
   /* One-menu detail area below the always-visible dashboard */
