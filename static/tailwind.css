@@ -3823,6 +3823,8 @@ html[data-theme="light"] .theme-toggle .icon-moon {
   pointer-events: none;
   border-radius: inherit;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 62%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 62%);
 }
 .verdict-chart-bg svg {
   width: 100%;
