@@ -45,3 +45,32 @@ version stays reachable after a new deploy. Do not delete old deployments.
   `deploy/pages_deploy.py` direct-upload script (no wrangler login
   needed; uses the registered Cloudflare API token via
   `custom.cloudflare`).
+
+  **BUG in that deploy (found 6 Dec 14:00 WIB, user screenshot):**
+  the deploy was static-only — `_worker.js` was NOT included, so
+  `/api/check` and `/api/new-pools` returned `index.html` and the UI
+  showed "Check failed: Unexpected token '<', "<!DOCTYPE "... is not
+  valid JSON" + "Fresh pools unavailable: ..." — the verdict card
+  hung on loading and Fresh errored. Root cause: the Pages API only
+  wires `_worker.js` when it is sent as its own multipart field on
+  the deployment create; a manifest entry just publishes the source
+  as a static file at `/_worker.js` (200, wrong). Two lessons in
+  `deploy/pages_deploy.py` now: (1) `_worker.js` goes as a multipart
+  field, never in the manifest; (2) the OG PNG (492 KiB) pushed the
+  rebuilt Worker over the 1 MB limit (1.374.617 byte, build.py
+  assert) — v7 is now embedded as JPEG
+  `assets/og-probols-v7-grad.jpg` (78 KiB, quality 85, visually
+  identical), meta points to the `.jpg`, Worker serves all OG paths
+  as `image/jpeg`. Production deployment
+  https://093682de.probols.pages.dev (6 Dec 14:02 WIB), live at
+  https://probols.pages.dev. Verified live: `/api/check` returns
+  JSON (PARTIAL 50 — see note below), `/api/new-pools` returns JSON
+  pools, `/api/sol-price` returns JSON, `/_worker.js` is 404 (wired
+  as the Worker, not a static file), OG `.jpg` is 200.
+  **NOTE:** live `/api/check` for BONK currently returns PARTIAL 50
+  because the upstreams fail from Cloudflare IPs — Solana RPC
+  blocked, CoinGecko token endpoint HTTP 404, RugCheck HTTP 400 —
+  the same result the old (feea4ee3) deployment returned. The card
+  now renders a verdict instead of hanging, but it is not the
+  REAL 100/100 the local server/demo recording shows. Fixing the
+  upstream blocks is separate work (Main chat owns the site).
