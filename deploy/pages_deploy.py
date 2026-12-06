@@ -150,19 +150,22 @@ def main(argv):
     ).stdout.strip()
 
     tmp, files = stage_from_head()
-    # Rebuild the Worker from committed HEAD so _worker.js matches it.
+    # Rebuild the Worker from committed HEAD so it matches the deploy.
     # _worker.js is REQUIRED, not optional: it serves /api/check,
     # /api/quote, /api/new-pools and /api/sol-price. A static-only
     # deployment returns index.html for /api/*, so the verdict card
     # hangs on loading forever (seen 6 Dec 2026).
+    # It is sent as its own multipart field on the deployment create —
+    # NOT as a manifest entry (a manifest entry just publishes the
+    # source as a static file at /_worker.js and wires nothing).
     subprocess.run(
         [sys.executable, "deploy/build.py"], cwd=REPO, check=True,
     )
     worker = REPO / "deploy" / "worker.js"
-    data = worker.read_bytes()
-    files["/_worker.js"] = (data, blake3.blake3(data).hexdigest()[:32])
+    worker_bytes = worker.read_bytes()
     print(f"staged {len(files)} files from {rev[:7]} "
-          f"({sum(len(d) for d, _ in files.values()) / 1024:.0f} KiB)")
+          f"({sum(len(d) for d, _ in files.values()) / 1024:.0f} KiB) "
+          f"+ _worker.js ({len(worker_bytes) / 1024:.0f} KiB)")
     manifest = {path: h for path, (_, h) in files.items()}
     if args.dry_run:
         for path, h in manifest.items():
@@ -213,6 +216,7 @@ def main(argv):
         # manifest MUST be a plain form field (no filename/content-type);
         # sending it as a file part makes the API reject it (400/8000096).
         ("manifest", json.dumps(manifest), None),
+        ("_worker.js", worker_bytes, "application/javascript"),
         ("branch", "main", None),
         ("commit_hash", rev, None),
         ("commit_message", subject, None),
