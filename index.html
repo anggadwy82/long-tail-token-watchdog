@@ -17,7 +17,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <script>try{var t=localStorage.getItem('probols-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="/static/tailwind.css?v=20261206-motion">
+<link rel="stylesheet" href="/static/tailwind.css?v=20261206-rawdata">
 </head>
 <body>
 <!-- Probols brand mark (single definition, reused via <use>): three curved
@@ -2058,35 +2058,35 @@ function renderRawData(raw) {
   // A null mint/freeze authority means "revoked" ONLY when the RPC
   // actually answered. On an RPC failure the same null means unknown
   // — never show "Revoked" for data that was never fetched.
-  const ocUnav = raw.onchain_available === false
-    ? '<span class="text-muted">unavailable (Solana RPC did not answer)</span>'
-    : unav;
+  // The RPC failure reason is shown ONCE as a footnote under the
+  // table (6 Dec 2026 tidy-up), not repeated on every row.
+  const rpcDown = raw.onchain_available === false;
   const addr = v => v == null ? unav
     : `<span class="font-mono">${esc(String(v))}</span>`;
   const rows = [];
   rows.push(['Mint address', addr(lastMint)]);
   rows.push(['Mint authority', raw.mint_authority == null
-    ? (raw.onchain_available === false ? ocUnav
+    ? (rpcDown ? unav
       : '<b style="color:var(--color-real)">Revoked</b>') : addr(raw.mint_authority)]);
   rows.push(['Freeze authority', raw.freeze_authority == null
-    ? (raw.onchain_available === false ? ocUnav
+    ? (rpcDown ? unav
       : '<b style="color:var(--color-real)">Revoked</b>') : addr(raw.freeze_authority)]);
   const human = humanSupply(raw.supply, raw.decimals);
   rows.push(['Supply', human == null
-    ? (raw.onchain_available === false ? ocUnav : unav)
+    ? unav
     : esc(human) + (raw.supply != null
       ? ` <span class="text-muted">(${esc(String(raw.supply))} raw units)</span>` : '')]);
   rows.push(['Decimals', raw.decimals == null
-    ? (raw.onchain_available === false ? ocUnav : unav) : esc(String(raw.decimals))]);
+    ? unav : esc(String(raw.decimals))]);
   const prog = raw.token_program;
   rows.push(['Token program', prog == null
-    ? (raw.onchain_available === false ? ocUnav : unav)
+    ? unav
     : (KNOWN_PROGRAMS[prog] ? esc(KNOWN_PROGRAMS[prog]) + ' ' : '') + addr(prog)]);
   rows.push(['Name', raw.name == null ? unav : esc(raw.name)]);
   rows.push(['Symbol', raw.symbol == null ? unav : esc(raw.symbol)]);
   rows.push(['Logo URL', raw.image_url == null ? unav
     : `<a href="${esc(raw.image_url)}" target="_blank" rel="noopener" ` +
-      `class="text-link hover:underline">${esc(raw.image_url)}</a>`]);
+      `class="text-link hover:underline">${esc(shortUrl(raw.image_url))}</a>`]);
   const tp = raw.top_pool;
   rows.push(['Top pool', !tp ? unav : [
     tp.name ? esc(tp.name) : null,
@@ -2094,7 +2094,7 @@ function renderRawData(raw) {
     tp.pool_address ? 'Pool: ' + esc(tp.pool_address) : null,
     tp.liquidity_usd != null
       ? 'Liquidity: $' + Math.round(tp.liquidity_usd).toLocaleString('en-US') : null,
-    tp.pool_created_at ? 'Created: ' + esc(tp.pool_created_at) : null,
+    tp.pool_created_at ? 'Created: ' + esc(fmtPoolDate(tp.pool_created_at)) : null,
     tp.trades_24h != null
       ? tp.trades_24h.toLocaleString('en-US') + ' trades in 24h' : null,
   ].filter(Boolean).join('<br>') || unav]);
@@ -2103,7 +2103,30 @@ function renderRawData(raw) {
   rows.push(['Sources', (raw.sources || []).map(esc).join(' · ') || unav]);
   rawDataBody.innerHTML = '<table class="raw-tbl"><tbody>' +
     rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('') +
-    '</tbody></table>';
+    '</tbody></table>' +
+    (rpcDown ? '<p class="raw-footnote">Solana RPC did not answer — ' +
+      'on-chain values above couldn\'t be fetched.</p>' : '');
+}
+
+// Short display form for a long URL: keep the full href, show a
+// truncated label so a 60-char asset URL doesn't wreck the table.
+function shortUrl(u) {
+  const s = String(u);
+  return s.length > 42 ? s.slice(0, 42) + '…' : s;
+}
+
+// "2026-12-06T08:27:36Z" -> "6 Dec 2026, 08:27 UTC". Invalid input
+// falls back to the raw string — never hide the value.
+function fmtPoolDate(iso) {
+  try {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const p2 = n => String(n).padStart(2, '0');
+    return `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}, ` +
+      `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())} UTC`;
+  } catch (e) { return iso; }
 }
 
 function fmtHumanNum(s) {
