@@ -39,4 +39,9 @@ version stays reachable after a new deploy. Do not delete old deployments.
   the old three-stop bar with a teal tail looked muddy and a
   full-width bar poked past the card's rounded top corners
   (overflow:hidden is not an option: the LIVE NOW badge sticks out
-  above the card). CSS cache-bust `?v=20261206-og7`.
+  above the card). CSS cache-bust `?v=20261206-og7`. Production
+  deployment https://02b5e151.probols.pages.dev (6 Dec 13:52 WIB),
+  live at https://probols.pages.dev — deployed with the new
+  `deploy/pages_deploy.py` direct-upload script (no wrangler login
+  needed; uses the registered Cloudflare API token via
+  `custom.cloudflare`).
