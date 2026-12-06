@@ -19,6 +19,7 @@ The venv needs blake3 (`python3 -m venv /tmp/cfdeploy-venv &&
 tokens or the upload JWT.
 """
 import argparse
+import atexit
 import base64
 import hashlib
 import importlib.util
@@ -29,6 +30,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import shutil
 import time
 import urllib.error
 import urllib.request
@@ -150,6 +152,9 @@ def main(argv):
     ).stdout.strip()
 
     tmp, files = stage_from_head()
+    # /tmp is a 512 MB tmpfs: each staging dir is ~69 MB, and leaving
+    # them behind filled /tmp to 100% and broke a deploy (6 Dec 2026).
+    atexit.register(shutil.rmtree, tmp, ignore_errors=True)
     # Rebuild the Worker from committed HEAD so it matches the deploy.
     # _worker.js is REQUIRED, not optional: it serves /api/check,
     # /api/quote, /api/new-pools and /api/sol-price. A static-only

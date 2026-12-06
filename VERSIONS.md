@@ -74,3 +74,22 @@ version stays reachable after a new deploy. Do not delete old deployments.
   now renders a verdict instead of hanging, but it is not the
   REAL 100/100 the local server/demo recording shows. Fixing the
   upstream blocks is separate work (Main chat owns the site).
+
+- **Verdict chart fix (6 Dec 2026 ~14:40 WIB)** — the neon tube
+  chart inside the verdict card ran across the whole card height
+  and struck through the memo text ("above: LP lock, Creator
+  holding, Insider network." read as crossed-out; confirmed by a
+  live browser check 14:37–14:38 WIB, which also confirmed NO
+  horizontal overflow at 100% zoom — the user's screenshot was
+  zoomed in, which is why the hero/card looked cut off at the
+  edges). Fix: `.verdict-chart-bg` now fades out with a mask
+  (`linear-gradient(to bottom, #000 45%, transparent 62%)`) so the
+  line only lives behind the token/score area, never over small
+  text. CSS cache-bust `?v=20261206-chartfix`. Production
+  deployment https://f9e125cf.probols.pages.dev (6 Dec 14:47 WIB),
+  live at https://probols.pages.dev. Same deploy also fixed
+  `deploy/pages_deploy.py` to delete its staging dir on exit —
+  each staging dir is ~69 MB and six of them had filled /tmp
+  (512 MB tmpfs) to 100%, breaking a deploy with "No space left
+  on device" before this fix. Live verified: new CSS serves with
+  the mask, `/api/check` still returns JSON.
