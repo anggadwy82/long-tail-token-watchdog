@@ -27,3 +27,16 @@ version stays reachable after a new deploy. Do not delete old deployments.
   kept in repo as backup; both URL paths serve v2. Production
   deployment https://feea4ee3.probols.pages.dev (6 Dec 13:38 WIB),
   live at https://probols.pages.dev. Worker 837.306 byte (< 1 MB).
+
+- **OG image v7 (6 Dec 2026)** — white/blue/cyan theme (second theme
+  colours: sky-blue glows, teal→blue gradient headline, blue gradient
+  verdict card with BONK 100/100 REAL, liquidity $173.604 from the live
+  check). Stronger background gradients than v6. Meta og:image +
+  twitter:image point to `assets/og-probols-v7-grad.png`; all three OG
+  URL paths serve v7. v1/v2/v3/v4/v5/v6 files kept as backup.
+  Verdict-card top bar fixed in the same commit: two-stop lime →
+  violet gradient at full opacity, inset 14px each side as a pill —
+  the old three-stop bar with a teal tail looked muddy and a
+  full-width bar poked past the card's rounded top corners
+  (overflow:hidden is not an option: the LIVE NOW badge sticks out
+  above the card). CSS cache-bust `?v=20261206-og7`.

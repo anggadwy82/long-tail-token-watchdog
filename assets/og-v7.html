@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Archivo"; src: url("file:///home/hatch/workspace/hackathons/long-tail-token-watchdog/fonts/Archivo-var.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Inter"; src: url("file:///home/hatch/workspace/hackathons/long-tail-token-watchdog/fonts/Inter-var.woff2") format("woff2"); font-weight: 100 900; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1200px; height: 630px;
+    background: #f7fafd;
+    background-image:
+      radial-gradient(780px 540px at 55% -10%, rgba(0, 180, 216, 0.38), transparent 68%),
+      radial-gradient(680px 480px at 92% 8%, rgba(124, 58, 237, 0.22), transparent 68%),
+      radial-gradient(720px 500px at 88% 25%, rgba(0, 150, 199, 0.30), transparent 68%),
+      radial-gradient(620px 460px at -5% 105%, rgba(0, 199, 182, 0.30), transparent 68%),
+      linear-gradient(115deg, rgba(0, 180, 216, 0.10) 0%, rgba(124, 58, 237, 0.06) 55%, transparent 85%);
+    font-family: "Archivo", "Inter", sans-serif;
+    color: #14202b;
+    display: flex; flex-direction: column;
+    padding: 48px 64px 44px;
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand svg { width: 46px; height: 46px; }
+  .brand span { font-size: 36px; font-weight: 800; letter-spacing: -0.5px; color: #14202b; }
+  .pill { font-size: 17px; font-weight: 700; letter-spacing: 2px; color: #00b4d8;
+    border: 1.5px solid rgba(0, 180, 216, 0.55); border-radius: 999px; padding: 9px 18px; background: rgba(255,255,255,0.7); }
+  .main { flex: 1; display: flex; align-items: center; gap: 56px; margin-top: 8px; }
+  .left { flex: 1; }
+  .headline { font-size: 76px; font-weight: 800; letter-spacing: -2px; line-height: 1.04; color: #14202b; }
+  .headline .grad {
+    background: linear-gradient(92deg, #00b4d8 0%, #0077b6 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { margin-top: 18px; font-size: 23px; line-height: 1.45; color: #5b6478; font-weight: 500; }
+  .sub b { color: #14202b; }
+  .badges { display: flex; gap: 14px; margin-top: 26px; }
+  .badge { font-size: 21px; font-weight: 800; letter-spacing: 1px; padding: 9px 20px; border-radius: 999px; border: 2.5px solid; background: rgba(255,255,255,0.6); }
+  .badge.real { color: #00b4d8; border-color: #00b4d8; }
+  .badge.risky { color: #b45309; border-color: #d97706; }
+  .badge.skip { color: #be123c; border-color: #e11d48; }
+  .card {
+    width: 348px; flex: none;
+    background: linear-gradient(150deg, #00c7e6 0%, #0096c7 48%, #0077b6 100%);
+    border: 1.5px solid #00b4d8;
+    border-radius: 28px; padding: 26px 28px 24px;
+    box-shadow: 0 24px 60px rgba(0, 119, 182, 0.35);
+  }
+  .card-top { display: flex; align-items: center; gap: 16px; }
+  .ring { width: 96px; height: 96px; flex: none; }
+  .ring .num { font-size: 30px; font-weight: 800; fill: #ffffff; }
+  .ring .den { font-size: 15px; font-weight: 600; fill: rgba(255,255,255,0.75); }
+  .tok { font-size: 30px; font-weight: 800; color: #fff; }
+  .tok small { display: block; font-size: 16px; font-weight: 500; color: rgba(255,255,255,0.8); margin-top: 4px; }
+  .verdict {
+    margin-top: 20px; text-align: center;
+    background: linear-gradient(180deg, #22d3ee, #00b4d8); color: #14202b;
+    font-size: 30px; font-weight: 800; letter-spacing: 3px;
+    border-radius: 14px; padding: 12px 0;
+  }
+  .rows { margin-top: 18px; }
+  .row { display: flex; justify-content: space-between; align-items: center;
+    font-size: 18px; color: rgba(255,255,255,0.92); padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.22); }
+  .row:last-child { border-bottom: none; }
+  .row .ok { color: #9dff3a; font-weight: 800; }
+  .foot { display: flex; justify-content: space-between; align-items: center;
+    font-size: 21px; color: #7a8199; font-weight: 500; }
+  .foot b { color: #3d465c; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0096c7"/><stop offset="45%" stop-color="#00b4d8"/><stop offset="100%" stop-color="#0077b6"/>
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round">
+          <path d="M32 86 V16"/>
+          <path d="M32 20 C56 13 78 25 78 42 C78 59 56 69 32 62"/>
+          <path d="M32 37 C46 33 59 36 59 44 C59 52 46 55 32 52"/>
+          <circle cx="74" cy="80" r="7" fill="#00d4ff" stroke="none"/>
+        </g>
+      </svg>
+      <span>probols</span>
+    </div>
+    <div class="pill">SOLANA TOKEN CHECKER</div>
+  </div>
+
+  <div class="main">
+    <div class="left">
+      <div class="headline">Probe a token<br><span class="grad">before you buy.</span></div>
+      <div class="sub">Paste a Solana mint. Live market + on-chain<br>checks give a verdict — <b>no wallet connect.</b></div>
+      <div class="badges">
+        <span class="badge real">REAL</span>
+        <span class="badge risky">RISKY</span>
+        <span class="badge skip">SKIP</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-top">
+        <svg class="ring" viewBox="0 0 96 96">
+          <circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="9"/>
+          <circle cx="48" cy="48" r="40" fill="none" stroke="#9dff3a" stroke-width="9" stroke-linecap="round"
+            stroke-dasharray="251.3" stroke-dashoffset="0" transform="rotate(-90 48 48)"/>
+          <text x="48" y="52" text-anchor="middle" class="num">100</text>
+          <text x="48" y="70" text-anchor="middle" class="den">/100</text>
+        </svg>
+        <div class="tok">BONK<small>Solana · Live check</small></div>
+      </div>
+      <div class="verdict">✓ REAL</div>
+      <div class="rows">
+        <div class="row"><span>Liquidity</span><span class="ok">$173,604 ✓</span></div>
+        <div class="row"><span>Top holders</span><span class="ok">Healthy ✓</span></div>
+        <div class="row"><span>Sell simulation</span><span class="ok">Pass ✓</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot"><span><b>probols.pages.dev</b></span><span>Free to check · Public data only</span></div>
+</body>
+</html>

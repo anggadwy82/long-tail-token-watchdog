@@ -440,14 +440,19 @@ html[data-theme="light"] {
     border: 1px solid var(--color-line);
   }
   /* The Internet Designs dashboard pattern: a thin brand gradient bar
-     caps the card so the verdict reads as one unit, not a plain box. */
+     caps the card so the verdict reads as one unit, not a plain box.
+     Kept to two stops (lime → violet) at full opacity so the bar reads
+     as one clean line — the old three-stop version with a teal tail
+     looked muddy. The bar is inset 14px each side as a pill: a
+     full-width bar poked past the card's rounded top corners (the
+     card can't use overflow:hidden — the LIVE NOW badge sticks out
+     above it), so the inset pill sits neatly inside the curve. */
   .verdict::before {
     content: "";
     position: absolute;
-    top: 0; left: 0; right: 0; height: 4px;
-    border-radius: 22px 22px 0 0;
-    background: linear-gradient(90deg, #9dff3a, #8b46ff 70%, #00a99d);
-    opacity: 0.85;
+    top: 0; left: 14px; right: 14px; height: 5px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #9dff3a, #8b46ff);
     pointer-events: none;
   }
   /* Design Bookmark Motion: the card settles in when a verdict lands

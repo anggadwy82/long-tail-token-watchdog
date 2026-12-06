@@ -928,12 +928,11 @@ html[data-theme="light"] {
     content: "";
     position: absolute;
     top: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    border-radius: 22px 22px 0 0;
-    background: linear-gradient(90deg, #9dff3a, #8b46ff 70%, #00a99d);
-    opacity: 0.85;
+    left: 14px;
+    right: 14px;
+    height: 5px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #9dff3a, #8b46ff);
     pointer-events: none;
   }
   @keyframes verdictIn {
