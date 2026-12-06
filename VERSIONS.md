@@ -75,6 +75,27 @@ version stays reachable after a new deploy. Do not delete old deployments.
   REAL 100/100 the local server/demo recording shows. Fixing the
   upstream blocks is separate work (Main chat owns the site).
 
+- **Check-landing motion (6 Dec 2026 ~15:28 WIB)** — the check
+  felt stiff (graph + score appeared instantly). Now, when a
+  verdict lands: the neon tube draws itself left → right
+  (stroke-dashoffset, staggered glow → body → core → highlight,
+  ~1–1.4s), the area fill fades in, the end dot pops last, the
+  score counts up then pops as it lands, the verdict word blurs
+  in, and the card settles with a softer entrance. All respect
+  prefers-reduced-motion. CSS cache-bust `?v=20261206-motion`.
+  Production deployment https://9b4b9f2b.probols.pages.dev,
+  live at https://probols.pages.dev. Verified by measurement
+  (local server + headless browser sampling computed styles):
+  chart stroke-dashoffset animates 865px → 0 over ~1s, word
+  opacity 0 → 1 over ~0.5s. Device-browser stills missed the
+  effects twice because they are ~0.5–1.4s and screenshots land
+  after — stills are the wrong tool for this; the numbers prove
+  the motion runs. Caveat: the draw-in only exists when the
+  check HAS chart data — BONK currently returns PARTIAL 50 with
+  no market data, so no line at all (same upstream issue as
+  above); GEP (REAL 85) shows the line, and the memo stays clean
+  under the new mask fade.
+
 - **Verdict chart fix (6 Dec 2026 ~14:40 WIB)** — the neon tube
   chart inside the verdict card ran across the whole card height
   and struck through the memo text ("above: LP lock, Creator
