@@ -123,3 +123,9 @@ version stays reachable after a new deploy. Do not delete old deployments.
   https://c449b98b.probols.pages.dev, live at
   https://probols.pages.dev. Live verified: served CSS has no
   `verdict::before` rule anymore.
+
+## 2026-12-06 ~19:31 WIB — SHOW THE DATA tidy (commit 10a02a6, deploy 63488947)
+- User screenshot of Lone check (mint C158h...) showed the raw-values table looking rough: label/value cells touched ("Freeze authorityunavailable"), "unavailable (Solana RPC did not answer)" repeated 6x, raw ISO date, full 60-char logo URL.
+- Fix: real cell padding + hairline row dividers + muted labels (both themes via CSS vars); RPC reason now ONE footnote under the table ("Solana RPC did not answer — on-chain values above couldn't be fetched."); pool Created date human ("6 Dec 2026, 08:27 UTC"); logo URL display truncated to 42 chars (full href kept).
+- No data invented: unavailable stays unavailable; Revoked only when RPC actually answered.
+- Live verified by curl: page refs tailwind.css?v=20261206-rawdata, served CSS has .raw-footnote, /api/check returns JSON (Lone RISKY 75).
