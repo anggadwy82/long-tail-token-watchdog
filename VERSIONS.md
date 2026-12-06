@@ -93,3 +93,12 @@ version stays reachable after a new deploy. Do not delete old deployments.
   (512 MB tmpfs) to 100%, breaking a deploy with "No space left
   on device" before this fix. Live verified: new CSS serves with
   the mask, `/api/check` still returns JSON.
+
+- **Verdict top bar removed (6 Dec 2026 ~15:15 WIB)** — the
+  lime → violet gradient bar was removed entirely at the user's
+  request: even as an inset pill it read as a straight line that
+  never reached the card's curved corners. CSS cache-bust
+  `?v=20261206-nobar`. Production deployment
+  https://c449b98b.probols.pages.dev, live at
+  https://probols.pages.dev. Live verified: served CSS has no
+  `verdict::before` rule anymore.
