@@ -444,8 +444,25 @@ html[data-theme="light"] {
      corners (user, 6 Dec 2026) — removed entirely. */
   /* Design Bookmark Motion: the card settles in when a verdict lands
      (JS swaps the status class on every check, so this replays per check). */
-  @keyframes verdictIn { from { opacity: 0.55; transform: translateY(10px) scale(0.99); } }
-  .verdict.REAL, .verdict.RISKY, .verdict.SKIP, .verdict.PARTIAL { animation: verdictIn 0.45s ease; }
+  @keyframes verdictIn { from { opacity: 0.55; transform: translateY(14px) scale(0.985); } }
+  .verdict.REAL, .verdict.RISKY, .verdict.SKIP, .verdict.PARTIAL { animation: verdictIn 0.5s cubic-bezier(.65,0,.35,1); }
+  /* Check-landing choreography (user, 6 Dec 2026: the check felt stiff —
+     the graph and score used to appear instantly). The neon tube draws
+     itself left → right (JS, stroke-dashoffset), the area fill fades in,
+     the end dot pops last; the score counts up then pops as it lands;
+     the verdict word blurs in. All replay per check via class re-add. */
+  @keyframes chartFillIn { from { opacity: 0; } }
+  .verdict-chart-bg .chart-fill { animation: chartFillIn .8s ease .45s both; }
+  @keyframes chartDotPop { from { transform: scale(0); opacity: 0; } }
+  .verdict-chart-bg .chart-dot { transform-box: fill-box; transform-origin: center; animation: chartDotPop .45s cubic-bezier(.34,1.56,.64,1) 1.05s both; }
+  @keyframes scorePop { 0% { transform: scale(1); } 35% { transform: scale(1.14); } 100% { transform: scale(1); } }
+  .verdict .big.score-pop { animation: scorePop .55s cubic-bezier(.34,1.56,.64,1) .7s both; }
+  @keyframes wordIn { from { opacity: 0; filter: blur(6px); transform: translateY(4px); } }
+  .verdict #verdictWord.word-in { animation: wordIn .5s ease both; }
+  @media (prefers-reduced-motion: reduce) {
+    .verdict-chart-bg .chart-fill, .verdict-chart-bg .chart-dot,
+    .verdict .big.score-pop, .verdict #verdictWord.word-in { animation: none; }
+  }
   .verdict.REAL {
     border-color: #0077b6;
     background-image: linear-gradient(135deg, rgba(0, 150, 199, 0.10) 0%, rgba(0, 150, 199, 0.02) 45%, transparent 60%);

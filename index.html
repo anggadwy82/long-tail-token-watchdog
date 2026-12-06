@@ -17,7 +17,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <script>try{var t=localStorage.getItem('probols-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="/static/tailwind.css?v=20261206-nobar">
+<link rel="stylesheet" href="/static/tailwind.css?v=20261206-motion">
 </head>
 <body>
 <!-- Probols brand mark (single definition, reused via <use>): three curved
@@ -458,20 +458,39 @@ function renderVerdictChart(data) {
   const line = up ? 'var(--verdict-chart-line)' : '#fda4af';
   const last = xy[xy.length - 1];
   const tube = (w, op, style) =>
-    `<path d="${d}" fill="none" style="stroke:${line}${style || ''}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
+    `<path class="chart-draw" d="${d}" fill="none" style="stroke:${line}${style || ''}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
   el.innerHTML =
     `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">` +
     '<defs><linearGradient id="verdictChartFill" x1="0" y1="0" x2="0" y2="1">' +
     '<stop offset="0%" style="stop-color:var(--verdict-chart-fill)" stop-opacity="0.16"/>' +
     '<stop offset="100%" style="stop-color:var(--verdict-chart-fill)" stop-opacity="0.01"/>' +
     '</linearGradient></defs>' +
-    `<path d="${d} L${W - PAD},${H} L${PAD},${H} Z" fill="url(#verdictChartFill)"/>` +
+    `<path class="chart-fill" d="${d} L${W - PAD},${H} L${PAD},${H} Z" fill="url(#verdictChartFill)"/>` +
     tube(15, 0.14, `;filter:drop-shadow(0 0 5px ${line})`) +
     tube(8, 0.22) +
     tube(3.5, 0.5) +
-    `<path d="${d}" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" transform="translate(0,-2)"/>` +
-    `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4" style="fill:${line}" opacity="0.7"/>` +
+    `<path class="chart-draw" d="${d}" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" transform="translate(0,-2)"/>` +
+    `<circle class="chart-dot" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4" style="fill:${line}" opacity="0.7"/>` +
     '</svg>';
+  // Draw-in reveal: the neon tube draws itself left → right when a
+  // verdict lands (staggered glow → body → core → highlight), the
+  // area fill fades in behind it and the end dot pops last. This is
+  // the signature motion that makes a check feel alive instead of
+  // stiff — the chart used to appear instantly. Skipped entirely
+  // under prefers-reduced-motion (static final state).
+  if (!REDUCED_MOTION) {
+    const svg = el.querySelector('svg');
+    const strokes = svg ? svg.querySelectorAll('path.chart-draw') : [];
+    strokes.forEach((p, i) => {
+      let len = 1400;
+      try { len = p.getTotalLength(); } catch (e) {}
+      p.style.strokeDasharray = len;
+      p.style.strokeDashoffset = len;
+      p.getBoundingClientRect();
+      p.style.transition = 'stroke-dashoffset 1s cubic-bezier(.65,0,.35,1) ' + (i * 0.12) + 's';
+      p.style.strokeDashoffset = '0';
+    });
+  }
 }
 
 function holderWave(holders) {
@@ -2413,8 +2432,11 @@ form.addEventListener('submit', async (e) => {
       logoEl.style.display = 'none';
     }
     document.getElementById('tokenLine').style.display = 'flex';
-    document.getElementById('verdictWord').textContent = data.verdict;
+    const wordEl = document.getElementById('verdictWord');
+    wordEl.textContent = data.verdict;
+    wordEl.classList.remove('word-in'); void wordEl.offsetWidth; wordEl.classList.add('word-in');
     countUpScore(verdictBig, data.score);
+    verdictBig.classList.remove('score-pop'); void verdictBig.offsetWidth; verdictBig.classList.add('score-pop');
     const marks = { REAL: '✓ VERIFIED', RISKY: '⚠ REVIEW', SKIP: '✕ NOT SAFE', PARTIAL: '◐ PARTIAL' };
     verdictMark.textContent = marks[data.verdict] || '';
     verdictMark.style.display = 'flex';
