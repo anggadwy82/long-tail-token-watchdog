@@ -11,6 +11,8 @@ const FONT_INTER_B64 = "__FONT_INTER_B64__";
 const FONT_JETBRAINS_B64 = "__FONT_JETBRAINS_B64__";
 const FAVICON_SVG_B64 = "__FAVICON_SVG_B64__";
 const FAVICON_ICO_B64 = "__FAVICON_ICO_B64__";
+// OG preview image (Godly Recent: social preview). Committed in assets/.
+const OG_PNG_B64 = "__OG_PNG_B64__";
 // Official data-source logos (committed in assets/source-logos/).
 const LOGO_COINGECKO_B64 = "__LOGO_COINGECKO_B64__";
 const LOGO_SOLANA_B64 = "__LOGO_SOLANA_B64__";
@@ -1007,6 +1009,11 @@ async function handleRequest(request, env) {
   if (url.pathname === "/favicon.ico") {
     return new Response(b64decode(FAVICON_ICO_B64), {
       headers: { "Content-Type": "image/x-icon", "Cache-Control": "public, max-age=86400" },
+    });
+  }
+  if (url.pathname === "/assets/og-probols.png") {
+    return new Response(b64decode(OG_PNG_B64), {
+      headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" },
     });
   }
   const sourceLogos = {

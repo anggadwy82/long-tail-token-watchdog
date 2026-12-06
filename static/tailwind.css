@@ -314,6 +314,9 @@
   .justify-self-center {
     justify-self: center;
   }
+  .rounded {
+    border-radius: 0.25rem;
+  }
   .border {
     border-style: var(--tw-border-style);
     border-width: 1px;
@@ -606,6 +609,15 @@ html[data-theme="light"] {
     pointer-events: none;
     overflow: hidden;
     background: radial-gradient(640px 420px at 50% 2%, rgba(0, 150, 199, 0.10), transparent 70%), radial-gradient(820px 520px at 50% 16%, rgba(0, 150, 199, 0.05), transparent 70%);
+    animation: glowBreathe 9s ease-in-out infinite;
+  }
+  @keyframes glowBreathe {
+    0%, 100% {
+      opacity: 0.75;
+    }
+    50% {
+      opacity: 1;
+    }
   }
   .hero {
     position: relative;
@@ -656,6 +668,10 @@ html[data-theme="light"] {
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--color-brand-deep);
+    border: 1px solid var(--color-line);
+    background: var(--color-panel);
+    border-radius: 999px;
+    padding: 7px 14px;
   }
   .hero-title {
     font-family: var(--font-display);
@@ -740,11 +756,22 @@ html[data-theme="light"] {
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
-    transition: filter 0.15s ease, box-shadow 0.15s ease;
+    transition: filter 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
   }
   .btn-primary:hover {
     filter: brightness(1.08);
     box-shadow: 0 4px 18px rgba(0, 150, 199, 0.35);
+    transform: translateY(-1px);
+  }
+  .btn-primary:active {
+    transform: translateY(0) scale(0.97);
+  }
+  .btn-primary .btn-arrow {
+    display: inline-block;
+    transition: transform 0.18s ease;
+  }
+  .btn-primary:hover .btn-arrow {
+    transform: translateX(3px);
   }
   .btn-primary:disabled {
     opacity: 0.5;
@@ -896,6 +923,27 @@ html[data-theme="light"] {
     padding: 26px 28px 24px;
     background: #ffffff;
     border: 1px solid var(--color-line);
+  }
+  .verdict::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    border-radius: 22px 22px 0 0;
+    background: linear-gradient(90deg, #9dff3a, #8b46ff 70%, #00a99d);
+    opacity: 0.85;
+    pointer-events: none;
+  }
+  @keyframes verdictIn {
+    from {
+      opacity: 0.55;
+      transform: translateY(10px) scale(0.99);
+    }
+  }
+  .verdict.REAL, .verdict.RISKY, .verdict.SKIP, .verdict.PARTIAL {
+    animation: verdictIn 0.45s ease;
   }
   .verdict.REAL {
     border-color: #0077b6;
@@ -1172,6 +1220,13 @@ html[data-theme="light"] {
     display: block;
     font-size: 13px;
     color: #14202b;
+  }
+  .mini b svg {
+    width: 14px;
+    height: 14px;
+    vertical-align: -2px;
+    margin-right: 4px;
+    color: #008f83;
   }
   .mini span {
     font-size: 12px;
@@ -3721,6 +3776,13 @@ html[data-theme="dark"] .token-floats .tf {
 .theme-toggle svg {
   width: 19px;
   height: 19px;
+  transition: transform 0.35s ease;
+}
+.theme-toggle:hover svg {
+  transform: rotate(25deg);
+}
+.theme-toggle:active svg {
+  transform: rotate(90deg) scale(0.92);
 }
 html[data-theme="dark"] .theme-toggle .icon-sun {
   display: block;
@@ -4164,7 +4226,36 @@ html[data-theme="dark"] .compare-tbl .winner-col {
   border-color: var(--color-brand);
 }
 .chip, .src-pill, .side-item {
-  transition: background .15s ease, color .15s ease, border-color .15s ease;
+  transition: background .15s ease, color .15s ease, border-color .15s ease, transform .15s ease;
+}
+.chip:hover, .side-item:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.cta-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+.cta-trust span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cta-trust svg {
+  width: 14px;
+  height: 14px;
+  color: #008f83;
+  flex: none;
+}
+html[data-theme="dark"] .cta-trust svg {
+  color: var(--color-real);
+}
+html[data-theme="dark"] .mini b svg {
+  color: var(--color-real);
 }
 button:focus-visible, a:focus-visible, input:focus-visible {
   outline: 2px solid var(--color-brand);
@@ -4175,6 +4266,21 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     transition: none;
   }
   .tile:hover {
+    transform: none;
+  }
+  .verdict.REAL, .verdict.RISKY, .verdict.SKIP, .verdict.PARTIAL {
+    animation: none;
+  }
+  .bg-glow {
+    animation: none;
+  }
+  .theme-toggle:hover svg, .theme-toggle:active svg {
+    transform: none;
+  }
+  .btn-primary:hover {
+    transform: none;
+  }
+  .chip:hover, .side-item:hover:not(:disabled) {
     transform: none;
   }
 }

@@ -4,11 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Probols — AI token checker for Solana. Probe a token before you buy.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Probols — probe a Solana token before you buy">
+<meta property="og:description" content="Paste a Solana mint address. Live market data + on-chain checks give a verdict: REAL / RISKY / SKIP. No wallet connect.">
+<meta property="og:url" content="https://probols.pages.dev/">
+<meta property="og:image" content="https://probols.pages.dev/assets/og-probols.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Probols — probe a Solana token before you buy">
+<meta name="twitter:description" content="Paste a Solana mint address. Live market data + on-chain checks give a verdict: REAL / RISKY / SKIP. No wallet connect.">
+<meta name="twitter:image" content="https://probols.pages.dev/assets/og-probols.png">
 <title>Probols — probe a Solana token before you buy</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <script>try{var t=localStorage.getItem('probols-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="/static/tailwind.css?v=20261205-perf1">
+<link rel="stylesheet" href="/static/tailwind.css?v=20261206-noah1">
 </head>
 <body>
 <!-- Probols brand mark (single definition, reused via <use>): three curved
@@ -100,8 +109,9 @@
           <input id="mint" class="field" type="text" placeholder="Solana mint address, e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
                  autocomplete="off" spellcheck="false">
           <button id="pasteBtn" type="button" class="btn-paste" title="Paste a mint address from clipboard">Paste</button>
-          <button id="go" type="submit" class="btn-primary" aria-label="Check token" title="Check token">Check token →</button>
+          <button id="go" type="submit" class="btn-primary" aria-label="Check token" title="Check token">Check token <span class="btn-arrow" aria-hidden="true">→</span></button>
         </form>
+        <p class="cta-trust"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>No wallet connect</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Free to check</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Public data only</span></p>
         <p class="examples mt-4 text-[13px] text-muted">Try:
           <button type="button" class="chip" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>
           <button type="button" class="chip" data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v">USDC</button>
@@ -196,9 +206,9 @@
             </div>
           </div>
           <div class="minis">
-            <div class="mini"><b><i>◈</i> On-chain only</b><span>Reads public data — nothing to connect.</span></div>
-            <div class="mini"><b><i>◈</i> No wallet connect</b><span>Paste an address, get a verdict.</span></div>
-            <div class="mini"><b><i>◈</i> Free to check</b><span>Every check costs you nothing.</span></div>
+            <div class="mini"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg> On-chain only</b><span>Reads public data — nothing to connect.</span></div>
+            <div class="mini"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M16 12h.01M16 15h.01"/><path d="M4 4l16 16"/></svg> No wallet connect</b><span>Paste an address, get a verdict.</span></div>
+            <div class="mini"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 11 3H4v7l9.6 10.4a2 2 0 0 0 2.8 0l4.2-4.2a2 2 0 0 0 0-2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg> Free to check</b><span>Every check costs you nothing.</span></div>
           </div>
         </div>
       </div>

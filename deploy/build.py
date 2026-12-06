@@ -32,6 +32,7 @@ replacements = {
     "__FONT_JETBRAINS_B64__": b64(git_show(f"{REV}:fonts/JetBrainsMono-var.woff2")),
     "__FAVICON_SVG_B64__": b64(git_show(f"{REV}:assets/favicon.svg")),
     "__FAVICON_ICO_B64__": b64(git_show(f"{REV}:assets/favicon.ico")),
+    "__OG_PNG_B64__": b64(git_show(f"{REV}:assets/og-probols.png")),
     "__LOGO_COINGECKO_B64__": b64(git_show(f"{REV}:assets/source-logos/coingecko.svg")),
     "__LOGO_SOLANA_B64__": b64(git_show(f"{REV}:assets/source-logos/solana.png")),
     "__LOGO_RUGCHECK_B64__": b64(git_show(f"{REV}:assets/source-logos/rugcheck.png")),
