@@ -61,6 +61,7 @@ PREFIXES = (
     "assets/og-probols.png",
     "assets/og-probols-v2.png",
     "assets/og-probols-v7-grad.png",
+    "assets/og-probols-v7-grad.jpg",
     "assets/source-logos/",
     "assets/token-logos/",
 )
@@ -149,6 +150,17 @@ def main(argv):
     ).stdout.strip()
 
     tmp, files = stage_from_head()
+    # Rebuild the Worker from committed HEAD so _worker.js matches it.
+    # _worker.js is REQUIRED, not optional: it serves /api/check,
+    # /api/quote, /api/new-pools and /api/sol-price. A static-only
+    # deployment returns index.html for /api/*, so the verdict card
+    # hangs on loading forever (seen 6 Dec 2026).
+    subprocess.run(
+        [sys.executable, "deploy/build.py"], cwd=REPO, check=True,
+    )
+    worker = REPO / "deploy" / "worker.js"
+    data = worker.read_bytes()
+    files["/_worker.js"] = (data, blake3.blake3(data).hexdigest()[:32])
     print(f"staged {len(files)} files from {rev[:7]} "
           f"({sum(len(d) for d, _ in files.values()) / 1024:.0f} KiB)")
     manifest = {path: h for path, (_, h) in files.items()}

@@ -12,7 +12,7 @@ const FONT_JETBRAINS_B64 = "__FONT_JETBRAINS_B64__";
 const FAVICON_SVG_B64 = "__FAVICON_SVG_B64__";
 const FAVICON_ICO_B64 = "__FAVICON_ICO_B64__";
 // OG preview image (Godly Recent: social preview). Committed in assets/.
-const OG_PNG_B64 = "__OG_PNG_B64__";
+const OG_B64 = "__OG_B64__";
 // Official data-source logos (committed in assets/source-logos/).
 const LOGO_COINGECKO_B64 = "__LOGO_COINGECKO_B64__";
 const LOGO_SOLANA_B64 = "__LOGO_SOLANA_B64__";
@@ -1011,10 +1011,12 @@ async function handleRequest(request, env) {
       headers: { "Content-Type": "image/x-icon", "Cache-Control": "public, max-age=86400" },
     });
   }
-  if (url.pathname === "/assets/og-probols.png" || url.pathname === "/assets/og-probols-v2.png" || url.pathname === "/assets/og-probols-v7-grad.png") {
-    // All paths serve OG v7 (2026-12-06); v1/v2 PNG files stay in the repo as backup.
-    return new Response(b64decode(OG_PNG_B64), {
-      headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" },
+  if (url.pathname === "/assets/og-probols.png" || url.pathname === "/assets/og-probols-v2.png" || url.pathname === "/assets/og-probols-v7-grad.png" || url.pathname === "/assets/og-probols-v7-grad.jpg") {
+    // All paths serve OG v7 (2026-12-06, JPEG — the PNG was 492 KiB and
+    // pushed the Worker script over the 1 MB limit; the JPEG is 78 KiB).
+    // v1/v2 PNG files stay in the repo as backup.
+    return new Response(b64decode(OG_B64), {
+      headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400" },
     });
   }
   const sourceLogos = {
