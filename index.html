@@ -630,7 +630,7 @@ function renderScoreInsights(data) {
       : '<span class="stack-legend">No penalties \u2014 full score kept.</span>') +
     '</div></div>' +
     '<div><b class="text-ink">Check heatmap</b>' +
-    '<canvas id="penChart" width="340" height="230" style="width:100%;height:auto;display:block;margin-top:10px"></canvas>' +
+    '<canvas id="penChart" width="340" height="150" style="width:100%;height:auto;display:block;margin-top:10px"></canvas>' +
     '<div class="heat-legend">Tinggi bar = poin yang dipotong.</div></div></div>';
 
   drawBullet(score, verdictWord);
@@ -716,7 +716,9 @@ function drawPenaltyBars(checks) {
   });
   // Any check not in HEAT_CATS still shows, at the end.
   checks.forEach(c => { if (!ordered.includes(c)) ordered.push(c); });
-  const maxP = Math.max(1, ...ordered.map(c => c.penalty || 0));
+  // Fixed floor so a small penalty never becomes a full-height pole:
+  // without it, a token with only -5 (e.g. JUP 95/100) shows one giant bar.
+  const maxP = Math.max(20, ...ordered.map(c => c.penalty || 0));
   const pad = { l: 8, r: 8, t: 24, b: 44 };
   const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
   const bw = cw / Math.max(1, ordered.length);
