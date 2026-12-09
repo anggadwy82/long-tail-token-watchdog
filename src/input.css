@@ -19,9 +19,9 @@
   --color-brand-deep: #b79cff;
   --color-brand-light: #c4b5fd;
   --color-link: #b79cff;
-  --color-real: #c4b5fd;
+  --color-real: #22c55e;
   --color-risky: #f59e0b;
-  --color-skip: #f43f5e;
+  --color-skip: #ef4444;
   --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -51,7 +51,8 @@ html[data-theme="light"] {
   --color-brand-deep: #0369a1;
   --color-brand-light: #0369a1;
   --color-link: #0369a1;
-  --color-real: #7c3aed;
+  --color-real: #15803d;
+  --color-skip: #b91c1c;
   --wave-line: #7c3aed; --wave-fill-1: #00b4d8; --wave-fill-2: #0077b6;
   --wave-1:#0077b6; --wave-2:#7c3aed; --wave-3:#00b4d8; --wave-4:#4361ee;
   --wave-5:#0096c7; --wave-6:#06d6a0; --wave-7:#118ab2; --wave-8:#3a86ff;
@@ -389,6 +390,7 @@ html[data-theme="light"] {
     color: #14202b;
   }
   .src-pill i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .src-pill img { height: 16px; width: auto; max-width: 22px; object-fit: contain; display: block; }
 
   /* ---- Hero stats strip: big numbers + small caps labels, hairline dividers ---- */
   .stats {
@@ -482,7 +484,7 @@ html[data-theme="light"] {
     background-image: linear-gradient(135deg, rgba(124, 58, 237, 0.10) 0%, rgba(124, 58, 237, 0.02) 45%, transparent 60%);
   }
   .verdict.RISKY { border-color: rgba(245, 158, 11, 0.55); }
-  .verdict.SKIP { border-color: rgba(244, 63, 94, 0.55); }
+  .verdict.SKIP { border-color: rgba(185, 28, 28, 0.55); }
   .verdict.PARTIAL { border-color: #0284c7; }
 
   /* Rotated LIVE NOW tag straddling the card's top edge. */
@@ -587,7 +589,7 @@ html[data-theme="light"] {
     font-family: var(--font-mono);
     font-size: 13px;
     letter-spacing: 0.18em;
-    color: #0369a1;
+    color: var(--color-real);
     display: flex;
     align-items: center;
     gap: 7px;
@@ -969,7 +971,7 @@ html[data-theme="light"] {
   .btn-paste:hover { border-color: #7c3aed; background: rgba(124, 58, 237, 0.08); }
   .stat.gold b { color: #7c3aed; }
   .badge-live { color: #7c3aed; background: #ffffff; border-color: #0077b6; }
-  .verified { color: #7c3aed; }
+  .verified { color: var(--color-real); }
   .step-num { background: #7c3aed; color: #14202b; }
   .wordmark {
     text-transform: lowercase; letter-spacing: -0.02em; color: #14202b; font-size: 18px;
@@ -1594,7 +1596,7 @@ html[data-theme="dark"] .verdict.PARTIAL #verdictWord { color: #a78bfa; }
 html[data-theme="dark"] .verdict.PARTIAL .verified { color: #a78bfa; }
 html[data-theme="dark"] .verdict.REAL { border-color: #8b46ff; background-image: linear-gradient(150deg, #6d4bd8 0%, #3b2685 48%, #1c1247 100%); }
 html[data-theme="dark"] .verdict.REAL #verdictWord { color: #ffffff; }
-html[data-theme="dark"] .verified { color: #c4b5fd; }
+html[data-theme="dark"] .verified { color: var(--color-real); }
 html[data-theme="dark"] .wordmark { color: #ffffff; }
 html[data-theme="dark"] ::selection { background: #8b46ff; }
 html[data-theme="dark"] body { background: var(--color-bg); }
@@ -1709,7 +1711,7 @@ html[data-theme="light"] .theme-toggle .icon-moon { display:block; }
 html[data-theme="dark"] .compare-tbl .winner-col { background: rgba(168, 85, 247, 0.10); }
 .winner-badge {
   display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px;
-  font-weight: 800; background: rgba(124, 58, 237, 0.16); color: var(--color-real);
+  font-weight: 800; background: rgba(124, 58, 237, 0.16); color: #a855f7;
   vertical-align: middle; white-space: nowrap;
 }
 
@@ -1720,9 +1722,9 @@ html[data-theme="dark"] .compare-tbl .winner-col { background: rgba(168, 85, 247
 .probe-spinner .ps-ring { fill: none; stroke: var(--color-brand); stroke-width: 3;
   stroke-dasharray: 34 86; stroke-linecap: round; transform-origin: 24px 24px;
   animation: ps-spin 1.15s linear infinite; }
-.probe-spinner .ps-ring2 { stroke: var(--color-real); stroke-dasharray: 20 56;
+.probe-spinner .ps-ring2 { stroke: #a855f7; stroke-dasharray: 20 56;
   animation: ps-spin-rev 1.7s linear infinite; }
-.probe-spinner .ps-dot { fill: var(--color-real); animation: ps-pulse 1.15s ease-in-out infinite; }
+.probe-spinner .ps-dot { fill: #a855f7; animation: ps-pulse 1.15s ease-in-out infinite; }
 @keyframes ps-spin { to { transform: rotate(360deg); } }
 @keyframes ps-spin-rev { to { transform: rotate(-360deg); } }
 @keyframes ps-pulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
