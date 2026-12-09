@@ -2734,6 +2734,18 @@ if (MINT_RE.test(urlMint)) {
   window.addEventListener('scroll', function () { scrollY = window.scrollY || 0; }, { passive: true });
   scrollY = window.scrollY || 0;
 
+  // Hero visibility: the moving particles (wave lines + embers) live only
+  // on the hero (main page). Below the hero, only the aurora gradient
+  // keeps playing as you scroll. heroRatio fades the particles out as
+  // the hero scrolls away; the aurora itself always stays.
+  var hero = document.querySelector('.hero');
+  var heroRatio = 1;
+  if (hero && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      heroRatio = entries[0].intersectionRatio;
+    }, { threshold: [0, 0.25, 0.5, 0.75, 1] }).observe(hero);
+  }
+
   function drawBlob(x, y, rad, r, g, b, a) {
     var grad = ctx.createRadialGradient(x, y, 0, x, y, rad);
     grad.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')');
@@ -2744,7 +2756,10 @@ if (MINT_RE.test(urlMint)) {
   }
 
   function lineY(L, x, t, scrollPhase) {
-    var y = L.baseY * H
+    // Waves are painted on the hero: they scroll away with the page
+    // (offset by -scrollT), so below the hero only the aurora gradient
+    // remains.
+    var y = L.baseY * H - scrollT
       + Math.sin(x * L.f1 + t * L.s1 + L.ph1 + scrollPhase) * L.a1
       + Math.sin(x * L.f2 + t * L.s2 + L.ph2) * L.a2;
     var dx = x - mouse.x, dy = y - mouse.y;
@@ -2786,16 +2801,17 @@ if (MINT_RE.test(urlMint)) {
     }
 
     // Wave lines v2 (thicker). Scroll shifts their phase so they move.
+    // They live only on the hero: faded by heroRatio, gone below it.
     for (var j = 0; j < LINES.length; j++) {
       var L = LINES[j];
-      var baseA = light ? 0.35 : 0.75;
+      var baseA = (light ? 0.35 : 0.75) * heroRatio;
       // Soft wide glow pass.
       ctx.beginPath();
       for (var x = -20; x <= W + 20; x += STEP) {
         var y1 = lineY(L, x, t, scrollPhase);
         if (x === -20) ctx.moveTo(x, y1); else ctx.lineTo(x, y1);
       }
-      ctx.strokeStyle = 'rgba(' + L.c + ',' + (light ? 0.08 : 0.14) + ')';
+      ctx.strokeStyle = 'rgba(' + L.c + ',' + ((light ? 0.08 : 0.14) * heroRatio).toFixed(3) + ')';
       ctx.lineWidth = L.w + 7;
       ctx.lineCap = 'round';
       ctx.stroke();
@@ -2812,12 +2828,13 @@ if (MINT_RE.test(urlMint)) {
     }
 
     // Falling embers (on top of waves + aurora). They fall slowly, sway,
-    // and the cursor wind pushes them aside.
+    // and the cursor wind pushes them aside. Like the waves, they are
+    // painted on the hero and scroll away with it (drawn y = p.y - scrollT).
     for (var k = 0; k < embers.length; k++) {
       var p = embers[k];
       p.y += p.vy;
       p.x += Math.sin(t * p.sway + p.ph) * p.swayAmp * 0.35;
-      var edx = p.x - mouse.x, edy = p.y - mouse.y;
+      var edx = p.x - mouse.x, edy = (p.y - scrollT) - mouse.y;
       var ed2 = edx * edx + edy * edy;
       if (ed2 < EMBER_R * EMBER_R && ed2 > 0.01) {
         var ed = Math.sqrt(ed2);
@@ -2827,12 +2844,16 @@ if (MINT_RE.test(urlMint)) {
       }
       p.x += p.wx; p.y += p.wy;
       p.wx *= 0.92; p.wy *= 0.92;
+      // Respawn on the logical fall cycle only; scrolling just moves the
+      // drawn position, it does not respawn the ember.
       if (p.y > H + 20 || p.x < -30 || p.x > W + 30) {
         emberSpawn(p, false);
         continue;
       }
-      ctx.globalAlpha = light ? p.a * 0.7 : p.a;
-      ctx.drawImage(emberSprites[p.ci], p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+      var drawY = p.y - scrollT;
+      if (drawY < -30 || drawY > H + 20) continue; // scrolled off, skip draw
+      ctx.globalAlpha = (light ? p.a * 0.7 : p.a) * heroRatio;
+      ctx.drawImage(emberSprites[p.ci], p.x - p.size / 2, drawY - p.size / 2, p.size, p.size);
       ctx.globalAlpha = 1;
     }
 
