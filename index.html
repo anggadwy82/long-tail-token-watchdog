@@ -630,15 +630,11 @@ function renderScoreInsights(data) {
       : '<span class="stack-legend">No penalties \u2014 full score kept.</span>') +
     '</div></div>' +
     '<div><b class="text-ink">Check heatmap</b>' +
-    '<canvas id="sunChart" width="340" height="230" style="width:100%;height:auto;display:block;margin-top:10px"></canvas>' +
-    '<div class="heat-legend"><span class="heat-cell ok"></span> ok ' +
-    '<span class="heat-cell warn"></span> warn ' +
-    '<span class="heat-cell bad"></span> bad ' +
-    '<span class="heat-cell info"></span> info ' +
-    '<span class="heat-cell none">\u00b7</span> no data</div></div></div>';
+    '<canvas id="penChart" width="340" height="230" style="width:100%;height:auto;display:block;margin-top:10px"></canvas>' +
+    '<div class="heat-legend">Tinggi bar = poin yang dipotong.</div></div></div>';
 
   drawWaterfall(cats, score, verdictColor);
-  drawSunburst(checks, score, verdictWord);
+  drawPenaltyBars(checks);
 }
 
 function drawWaterfall(cats, score, verdictColor) {
@@ -696,74 +692,63 @@ function drawWaterfall(cats, score, verdictColor) {
   });
 }
 
-function drawSunburst(checks, score, verdictWord) {
-  const cv = document.getElementById('sunChart');
+function drawPenaltyBars(checks) {
+  const cv = document.getElementById('penChart');
   if (!cv) return;
   const x = cv.getContext('2d');
   const W = cv.width, H = cv.height;
-  const cx = 105, cy = H / 2;
-  const STATUS_COLOR = {
-    ok: '#a855f7', warn: '#f59e0b', bad: '#fb7185',
-    info: '#a78bfa', none: '#3f3f46',
+  // Order bars by HEAT_CATS so categories stay grouped.
+  const SHORT = {
+    'Mint authority': 'Mint', 'Freeze authority': 'Freeze',
+    'Top pool liquidity': 'Pool', 'LP lock': 'LP',
+    'Market cap': 'Mkt', 'Volume 24h': 'Vol',
+    'Top-10 holders': 'T10', 'Top-10 holders (CoinGecko)': 'CG',
+    'Creator holding': 'Crea', 'Insider network': 'Ins',
+    'Price (USD)': 'Price', 'Sell simulation': 'Sell',
   };
-  // group checks by HEAT_CATS
-  const groups = HEAT_CATS.map(([name, labels]) => ({
-    name,
-    items: labels.map(l => checks.find(c => c.label === l)).filter(Boolean),
-  })).filter(g => g.items.length > 0);
-  const total = groups.reduce((a, g) => a + g.items.length, 0) || 1;
-  // center
-  x.beginPath(); x.arc(cx, cy, 30, 0, Math.PI * 2);
-  x.fillStyle = '#1e1b2e'; x.fill();
-  x.fillStyle = '#fff'; x.font = 'bold 17px system-ui'; x.textAlign = 'center';
-  x.fillText(String(score), cx, cy - 1);
-  x.fillStyle = '#9ca3af'; x.font = '9px system-ui';
-  x.fillText(verdictWord, cx, cy + 12);
-  // rings
-  let a0 = -Math.PI / 2;
-  const ring = (r0, r1) => (a1) => {
-    x.beginPath();
-    x.arc(cx, cy, r1, a0, a1);
-    x.arc(cx, cy, r0, a1, a0, true);
-    x.closePath();
-  };
-  groups.forEach(g => {
-    const frac = g.items.length / total;
-    const a1 = a0 + frac * Math.PI * 2;
-    // inner ring: category (purple shades)
-    const shades = ['#7c3aed', '#8b5cf6', '#6d28d9', '#5b21b6'];
-    const ci = groups.indexOf(g) % shades.length;
-    ring(36, 56)(a1);
-    x.fillStyle = shades[ci]; x.fill();
-    x.strokeStyle = '#000'; x.lineWidth = 1.5; x.stroke();
-    // outer ring: individual checks by status
-    let b0 = a0;
-    g.items.forEach(c => {
-      const b1 = b0 + (frac / g.items.length) * Math.PI * 2;
-      ring(62, 86)(b1);
-      x.fillStyle = STATUS_COLOR[c.status] || STATUS_COLOR.none;
-      x.fill();
-      x.strokeStyle = '#000'; x.lineWidth = 1.5; x.stroke();
-      b0 = b1;
+  const ordered = [];
+  HEAT_CATS.forEach(([name, labels]) => {
+    labels.forEach(l => {
+      const c = checks.find(cc => cc.label === l);
+      if (c) ordered.push(c);
     });
-    a0 = a1;
   });
-  // legend (categories)
-  let ly = 26;
-  x.textAlign = 'left';
-  groups.forEach(g => {
-    const shades = ['#7c3aed', '#8b5cf6', '#6d28d9', '#5b21b6'];
-    const ci = groups.indexOf(g) % shades.length;
-    x.fillStyle = shades[ci];
-    x.beginPath(); x.roundRect(215, ly, 12, 12, 3); x.fill();
-    x.fillStyle = '#e5e7eb'; x.font = '12px system-ui';
-    x.fillText(g.name + ' (' + g.items.length + ')', 233, ly + 10);
-    ly += 24;
+  // Any check not in HEAT_CATS still shows, at the end.
+  checks.forEach(c => { if (!ordered.includes(c)) ordered.push(c); });
+  const maxP = Math.max(1, ...ordered.map(c => c.penalty || 0));
+  const pad = { l: 8, r: 8, t: 24, b: 44 };
+  const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+  const bw = cw / Math.max(1, ordered.length);
+  const base = pad.t + ch;
+  // baseline
+  x.strokeStyle = 'rgba(128,128,128,0.25)';
+  x.lineWidth = 1;
+  x.beginPath(); x.moveTo(pad.l, base); x.lineTo(pad.l + cw, base); x.stroke();
+  ordered.forEach((c, i) => {
+    const p = c.penalty || 0;
+    const h = Math.max(4, (p / maxP) * ch);
+    const bx = pad.l + i * bw, top = base - h;
+    // Simple: ONE purple for every bar, gradient to dark at the bottom.
+    const grad = x.createLinearGradient(0, top, 0, base);
+    grad.addColorStop(0, '#a855f7');
+    grad.addColorStop(1, '#5b21b6');
+    x.fillStyle = grad;
+    x.beginPath();
+    if (x.roundRect) x.roundRect(bx + 3, top, bw - 6, h, 4);
+    else x.rect(bx + 3, top, bw - 6, h);
+    x.fill();
+    // penalty label above the bar
+    x.fillStyle = '#e5e7eb';
+    x.font = 'bold 11px system-ui';
+    x.textAlign = 'center';
+    x.fillText(p > 0 ? '\u2212' + p : '0', bx + bw / 2, top - 7);
+    // short name below the bar, staggered in two rows so 12 labels fit
+    x.fillStyle = '#9ca3af';
+    x.font = '10px system-ui';
+    const name = SHORT[c.label] || c.label;
+    const ly = i % 2 === 0 ? base + 14 : base + 28;
+    x.fillText(name.length > 6 ? name.slice(0, 6) : name, bx + bw / 2, ly);
   });
-  x.fillStyle = '#9ca3af'; x.font = '11px system-ui';
-  x.fillText('Inner: category', 215, ly + 6);
-  x.fillText('Outer: each check', 215, ly + 22);
-  x.fillText('by status', 215, ly + 38);
 }
 renderScoreInsights(null);
 
