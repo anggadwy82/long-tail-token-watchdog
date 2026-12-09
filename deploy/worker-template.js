@@ -9,6 +9,7 @@ const TAILWIND_CSS_B64 = "__TAILWIND_CSS_B64__";
 const FONT_ARCHIVO_B64 = "__FONT_ARCHIVO_B64__";
 const FONT_INTER_B64 = "__FONT_INTER_B64__";
 const FONT_JETBRAINS_B64 = "__FONT_JETBRAINS_B64__";
+const FONT_JAKARTA_B64 = "__FONT_JAKARTA_B64__";
 const FAVICON_SVG_B64 = "__FAVICON_SVG_B64__";
 const FAVICON_ICO_B64 = "__FAVICON_ICO_B64__";
 // OG preview image (Godly Recent: social preview). Committed in assets/.
@@ -1000,6 +1001,9 @@ async function handleRequest(request, env) {
   }
   if (url.pathname === "/fonts/JetBrainsMono-var.woff2") {
     return new Response(b64decode(FONT_JETBRAINS_B64), { headers: { "Content-Type": "font/woff2", "Cache-Control": "public, max-age=86400" } });
+  }
+  if (url.pathname === "/fonts/PlusJakartaSans-var.woff2") {
+    return new Response(b64decode(FONT_JAKARTA_B64), { headers: { "Content-Type": "font/woff2", "Cache-Control": "public, max-age=86400" } });
   }
   if (url.pathname === "/favicon.svg") {
     return new Response(b64decode(FAVICON_SVG_B64), {
