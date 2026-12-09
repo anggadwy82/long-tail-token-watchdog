@@ -669,7 +669,7 @@ html[data-theme="light"] {
   }
   .hero-title {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 800;
     font-size: clamp(44px, 6vw, 70px);
     line-height: 1.02;
     letter-spacing: -0.02em;
@@ -708,6 +708,14 @@ html[data-theme="light"] {
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+  }
+  #bg-interactive {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
   }
   .chat-box {
     display: flex;
