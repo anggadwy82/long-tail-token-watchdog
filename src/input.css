@@ -266,6 +266,14 @@ html[data-theme="light"] {
     color: transparent;
   }
 
+  /* ---- Hero headline gradient, no lime (user 9 Dec 2026) ---- */
+  .hero-grad {
+    background: linear-gradient(135deg, #00a99d, #0096c7, #f43f5e);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
   /* ---- Chat box: dark input box, ember focus ring ---- */
   .chat-box {
     display: flex;
@@ -1556,6 +1564,7 @@ html[data-theme="dark"] .tbl td.addr a { color: #c6ff7a; }
 html[data-theme="dark"] .text-gold { background-image: linear-gradient(92deg, #c6ff7a 0%, #8b46ff 42%, #f43f5e 100%); }
 html[data-theme="dark"] .text-gold, html[data-theme="dark"] .text-grad { background-image: linear-gradient(92deg, #c6ff7a 0%, #9dff3a 100%); }
 html[data-theme="dark"] .text-grad { background-image: linear-gradient(135deg, #c6ff7a, #8b46ff, #f43f5e); }
+html[data-theme="dark"] .hero-grad { background-image: linear-gradient(135deg, #8b46ff, #f43f5e); }
 html[data-theme="dark"] .th-sort:hover { color: #ffffff; }
 html[data-theme="dark"] .th-tip { border: 1px solid #35306b; color: #9a97b5; }
 html[data-theme="dark"] .ticker-item b { color: #ffffff; }
