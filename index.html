@@ -33,7 +33,7 @@
     <rect x="8" y="42" width="14" height="8" rx="4" fill="url(#probolsGrad)" opacity=".45"/>
   </g>
 </defs></svg>
-<div class="bg-glow" aria-hidden="true"></div>
+<canvas id="bg-interactive" aria-hidden="true"></canvas>
 
 <header class="site-header">
   <div class="header-bar">
@@ -111,7 +111,6 @@
       <img class="tf tf-r-usdc" src="/assets/token-logos/usdc.png" alt="">
     </div>
     <div class="glyph-field" id="glyphField" aria-hidden="true"></div>
-    <canvas id="wave" aria-hidden="true"></canvas>
     <canvas id="sparks" aria-hidden="true"></canvas>
     <div class="hero-grid">
       <div>
@@ -2631,33 +2630,94 @@ if (MINT_RE.test(urlMint)) {
 }
 </script>
 <script>
-// Sigrex-style dot terrain behind the lower hero: a perspective grid with
-// idle sway + one violet hill that follows the cursor. Only violet +
-// dim warm grey ever change colour near the cursor (lime is reserved for
-// the live dot).
+// Interactive background: aurora gradient + thick wave lines (v2).
+// Fixed full-viewport canvas behind all content. The aurora blobs drift
+// slowly; the wave lines flow horizontally. Both react to the cursor
+// (glow follows it, waves bulge around it) and to scrolling: scrolling
+// down parallaxes the aurora and shifts the wave phase, so the background
+// visibly moves as you scroll. Respects prefers-reduced-motion (one
+// static frame) and the light theme (softer, on white).
 (function () {
-  var cv = document.getElementById('wave');
+  var cv = document.getElementById('bg-interactive');
   if (!cv) return;
-  var hero = cv.parentElement;
-  var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  var W = 0, H = 0;
   var ctx = cv.getContext('2d');
-  var COLS = 52, ROWS = 18;
-  var horizonY = 40;
-  var mx = 0.5, my = 0.30, tx = 0.5, ty = 0.30; // hill position (fractions)
-  var hasMouse = false;
-  var t0 = performance.now();
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  function isLight() { return document.documentElement.dataset.theme === 'light'; }
+
+  // --- Aurora blobs (purple-blue gradient background) ---
+  var blobs = [
+    { r: 168, g: 85, b: 247, bx: 0.30, by: 0.32, rad: 380, dx: 90, dy: 60, sp: 0.11, ph: 0.0, a: 0.55 },
+    { r: 59, g: 130, b: 246, bx: 0.72, by: 0.30, rad: 420, dx: 100, dy: 70, sp: 0.09, ph: 2.1, a: 0.50 },
+    { r: 124, g: 58, b: 237, bx: 0.50, by: 0.78, rad: 360, dx: 110, dy: 50, sp: 0.13, ph: 4.2, a: 0.48 },
+    { r: 99, g: 102, b: 241, bx: 0.12, by: 0.75, rad: 300, dx: 70, dy: 55, sp: 0.08, ph: 1.2, a: 0.38 },
+  ];
+
+  // --- Wave lines v2 (thicker) ---
+  var R = 190; // cursor bump radius
+  var STEP = 10;
+  var LINES = [];
+  var SHADES = ['59,130,246', '99,102,241', '124,58,237', '168,85,247', '192,132,252', '168,85,247', '124,58,237'];
+  for (var i = 0; i < 7; i++) {
+    var tt = i / 6;
+    LINES.push({
+      baseY: 0.14 + 0.72 * tt, // fraction of H (recomputed on resize)
+      a1: 26 + Math.random() * 22,
+      f1: 0.0035 + Math.random() * 0.0015,
+      s1: 0.5 + Math.random() * 0.4,
+      ph1: Math.random() * Math.PI * 2,
+      a2: 8 + Math.random() * 10,
+      f2: 0.009 + Math.random() * 0.004,
+      s2: 0.9 + Math.random() * 0.6,
+      ph2: Math.random() * Math.PI * 2,
+      c: SHADES[i],
+      w: 2.0 + (1 - Math.abs(tt - 0.5)) * 1.8,
+    });
+  }
+
+  // --- Falling embers (saved option): glowing dots drifting down, cursor
+  // wind pushes them aside. Kept sparse so the waves + aurora stay readable.
+  var EMBER_COLORS = [[216, 180, 254], [168, 85, 247], [124, 58, 237], [147, 197, 253]];
+  var EMBER_SPR = 32;
+  var emberSprites = EMBER_COLORS.map(function (c) {
+    var s = document.createElement('canvas');
+    s.width = EMBER_SPR; s.height = EMBER_SPR;
+    var sctx = s.getContext('2d');
+    var g = sctx.createRadialGradient(EMBER_SPR / 2, EMBER_SPR / 2, 0, EMBER_SPR / 2, EMBER_SPR / 2, EMBER_SPR / 2);
+    g.addColorStop(0, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',1)');
+    g.addColorStop(0.4, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0.5)');
+    g.addColorStop(1, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0)');
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, EMBER_SPR, EMBER_SPR);
+    return s;
+  });
+  var EMBER_N = 110;
+  var EMBER_R = 170; // cursor wind radius
+  var embers = [];
+  function emberSpawn(p, anywhere) {
+    p.x = Math.random() * W;
+    p.y = anywhere ? Math.random() * H : -10 - Math.random() * 40;
+    p.vy = 0.25 + Math.random() * 0.7;
+    p.sway = 0.3 + Math.random() * 0.8;
+    p.swayAmp = 0.3 + Math.random() * 0.9;
+    p.ph = Math.random() * Math.PI * 2;
+    p.size = 5 + Math.random() * 12;
+    p.ci = (Math.random() * EMBER_COLORS.length) | 0;
+    p.a = 0.3 + Math.random() * 0.45;
+    p.wx = 0; p.wy = 0;
+    return p;
+  }
+  for (var ei = 0; ei < EMBER_N; ei++) embers.push(emberSpawn({}, true));
+
+  var mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999 };
+  var scrollY = 0, scrollT = 0; // smoothed scroll
+
   function size() {
-    W = hero.offsetWidth;
-    H = cv.offsetHeight;
-    // Fewer columns on narrow screens so the dots stay dots, not a blob.
-    COLS = W < 640 ? 28 : 52;
-    cv.width = W * dpr;
-    cv.height = H * dpr;
-    cv.style.width = W + 'px';
-    cv.style.height = H + 'px';
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   size();
@@ -2666,74 +2726,141 @@ if (MINT_RE.test(urlMint)) {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () { size(); if (reduced) draw(performance.now()); }, 150);
   });
-  hero.addEventListener('mousemove', function (e) {
-    var r = cv.getBoundingClientRect();
-    if (r.height > 0) {
-      tx = (e.clientX - r.left) / r.width;
-      ty = (e.clientY - r.top) / r.height;
-      hasMouse = true;
-    }
-  });
-  hero.addEventListener('mouseleave', function () { hasMouse = false; });
+  window.addEventListener('mousemove', function (e) { mouse.tx = e.clientX; mouse.ty = e.clientY; });
+  window.addEventListener('mouseleave', function () { mouse.tx = -9999; mouse.ty = -9999; });
+  window.addEventListener('touchmove', function (e) {
+    var t = e.touches[0]; mouse.tx = t.clientX; mouse.ty = t.clientY;
+  }, { passive: true });
+  window.addEventListener('scroll', function () { scrollY = window.scrollY || 0; }, { passive: true });
+  scrollY = window.scrollY || 0;
 
-  function idle(x, t) {
-    // gentle idle: two low hills at the edges + soft sine swell
-    var edge = 14 * Math.exp(-Math.pow((x - W * 0.08) / 220, 2))
-             + 14 * Math.exp(-Math.pow((x - W * 0.92) / 220, 2));
-    return edge + 7 * Math.sin(x * 0.006 + t * 0.9) + 4 * Math.sin(x * 0.013 - t * 0.6);
+  function drawBlob(x, y, rad, r, g, b, a) {
+    var grad = ctx.createRadialGradient(x, y, 0, x, y, rad);
+    grad.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')');
+    grad.addColorStop(0.55, 'rgba(' + r + ',' + g + ',' + b + ',' + (a * 0.45) + ')');
+    grad.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
   }
-  function draw(now) {
-    var t = (now - t0) / 1000;
-    // ease the hill toward the cursor (or back to centre when it leaves)
-    var gx = hasMouse ? tx : 0.5, gy = hasMouse ? ty : 0.30;
-    mx += (gx - mx) * 0.06;
-    my += (gy - my) * 0.06;
-    var cx = mx * W, cy = my * H;
-    var sigmaX = 320, sigmaY = 220; // hill width (~1/4 of page, Sigrex-like)
-    ctx.clearRect(0, 0, W, H);
-    for (var r = 0; r < ROWS; r++) {
-      var tr = r / (ROWS - 1);                    // 0 = horizon, 1 = foreground
-      var yBase = horizonY + (H - horizonY) * Math.pow(tr, 1.55);
-      var scale = 0.35 + 0.65 * tr;
-      var rad = (0.9 + 2.1 * tr);
-      for (var c = 0; c < COLS; c++) {
-        var x = (c + 0.5) * (W / COLS);
-        var h = idle(x, t);
-        // violet hill under the cursor (local 2-D bump, Sigrex-like)
-        var dx = (x - cx) / sigmaX;
-        var dy = (yBase - cy) / sigmaY;
-        // No violet peak on narrow screens: it would flood the whole width.
-        var bump = W < 640 ? 0 : 48 * Math.exp(-(dx * dx + dy * dy)) * (0.75 + 0.25 * Math.sin(t * 1.2));
-        var total = h + bump;
-        var y = yBase - total * scale;
-        var peak = Math.max(0, (total - 26) / 34); // 0..1 near the violet peak
-        if (peak > 0.02) {
-          ctx.fillStyle = 'rgba(0,150,199,' + (0.35 + 0.6 * peak).toFixed(2) + ')';
-          ctx.beginPath();
-          ctx.arc(x, y, rad * (1 + 0.9 * peak), 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          var a = 0.07 + 0.13 * tr + 0.08 * Math.min(1, total / 30);
-          ctx.fillStyle = 'rgba(100,116,139,' + a.toFixed(2) + ')';
-          ctx.beginPath();
-          ctx.arc(x, y, rad, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
+
+  function lineY(L, x, t, scrollPhase) {
+    var y = L.baseY * H
+      + Math.sin(x * L.f1 + t * L.s1 + L.ph1 + scrollPhase) * L.a1
+      + Math.sin(x * L.f2 + t * L.s2 + L.ph2) * L.a2;
+    var dx = x - mouse.x, dy = y - mouse.y;
+    var d2 = dx * dx + dy * dy;
+    if (d2 < R * R && d2 > 0.01) {
+      var d = Math.sqrt(d2);
+      var f = 1 - d / R;
+      y += (dy / d) * 52 * f * f;
     }
-    if (!reduced && !document.hidden && heroVisible) requestAnimationFrame(draw);
-    else waveQueued = false;
+    return y;
   }
-  var heroVisible = true, waveQueued = false;
-  function waveKick() { if (!waveQueued && !reduced) { waveQueued = true; requestAnimationFrame(draw); } }
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) {
-    heroVisible = e[0].isIntersecting; if (heroVisible) waveKick();
-  }).observe(hero);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) waveKick(); });
-  waveKick();
-  if (reduced) requestAnimationFrame(draw);
+
+  function draw(now) {
+    var t = now * 0.001;
+    mouse.x += (mouse.tx - mouse.x) * 0.16;
+    mouse.y += (mouse.ty - mouse.y) * 0.16;
+    scrollT += (scrollY - scrollT) * 0.12; // smooth scroll
+    var light = isLight();
+    // Scroll moves the waves (phase shift) and parallaxes the aurora.
+    var scrollPhase = scrollT * 0.0016;
+    var scrollPar = scrollT * 0.22;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = light ? 'source-over' : 'lighter';
+
+    // Aurora blobs (parallax with scroll, wrapped so they stay on screen).
+    for (var i = 0; i < blobs.length; i++) {
+      var b = blobs[i];
+      var bx = b.bx * W + Math.sin(t * b.sp + b.ph) * b.dx;
+      var by = b.by * H + Math.cos(t * b.sp * 0.8 + b.ph) * b.dy - scrollPar;
+      // Wrap vertically so a blob that scrolls off the top re-enters below.
+      var span = H + 500;
+      by = ((by + 250) % span + span) % span - 250;
+      drawBlob(bx, by, b.rad, b.r, b.g, b.b, light ? b.a * 0.45 : b.a);
+    }
+    // Cursor glow (aurora light that follows the mouse).
+    if (mouse.x > -100) {
+      drawBlob(mouse.x, mouse.y, 280, 167, 139, 250, light ? 0.22 : 0.5);
+    }
+
+    // Wave lines v2 (thicker). Scroll shifts their phase so they move.
+    for (var j = 0; j < LINES.length; j++) {
+      var L = LINES[j];
+      var baseA = light ? 0.35 : 0.75;
+      // Soft wide glow pass.
+      ctx.beginPath();
+      for (var x = -20; x <= W + 20; x += STEP) {
+        var y1 = lineY(L, x, t, scrollPhase);
+        if (x === -20) ctx.moveTo(x, y1); else ctx.lineTo(x, y1);
+      }
+      ctx.strokeStyle = 'rgba(' + L.c + ',' + (light ? 0.08 : 0.14) + ')';
+      ctx.lineWidth = L.w + 7;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      // Bright core pass.
+      ctx.beginPath();
+      for (var x2 = -20; x2 <= W + 20; x2 += STEP) {
+        var y2 = lineY(L, x2, t, scrollPhase);
+        if (x2 === -20) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
+      }
+      ctx.strokeStyle = 'rgba(' + L.c + ',' + baseA + ')';
+      ctx.lineWidth = L.w;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    // Falling embers (on top of waves + aurora). They fall slowly, sway,
+    // and the cursor wind pushes them aside.
+    for (var k = 0; k < embers.length; k++) {
+      var p = embers[k];
+      p.y += p.vy;
+      p.x += Math.sin(t * p.sway + p.ph) * p.swayAmp * 0.35;
+      var edx = p.x - mouse.x, edy = p.y - mouse.y;
+      var ed2 = edx * edx + edy * edy;
+      if (ed2 < EMBER_R * EMBER_R && ed2 > 0.01) {
+        var ed = Math.sqrt(ed2);
+        var ef = 1 - ed / EMBER_R;
+        p.wx += (edx / ed) * 1.4 * ef;
+        p.wy += (edy / ed) * 1.4 * ef - 0.6 * ef;
+      }
+      p.x += p.wx; p.y += p.wy;
+      p.wx *= 0.92; p.wy *= 0.92;
+      if (p.y > H + 20 || p.x < -30 || p.x > W + 30) {
+        emberSpawn(p, false);
+        continue;
+      }
+      ctx.globalAlpha = light ? p.a * 0.7 : p.a;
+      ctx.drawImage(emberSprites[p.ci], p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+
+    // Soft glow at the cursor.
+    if (mouse.x > -100) {
+      var g = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 150);
+      g.addColorStop(0, light ? 'rgba(168,85,247,0.10)' : 'rgba(168,85,247,0.18)');
+      g.addColorStop(1, 'rgba(168,85,247,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(mouse.x - 150, mouse.y - 150, 300, 300);
+    }
+
+    if (!reduced && !document.hidden) requestAnimationFrame(draw);
+  }
+
+  if (reduced) {
+    requestAnimationFrame(draw);
+  } else {
+    requestAnimationFrame(draw);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) requestAnimationFrame(draw);
+    });
+  }
 })();
 </script>
+
 <script>
 // Violet/lime sparks above the wave: plenty of tiny sparks rising
 // and fading out, respawning at the bottom. Lively on purpose (user asked
