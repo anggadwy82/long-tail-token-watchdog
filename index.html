@@ -8,11 +8,11 @@
 <meta property="og:title" content="Probols — probe a Solana token before you buy">
 <meta property="og:description" content="Paste a Solana mint address. Live market data + on-chain checks give a verdict: REAL / RISKY / SKIP. No wallet connect.">
 <meta property="og:url" content="https://probols.pages.dev/">
-<meta property="og:image" content="https://probols.pages.dev/assets/og-probols-v7-grad.jpg">
+<meta property="og:image" content="https://probols.pages.dev/assets/og-probols-v8-purple.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Probols — probe a Solana token before you buy">
 <meta name="twitter:description" content="Paste a Solana mint address. Live market data + on-chain checks give a verdict: REAL / RISKY / SKIP. No wallet connect.">
-<meta name="twitter:image" content="https://probols.pages.dev/assets/og-probols-v7-grad.jpg">
+<meta name="twitter:image" content="https://probols.pages.dev/assets/og-probols-v8-purple.jpg">
 <title>Probols — probe a Solana token before you buy</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -20,25 +20,41 @@
 <link rel="stylesheet" href="/static/tailwind.css?v=20261206-rawdata2">
 </head>
 <body>
-<!-- Probols brand mark (single definition, reused via <use>): three curved
-     violet strokes forming a P / probe, lime probe dot. Original mark,
-     Seasons-inspired model. Source: assets/logo-variants/probols/mark.svg -->
+<!-- Probols brand mark (single definition, reused via <use>): #93 Split Bars —
+     three horizontal bars, purple gradient in dark theme (light theme keeps
+     the blue gradient via --logo-grad-*). Final logo picked 9 Dec 2026. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="probolsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
     <stop offset="0%" style="stop-color:var(--logo-grad-1)"/><stop offset="45%" style="stop-color:var(--logo-grad-2)"/><stop offset="100%" style="stop-color:var(--logo-grad-3)"/>
   </linearGradient>
-  <g id="probolsMark" fill="none" stroke="url(#probolsGrad)" stroke-width="12" stroke-linecap="round">
-    <path d="M32 86 V16"/>
-    <path d="M32 20 C56 13 78 25 78 42 C78 59 56 69 32 62"/>
-    <path d="M32 37 C46 33 59 36 59 44 C59 52 46 55 32 52"/>
-    <circle cx="74" cy="80" r="7" style="fill:var(--color-real)" stroke="none"/>
+  <g id="probolsMark" transform="translate(-2.5,-35) scale(2.5)">
+    <rect x="8" y="18" width="18" height="8" rx="4" fill="url(#probolsGrad)"/>
+    <rect x="8" y="30" width="26" height="8" rx="4" fill="url(#probolsGrad)" opacity=".7"/>
+    <rect x="8" y="42" width="14" height="8" rx="4" fill="url(#probolsGrad)" opacity=".45"/>
   </g>
 </defs></svg>
 <div class="bg-glow" aria-hidden="true"></div>
 
 <header class="site-header">
   <div class="header-bar">
-    <a href="#" class="header-logo" aria-label="Probols home"><svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#probolsMark"/></svg><span class="logo-word">probols</span><span class="logo-divider" aria-hidden="true"></span><span class="logo-tagline"><span>Probe</span><span>before you buy</span></span></a>
+    <a href="#" class="header-logo" aria-label="Probols home"><svg class="logo-lockup" viewBox="0 0 220 64" width="117" height="34" role="img" aria-label="Probols"><style>.logo-lockup-text{fill:#14202b}html[data-theme="dark"] .logo-lockup-text{fill:#ffffff}</style><defs>
+  <linearGradient id="logo93Grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d8b4fe"/>
+      <stop offset="0.5" stop-color="#a855f7"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="logo93Lbar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d8b4fe"/>
+      <stop offset="0.5" stop-color="#a855f7"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+</defs>
+  <rect x="14" y="18" width="18" height="8" rx="4" fill="url(#logo93Grad)"/>
+  <rect x="14" y="30" width="26" height="8" rx="4" fill="url(#logo93Grad)" opacity="0.7"/>
+  <rect x="14" y="42" width="14" height="8" rx="4" fill="url(#logo93Grad)" opacity="0.45"/>
+  <g class="logo-lockup-text"><g transform="translate(41,41) scale(0.025,-0.025)"><path d="M192 210V316H488Q541 316 572.0 344.5Q603 373 603 424Q603 477 572.0 505.0Q541 533 488 533H208V0H75V647H476Q530 647 577.5 634.0Q625 621 660.5 594.0Q696 567 716.0 525.0Q736 483 736 424Q736 366 716.0 325.0Q696 284 660.5 258.5Q625 233 577.5 221.5Q530 210 476 210Z M844 497H974V0H844ZM1165 390Q1109 390 1068.0 368.5Q1027 347 1002.0 316.0Q977 285 967 256L966 311Q967 323 974.0 346.5Q981 370 995.0 397.5Q1009 425 1032.0 450.5Q1055 476 1088.0 492.0Q1121 508 1165 508Z M1538 -12Q1444 -12 1372.5 18.0Q1301 48 1261.0 105.5Q1221 163 1221 247Q1221 331 1261.0 389.5Q1301 448 1372.5 478.0Q1444 508 1538 508Q1632 508 1702.5 478.0Q1773 448 1813.0 389.5Q1853 331 1853 247Q1853 163 1813.0 105.5Q1773 48 1702.5 18.0Q1632 -12 1538 -12ZM1538 88Q1590 88 1631.5 106.5Q1673 125 1697.0 160.5Q1721 196 1721 247Q1721 298 1697.0 334.5Q1673 371 1632.0 390.0Q1591 409 1538 409Q1486 409 1444.0 390.0Q1402 371 1377.5 335.0Q1353 299 1353 247Q1353 196 1377.0 160.5Q1401 125 1443.0 106.5Q1485 88 1538 88Z M2332 -11Q2266 -11 2219.0 12.5Q2172 36 2143.0 74.5Q2114 113 2100.0 158.5Q2086 204 2086 248Q2086 303 2099.5 350.0Q2113 397 2142.0 432.5Q2171 468 2218.0 488.0Q2265 508 2332 508Q2409 508 2468.5 475.5Q2528 443 2562.5 385.0Q2597 327 2597 248Q2597 171 2562.0 112.5Q2527 54 2467.0 21.5Q2407 -11 2332 -11ZM2290 89Q2343 89 2382.0 109.0Q2421 129 2442.5 164.5Q2464 200 2464 248Q2464 320 2418.5 364.0Q2373 408 2290 408Q2232 408 2189.0 389.0Q2146 370 2122.5 334.5Q2099 299 2099 248Q2099 201 2122.0 165.0Q2145 129 2188.0 109.0Q2231 89 2290 89ZM2099 697V128Q2099 96 2096.0 59.5Q2093 23 2090 0H1969V697Z M2986 -12Q2892 -12 2820.5 18.0Q2749 48 2709.0 105.5Q2669 163 2669 247Q2669 331 2709.0 389.5Q2749 448 2820.5 478.0Q2892 508 2986 508Q3080 508 3150.5 478.0Q3221 448 3261.0 389.5Q3301 331 3301 247Q3301 163 3261.0 105.5Q3221 48 3150.5 18.0Q3080 -12 2986 -12ZM2986 88Q3038 88 3079.5 106.5Q3121 125 3145.0 160.5Q3169 196 3169 247Q3169 298 3145.0 334.5Q3121 371 3080.0 390.0Q3039 409 2986 409Q2934 409 2892.0 390.0Q2850 371 2825.5 335.0Q2801 299 2801 247Q2801 196 2825.0 160.5Q2849 125 2891.0 106.5Q2933 88 2986 88Z"/></g><g transform="translate(131.2,41) scale(0.025,-0.025)"><path d="M40 165H160Q171 131 205.5 109.5Q240 88 296 88Q334 88 355.0 95.0Q376 102 384.0 115.5Q392 129 392 146Q392 167 379.0 178.5Q366 190 339.0 197.0Q312 204 270 210Q228 217 189.0 227.0Q150 237 120.0 253.5Q90 270 72.5 295.5Q55 321 55 358Q55 394 72.5 422.0Q90 450 121.5 469.0Q153 488 195.5 498.0Q238 508 287 508Q361 508 410.0 486.5Q459 465 483.5 426.5Q508 388 508 338H393Q385 375 361.0 391.5Q337 408 287 408Q238 408 213.0 393.0Q188 378 188 352Q188 331 203.5 319.5Q219 308 249.5 301.0Q280 294 326 286Q365 278 400.5 268.0Q436 258 464.0 242.5Q492 227 508.5 201.5Q525 176 525 137Q525 89 497.5 56.0Q470 23 419.0 5.5Q368 -12 297 -12Q234 -12 188.5 1.5Q143 15 113.0 36.5Q83 58 66.5 82.5Q50 107 44.0 129.0Q38 151 40 165Z"/></g></g>
+  <rect x="124.43" y="21.5" width="7.25" height="19.5" rx="3.625" fill="url(#logo93Lbar)"/>
+</svg><span class="logo-divider" aria-hidden="true"></span><span class="logo-tagline"><span>Probe</span><span>before you buy</span></span></a>
     <div class="header-actions">
       <div class="sol-pill" id="solPill" title="SOL price · CoinGecko API">SOL <b id="solPrice">—</b> <span id="solChg"></span></div>
       <button type="button" class="theme-toggle" id="themeToggle" title="Switch theme" aria-label="Switch theme">
@@ -160,7 +176,7 @@
           <div class="verdict-chart-bg" id="verdictChartBg" aria-hidden="true"></div>
           <div class="badge-live">● LIVE NOW</div>
           <div class="passport-top">
-            <div class="wordmark"><svg class="logo-mark-sm" viewBox="0 0 100 100" aria-hidden="true"><use href="#probolsMark"/></svg> probols</div>
+            <div class="wordmark"><svg class="logo-mark-sm" viewBox="0 0 100 100" aria-hidden="true"><use href="#probolsMark"/></svg> Probols</div>
             <h2 id="verdictWord">—</h2>
           </div>
           <div id="tokenLine" class="flex flex-wrap items-baseline gap-x-3 gap-y-1" style="display:none">

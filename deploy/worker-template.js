@@ -1011,7 +1011,7 @@ async function handleRequest(request, env) {
       headers: { "Content-Type": "image/x-icon", "Cache-Control": "public, max-age=86400" },
     });
   }
-  if (url.pathname === "/assets/og-probols.png" || url.pathname === "/assets/og-probols-v2.png" || url.pathname === "/assets/og-probols-v7-grad.png" || url.pathname === "/assets/og-probols-v7-grad.jpg") {
+  if (url.pathname === "/assets/og-probols.png" || url.pathname === "/assets/og-probols-v2.png" || url.pathname === "/assets/og-probols-v7-grad.png" || url.pathname === "/assets/og-probols-v7-grad.jpg" || url.pathname === "/assets/og-probols-v8-purple.jpg") {
     // All paths serve OG v7 (2026-12-06, JPEG — the PNG was 492 KiB and
     // pushed the Worker script over the 1 MB limit; the JPEG is 78 KiB).
     // v1/v2 PNG files stay in the repo as backup.
