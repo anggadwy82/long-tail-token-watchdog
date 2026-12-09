@@ -5,7 +5,7 @@
    Accent violet #8b46ff · active pill #1e1745 · lime #9dff3a (live/safe
    signals + headline accent) · text #f4f4fa · muted #9a97b5.
    Status: REAL #9dff3a · RISKY #f59e0b · SKIP #f43f5e · info #0284c7.
-   Geometric sans Archivo (display + body), mono JetBrains Mono. */
+   Plus Jakarta Sans (display + body), mono JetBrains Mono. */
 @theme {
   --color-bg: #000000;
   --color-panel: #050505;
@@ -22,8 +22,8 @@
   --color-real: #9dff3a;
   --color-risky: #f59e0b;
   --color-skip: #f43f5e;
-  --font-display: "Archivo", "Inter", system-ui, sans-serif;
-  --font-sans: "Archivo", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -225,7 +225,7 @@ html[data-theme="light"] {
 
   /* ---- Giant 2-line hero headline (Ember: ~70px, tight, negative tracking) ---- */
   .hero-title {
-    font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    font-family: var(--font-display);
     font-weight: 600;
     font-size: clamp(44px, 6vw, 70px);
     line-height: 1.02;

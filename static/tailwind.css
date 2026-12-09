@@ -3,7 +3,7 @@
 @layer theme, base, components, utilities;
 @layer theme {
   :root, :host {
-    --font-sans: "Archivo", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     --color-white: #fff;
     --spacing: 0.25rem;
@@ -36,7 +36,7 @@
     --color-real: #9dff3a;
     --color-risky: #f59e0b;
     --color-skip: #f43f5e;
-    --font-display: "Archivo", "Inter", system-ui, sans-serif;
+    --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   }
 }
 @layer base {
@@ -693,7 +693,7 @@ html[data-theme="light"] {
     padding: 7px 14px;
   }
   .hero-title {
-    font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    font-family: var(--font-display);
     font-weight: 600;
     font-size: clamp(44px, 6vw, 70px);
     line-height: 1.02;
