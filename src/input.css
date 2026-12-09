@@ -5,7 +5,7 @@
    Accent violet #8b46ff · active pill #1e1745 · lime #c4b5fd (live/safe
    signals + headline accent) · text #f4f4fa · muted #9a97b5.
    Status: REAL #c4b5fd · RISKY #f59e0b · SKIP #f43f5e · info #0284c7.
-   Plus Jakarta Sans (display + body), mono JetBrains Mono. */
+   Plus Jakarta Sans for everything (display + body + mono, unified 9 Dec 2026). */
 @theme {
   --color-bg: #000000;
   --color-panel: #050505;
@@ -24,7 +24,7 @@
   --color-skip: #ef4444;
   --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
 }
 
 /* Theme choice: dark indigo/violet/lime is the default; the white+blue
@@ -726,20 +726,19 @@ html[data-theme="light"] {
   .bar { display: inline-block; height: 8px; border-radius: 4px;
          background: var(--color-brand); vertical-align: middle; margin-right: 6px; }
 
-  /* ---- "How it works" step number ---- */
-  .step-num {
-    display: inline-flex;
-    width: 28px; height: 28px;
-    border-radius: 50%;
-    background: var(--color-brand);
-    color: #14202b; font-weight: 700; font-size: 14px;
-    align-items: center; justify-content: center;
-    margin-bottom: 8px;
+  .card-head { display: flex; align-items: center; gap: 12px; margin-top: 0; }
+  .card-head h3 { margin-top: 0; }
+  .card-badge { flex-shrink: 0; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+    background: rgba(124, 58, 237, 0.12); border: 1px solid rgba(124, 58, 237, 0.28); color: #7c3aed; }
+  .card-badge svg { width: 22px; height: 22px; display: block; }
+  .steps-box { display: grid; grid-template-columns: 1fr; padding: 0; overflow: hidden; }
+  .steps-box .step-col { padding: 24px; position: relative; }
+  .steps-box .step-col + .step-col::before { content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 1px; background: var(--color-line); }
+  @media (min-width: 768px) {
+    .steps-box { grid-template-columns: repeat(3, 1fr); }
+    .steps-box .step-col + .step-col::before { top: 24px; bottom: 24px; left: 0; right: auto; width: 1px; height: auto; }
   }
-
-  /* ---- Micro uppercase label on "What it checks" cards ---- */
-  .card-tag { font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
-              color: var(--color-muted); font-weight: 600; }
+  html[data-theme="dark"] .card-badge { background: rgba(168, 85, 247, 0.16); border-color: rgba(168, 85, 247, 0.35); color: #c4b5fd; }
 
   /* ---- Fresh feed Check buttons (rendered by JS) ---- */
   .feed button {
@@ -972,7 +971,6 @@ html[data-theme="light"] {
   .stat.gold b { color: #7c3aed; }
   .badge-live { color: #7c3aed; background: #ffffff; border-color: #0077b6; }
   .verified { color: var(--color-real); }
-  .step-num { background: #7c3aed; color: #14202b; }
   .wordmark {
     text-transform: lowercase; letter-spacing: -0.02em; color: #14202b; font-size: 18px;
   }
@@ -1557,7 +1555,6 @@ html[data-theme="dark"] .stat b { color: #f4f4fa; }
 html[data-theme="dark"] .stat span { color: #9a97b5; }
 html[data-theme="dark"] .stat.gold b { color: #c4b5fd; }
 html[data-theme="dark"] .stats { border-top: 1px solid #1e1b45; }
-html[data-theme="dark"] .step-num { background: #c4b5fd; color: #10240a; }
 html[data-theme="dark"] .swap-cta { background: #f4f4fa; color: #12142e; }
 html[data-theme="dark"] .swap-cta:hover { background: #c4b5fd; }
 html[data-theme="dark"] .swap-label { color: #9a97b5; }
