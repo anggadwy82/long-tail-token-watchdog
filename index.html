@@ -622,7 +622,7 @@ function renderScoreInsights(data) {
     '<div class="insights-grid"><div>' +
     '<b class="text-ink">Where the score went</b>' +
     `<span class="text-sm text-muted"> ${score}/100 kept \u00b7 \u2212${lost} in penalties</span>` +
-    '<canvas id="wfChart" width="560" height="230" style="width:100%;height:auto;display:block;margin-top:10px"></canvas>' +
+    '<canvas id="bulletChart" width="560" height="150" style="width:100%;height:auto;display:block;margin-top:10px"></canvas>' +
     '<div class="stack-legends">' +
     (cats.length
       ? cats.map(c => `<span class="stack-legend"><i style="background:${c.color}"></i>${c.name} \u2212${c.pts}` +
@@ -633,65 +633,66 @@ function renderScoreInsights(data) {
     '<canvas id="penChart" width="340" height="230" style="width:100%;height:auto;display:block;margin-top:10px"></canvas>' +
     '<div class="heat-legend">Tinggi bar = poin yang dipotong.</div></div></div>';
 
-  drawWaterfall(cats, score, verdictColor);
+  drawBullet(score, verdictWord);
   drawPenaltyBars(checks);
 }
 
-function drawWaterfall(cats, score, verdictColor) {
-  const cv = document.getElementById('wfChart');
+function drawBullet(score, verdictWord) {
+  const cv = document.getElementById('bulletChart');
   if (!cv) return;
   const x = cv.getContext('2d');
   const W = cv.width, H = cv.height;
-  const pad = { l: 8, r: 8, t: 26, b: 30 };
-  const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
-  const steps = [{ label: 'Start', v: 100, color: '#a855f7', full: true }]
-    .concat(cats.map(c => ({ label: c.name, v: -c.pts, color: c.color, full: false })))
-    .concat([{ label: 'Final', v: score, color: verdictColor, full: true }]);
-  const n = steps.length;
-  const bw = cw / n;
-  const Y = v => pad.t + (1 - v / 100) * ch;
-  // baseline
-  x.strokeStyle = 'rgba(128,128,128,0.25)';
-  x.lineWidth = 1;
-  x.beginPath(); x.moveTo(pad.l, Y(0)); x.lineTo(pad.l + cw, Y(0)); x.stroke();
-  let cum = 100;
-  steps.forEach((s, i) => {
-    const bx = pad.l + i * bw;
-    let top, h;
-    if (i === 0) { top = Y(100); h = Y(0) - Y(100); }
-    else if (i === n - 1) { top = Y(s.v); h = Y(0) - Y(s.v); }
-    else { top = Y(cum); h = Y(cum + s.v) - Y(cum); cum += s.v; }
-    h = Math.max(2, h);
-    x.fillStyle = s.color;
+  const lost = 100 - score;
+  const x0 = 20, y = 62, bw = W - 40, bh = 26;
+  const verdictColor = score >= 70 ? '#22c55e' : score >= 35 ? '#f59e0b' : '#ef4444';
+  // subtle zones behind the bar
+  const zones = [
+    { from: 0, to: 35, color: 'rgba(239,68,68,0.16)', label: 'SKIP' },
+    { from: 35, to: 70, color: 'rgba(245,158,11,0.16)', label: 'RISKY' },
+    { from: 70, to: 100, color: 'rgba(34,197,94,0.16)', label: 'REAL' },
+  ];
+  zones.forEach(z => {
+    const zx = x0 + (z.from / 100) * bw, zw = ((z.to - z.from) / 100) * bw;
+    x.fillStyle = z.color;
     x.beginPath();
-    if (x.roundRect) x.roundRect(bx + 4, top, bw - 8, h, 4);
-    else x.rect(bx + 4, top, bw - 8, h);
+    if (x.roundRect) x.roundRect(zx, y - 12, zw, bh + 24, 6);
+    else x.rect(zx, y - 12, zw, bh + 24);
     x.fill();
-    // connector to next bar (at cum level)
-    if (i < n - 1) {
-      const lvl = i === 0 ? 100 : cum;
-      x.strokeStyle = 'rgba(128,128,128,0.4)';
-      x.setLineDash([3, 3]);
-      x.beginPath();
-      x.moveTo(bx + bw - 4, Y(lvl));
-      x.lineTo(bx + bw + 4, Y(lvl));
-      x.stroke();
-      x.setLineDash([]);
-    }
-    // value label
-    x.fillStyle = '#e5e7eb';
-    x.font = 'bold 12px system-ui';
-    x.textAlign = 'center';
-    const lbl = i === 0 ? '100' : i === n - 1 ? String(score) : '\u2212' + Math.abs(s.v);
-    x.fillText(lbl, bx + bw / 2, top - 7);
-    // name label
     x.fillStyle = '#9ca3af';
-    x.font = '11px system-ui';
-    const name = s.label.length > 9 ? s.label.slice(0, 9) + '\u2026' : s.label;
-    x.fillText(name, bx + bw / 2, pad.t + ch + 16);
+    x.font = '10px system-ui';
+    x.textAlign = 'center';
+    x.fillText(z.label, zx + zw / 2, y + bh + 22);
   });
+  // kept score bar (purple)
+  x.fillStyle = '#a855f7';
+  x.beginPath();
+  if (x.roundRect) x.roundRect(x0, y, (score / 100) * bw, bh, 6);
+  else x.rect(x0, y, (score / 100) * bw, bh);
+  x.fill();
+  // lost part (gray)
+  if (lost > 0) {
+    x.fillStyle = '#3f3f46';
+    x.beginPath();
+    if (x.roundRect) x.roundRect(x0 + (score / 100) * bw, y, (lost / 100) * bw, bh, 6);
+    else x.rect(x0 + (score / 100) * bw, y, (lost / 100) * bw, bh);
+    x.fill();
+  }
+  // tick at the score boundary
+  x.strokeStyle = '#fff';
+  x.lineWidth = 2;
+  x.beginPath();
+  x.moveTo(x0 + (score / 100) * bw, y - 6);
+  x.lineTo(x0 + (score / 100) * bw, y + bh + 6);
+  x.stroke();
+  // score label above the bar
+  x.fillStyle = '#fff';
+  x.font = 'bold 22px system-ui';
+  x.textAlign = 'left';
+  x.fillText(score + '/100', x0, y - 24);
+  x.fillStyle = verdictColor;
+  x.font = 'bold 13px system-ui';
+  x.fillText(verdictWord, x0 + 100, y - 24);
 }
-
 function drawPenaltyBars(checks) {
   const cv = document.getElementById('penChart');
   if (!cv) return;
