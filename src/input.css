@@ -1837,3 +1837,33 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 /* Verdict actions: roomy gap between Copy result link and Watchlist. */
 .verdict-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 14px; }
 .verdict-actions .btn-share { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 4px; cursor: pointer; }
+
+/* ---- Footer orbit (installed 10 Dec 2026, user pick: slogan PASTE. PROBE. KNOW.) ----
+   Probols mark center + 8 pastel icon tiles orbiting on a dashed ring.
+   Counter-rotation keeps tiles upright; ±8deg alternating permanent tilt.
+   Hover pauses; prefers-reduced-motion stops it. No .reveal on this section. */
+.footer-orbit { margin-top: 48px; padding: 56px 20px 40px; text-align: center; border-top: 1px solid var(--color-line); }
+.orbit-stage { position: relative; width: 440px; height: 440px; margin: 0 auto; --orbit-r: 196px; }
+.orbit-dash { position: absolute; inset: 12px; border: 1.5px dashed rgba(168,85,247,.35); border-radius: 50%; }
+.orbit-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 104px; height: 104px; border-radius: 26px; background: var(--color-panel); border: 1px solid rgba(168,85,247,.45); box-shadow: 0 0 60px rgba(139,70,255,.35), 0 12px 32px rgba(0,0,0,.6); display: grid; place-items: center; z-index: 2; }
+.orbit-center svg { width: 64px; height: 64px; }
+.orbit-ring { position: absolute; inset: 0; animation: orbit-spin 48s linear infinite; }
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+.orbit-slot { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--a)) translateX(var(--orbit-r)); }
+.orbit-tile { position: absolute; left: 0; top: 0; width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; box-shadow: 0 8px 20px rgba(0,0,0,.45); text-decoration: none; animation: orbit-counter 48s linear infinite; }
+@keyframes orbit-counter { from { transform: translate(-50%,-50%) rotate(calc(var(--a) * -1 + var(--tilt))); } to { transform: translate(-50%,-50%) rotate(calc(var(--a) * -1 + var(--tilt) - 360deg)); } }
+.orbit-tile svg { width: 26px; height: 26px; }
+.orbit-stage:hover .orbit-ring, .orbit-stage:hover .orbit-tile { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .orbit-ring, .orbit-tile { animation: none; } }
+.orbit-slogan { margin: 44px 0 0; font-size: clamp(32px, 5vw, 48px); font-weight: 800; letter-spacing: -.02em; line-height: 1.08; }
+.orbit-slogan-sub { margin-top: 10px; color: var(--color-muted); font-size: 15px; }
+.orbit-cta { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.orbit-ghost { display: inline-block; color: var(--color-brand-light); font-family: var(--font-display); font-size: 14px; font-weight: 700; padding: 12px 20px; border-radius: 999px; border: 1px solid var(--color-line); text-decoration: none; }
+.orbit-ghost:hover { background: rgba(168,85,247,.12); }
+@media (max-width: 560px) {
+  .orbit-stage { width: 330px; height: 330px; --orbit-r: 142px; }
+  .orbit-center { width: 84px; height: 84px; border-radius: 22px; }
+  .orbit-center svg { width: 52px; height: 52px; }
+  .orbit-tile { width: 48px; height: 48px; border-radius: 13px; }
+  .orbit-tile svg { width: 22px; height: 22px; }
+}

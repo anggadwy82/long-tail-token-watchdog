@@ -17,7 +17,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209-logo93">
 <link rel="icon" href="/favicon.ico?v=20261209-logo93" sizes="any">
 <script>try{var t=localStorage.getItem('probols-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="/static/tailwind.css?v=20261210-3dglare">
+<link rel="stylesheet" href="/static/tailwind.css?v=20261210-footer">
     <noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
 </head>
 <body>
@@ -345,6 +345,35 @@
         <p class="m-0 text-[13px] leading-relaxed text-muted">Who launched it, and how much of the supply they still hold.</p></div>
       <div class="surface p-6 reveal"><div class="card-head"><span class="card-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="8" r="2.6"/><circle cx="10" cy="18" r="2.6"/><path d="M8.3 7.2 15.6 7.8M7.4 8.4l1.7 7M16.2 10.2l-4 5.6"/></svg></span><h3 class="mb-1 text-[15px] font-bold text-ink">Insider network</h3></div>
         <p class="m-0 text-[13px] leading-relaxed text-muted">Linked wallets moving together — how much supply they control.</p></div>
+    </div>
+  </section>
+
+  <!-- Footer orbit (installed 10 Dec 2026, user pick: slogan PASTE. PROBE. KNOW.)
+       Probols mark center + 8 pastel icon tiles orbiting on a dashed ring.
+       No .reveal here — this section must never get stuck invisible. -->
+  <section class="footer-orbit" aria-label="Probols footer">
+    <div class="orbit-stage">
+      <div class="orbit-dash" aria-hidden="true"></div>
+      <div class="orbit-center" aria-label="Probols">
+        <svg viewBox="0 0 100 100" role="img" aria-label="Probols mark"><use href="#probolsMark"/></svg>
+      </div>
+      <div class="orbit-ring">
+        <div class="orbit-slot" style="--a:0deg; --tilt:-8deg"><a class="orbit-tile" href="#check" title="Checks" style="background:#fce7f3;color:#be185d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></a></div>
+        <div class="orbit-slot" style="--a:45deg; --tilt:8deg"><a class="orbit-tile" href="#menuView" data-orbit="fresh" title="Fresh" style="background:#d1fae5;color:#047857"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></a></div>
+        <div class="orbit-slot" style="--a:90deg; --tilt:-8deg"><a class="orbit-tile" href="#menuView" data-orbit="compare" title="Compare" style="background:#ede9fe;color:#6d28d9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></svg></a></div>
+        <div class="orbit-slot" style="--a:135deg; --tilt:8deg"><a class="orbit-tile" href="#menuView" data-orbit="watchlist" title="Watchlist" style="background:#dbeafe;color:#1d4ed8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8L12 3z"/></svg></a></div>
+        <div class="orbit-slot" style="--a:180deg; --tilt:-8deg"><a class="orbit-tile" href="#sellSimWrap" data-orbit="sell" title="Sell Sim" style="background:#fef3c7;color:#b45309"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg></a></div>
+        <div class="orbit-slot" style="--a:225deg; --tilt:8deg"><a class="orbit-tile" href="#topHoldersWrap" data-orbit="top10" title="Holders" style="background:#ffedd5;color:#c2410c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.2-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.7c2.8.3 4.8 2 5.5 5.3"/></svg></a></div>
+        <div class="orbit-slot" style="--a:270deg; --tilt:-8deg"><a class="orbit-tile" href="#checkDetail" data-orbit="liquidity" title="Liquidity" style="background:#e0f2fe;color:#0369a1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 1 1-12 0c0-4.5 6-11 6-11z"/></svg></a></div>
+        <div class="orbit-slot" style="--a:315deg; --tilt:8deg"><a class="orbit-tile" href="#checkDetail" data-orbit="lplock" title="LP Lock" style="background:#f3e8ff;color:#7e22ce"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg></a></div>
+      </div>
+    </div>
+
+    <h2 class="orbit-slogan">PASTE. PROBE. <span class="text-grad">KNOW.</span></h2>
+    <p class="orbit-slogan-sub">One mint, one verdict — before you hit buy.</p>
+    <div class="orbit-cta">
+      <a class="btn-primary" href="#check">Probe a token</a>
+      <a class="orbit-ghost" href="#how">How it works</a>
     </div>
   </section>
 
@@ -1838,6 +1867,22 @@ freshPill.addEventListener('click', () => selectFresh({ scroll: true }));
 document.getElementById('footerFresh').addEventListener('click', (e) => {
   e.preventDefault();
   selectFresh({ scroll: true });
+});
+// Footer orbit tiles: same view switches as the sidebar pills. Check-detail
+// tiles need a checked token — without one, fall back to the check box.
+document.querySelectorAll('.orbit-tile[data-orbit]').forEach(function (t) {
+  t.addEventListener('click', function (e) {
+    e.preventDefault();
+    var k = t.dataset.orbit;
+    if (k === 'fresh') { selectFresh({ scroll: true }); return; }
+    if (k === 'compare') { selectCompare({ scroll: true }); return; }
+    if (k === 'watchlist') { selectWatchlist({ scroll: true }); return; }
+    if (!lastCheckData) {
+      document.getElementById('check').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    selectCheck(k, { scroll: true });
+  });
 });
 // Fresh "Check →" buttons live inside the detail card (rendered by JS),
 // so one delegated listener covers every fresh table render.
