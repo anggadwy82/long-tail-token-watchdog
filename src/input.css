@@ -1612,6 +1612,7 @@ html[data-theme="dark"] .wordmark { color: #ffffff; }
 html[data-theme="dark"] ::selection { background: #8b46ff; }
 html[data-theme="dark"] body { background: var(--color-bg); }
 html[data-theme="dark"] .surface { background: #050505; border: 1px solid #2a2658; box-shadow: none; }
+html[data-theme="dark"] #scoreInsights { background: #14141c; }
 html[data-theme="dark"] .token-floats .tf { filter: brightness(1.18) saturate(1.25); }
 @media (max-width: 899px) { html[data-theme="dark"] .token-floats .tf { opacity: 0.30 !important; } }
 /* Header layout: logo left, SOL pill + theme toggle grouped at the far
