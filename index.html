@@ -2692,7 +2692,11 @@ function autopsySteps(checks) {
 function autopsyFinish(data) {
   autopsyCancel();
   const card = document.getElementById('verdictCard');
-  card.className = 'verdict ' + data.verdict;
+  // Preserve the 3D-tilt class: className swap would wipe it, and the
+  // card would lose its tilt transition (inline transform survives,
+  // but would then jump instead of easing).
+  const tiltOn = card.classList.contains('tilt-on');
+  card.className = 'verdict ' + data.verdict + (tiltOn ? ' tilt-on' : '');
   const wordEl = document.getElementById('verdictWord');
   wordEl.textContent = data.verdict;
   wordEl.classList.remove('word-in'); void wordEl.offsetWidth; wordEl.classList.add('word-in');
@@ -2719,7 +2723,10 @@ function autopsyRun(data) {
   skipBtn.style.display = 'inline-flex';
   skipBtn.onclick = () => autopsyFinish(data);
   // Start at 100: verdict word + mark stay hidden until the end.
-  document.getElementById('verdictCard').className = 'verdict';
+  // (className swap wipes tilt-on — re-add it, see autopsyFinish.)
+  const tiltCard = document.getElementById('verdictCard');
+  const tiltOn = tiltCard.classList.contains('tilt-on');
+  tiltCard.className = 'verdict' + (tiltOn ? ' tilt-on' : '');
   document.getElementById('verdictWord').textContent = '…';
   verdictMark.style.display = 'none';
   verdictBig.textContent = '100/100';
