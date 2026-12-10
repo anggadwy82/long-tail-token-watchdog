@@ -8,6 +8,28 @@ version stays reachable after a new deploy. Do not delete old deployments.
 
 ## History
 
+- **Verdict glare fix (10 Dec 2026 ~12:30 WIB)** — commit `34ce85b`,
+  tag `pre-glare-fix` (commit `e3449ec`) = versi sebelum perbaikan
+  ini. User: "udah 3d tapi kilauannya gak ada" — tilt jalan, kilau
+  tidak kelihatan. Penyebab terverifikasi di browser lokal: JS hidup
+  (opacity 1, --gx/--gy benar, tilt 7,5°) tapi `.verdict > *`
+  memberi `.verdict-glare` position:relative + z-index:1, sama seperti
+  semua anak konten, dan karena glare ke-2 di DOM, konten menutupinya
+  — screenshot sebelum perbaikan: kartu miring tanpa kilau sama sekali.
+  Fix: glare dikecualikan dari selector itu, kembali ke
+  position:absolute + z-index:2 (di atas konten z:1, di bawah
+  .badge-live z:3, pointer-events:none), gradien dikuatkan (putih .55,
+  ungu .35, radius 65%). Tes lokal: kilau kini terlihat jelas mengikuti
+  kursor (screenshot glare-after-corner/center), teks tetap tajam,
+  Watchlist tetap bisa diklik, BONK 100 + Flokimas 85 SCORE-MATCH,
+  tilt maks 7,6° (≤9°). CSS `?v=20261210-glarefix`, deployment
+  https://8b1f4a4a.probols.pages.dev, live di https://probols.pages.dev.
+  Live verified by curl: HTML refs ?v=20261210-glarefix, served CSS
+  memuat z-index:2 + gradient .55/.35, /api/check BONK REAL 100.
+  Rollback: `git checkout pre-glare-fix` (atau tag
+  `pre-verdict-3d-glare` → `746b1c0` untuk kembali ke sebelum tilt+kilau)
+  lalu rebuild tailwind + deploy ulang.
+
 - **Verdict card 3D tilt + glare (10 Dec 2026 ~10:15 WIB)** — commits
   `39604ab` + `8fbb76b`, tag `pre-verdict-3d-glare` (commit `746b1c0`) =
   versi sebelum tilt+kilau. Kartu verdict miring maks 9° mengikuti
