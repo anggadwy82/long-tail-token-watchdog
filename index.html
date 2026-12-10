@@ -640,8 +640,18 @@ function renderScoreInsights(data) {
 function drawBullet(score, verdictWord) {
   const cv = document.getElementById('bulletChart');
   if (!cv) return;
+  // HiDPI: render at CSS size x devicePixelRatio so the bar stays sharp
+  // on 125%/150% scaled displays (fixed 560x90 buffer upscales -> blur).
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const cssW = rect.width || cv.width, cssH = rect.height || cv.height;
+  if (cv.width !== Math.round(cssW * dpr) || cv.height !== Math.round(cssH * dpr)) {
+    cv.width = Math.round(cssW * dpr);
+    cv.height = Math.round(cssH * dpr);
+  }
   const x = cv.getContext('2d');
-  const W = cv.width, H = cv.height;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = cssW, H = cssH;
   const lost = 100 - score;
   const x0 = 20, y = 36, bw = W - 40, bh = 20;
   const verdictColor = score >= 70 ? '#22c55e' : score >= 35 ? '#f59e0b' : '#ef4444';
@@ -696,8 +706,17 @@ function drawBullet(score, verdictWord) {
 function drawPenaltyBars(checks) {
   const cv = document.getElementById('penChart');
   if (!cv) return;
+  // HiDPI: same fix as drawBullet — fixed 340x110 buffer upscales -> blur.
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = cv.getBoundingClientRect();
+  const cssW = rect.width || cv.width, cssH = rect.height || cv.height;
+  if (cv.width !== Math.round(cssW * dpr) || cv.height !== Math.round(cssH * dpr)) {
+    cv.width = Math.round(cssW * dpr);
+    cv.height = Math.round(cssH * dpr);
+  }
   const x = cv.getContext('2d');
-  const W = cv.width, H = cv.height;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = cssW, H = cssH;
   // Order bars by HEAT_CATS so categories stay grouped.
   const SHORT = {
     'Mint authority': 'Mint', 'Freeze authority': 'Freeze',
