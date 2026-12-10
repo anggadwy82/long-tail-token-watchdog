@@ -508,13 +508,19 @@ html[data-theme="light"] {
    No overflow:hidden on the card (the LIVE NOW badge sticks out above
    it) — the glare is inset:0 with the card's own border-radius, so it
    never leaves the card's bounds. Text stays sharp: the glare is a
-   thin translucent overlay, no blur/filter on the card or its text. */
+   thin translucent overlay, no blur/filter on the card or its text.
+   FIX 10 Dec 2026 (user: "udah 3d tapi kilauannya gak ada"): the glare
+   was invisible because `.verdict > *` gave it z-index:1 + relative,
+   so the later-in-DOM content painted over it; it now sits at
+   z-index:2 (above content, below .badge-live) and is excluded from
+   that selector, and the gradient was strengthened (white .55,
+   violet .35, radius 65%) so it reads clearly on the dark card. */
 .verdict.tilt-on { transition: transform .18s ease-out; }
 .verdict-glare {
   position: absolute; inset: 0; border-radius: 22px; pointer-events: none;
-  opacity: 0; transition: opacity .25s ease; z-index: 1;
+  opacity: 0; transition: opacity .25s ease; z-index: 2;
   background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%),
-    rgba(255, 255, 255, .30) 0%, rgba(216, 180, 254, .18) 38%, transparent 62%);
+    rgba(255, 255, 255, .55) 0%, rgba(216, 180, 254, .35) 38%, transparent 65%);
 }
 @media (prefers-reduced-motion: reduce) { .verdict-glare { display: none; } }
 
@@ -1706,7 +1712,14 @@ html[data-theme="light"] .theme-toggle .icon-moon { display:block; }
   mask-image: linear-gradient(to bottom, #000 45%, transparent 62%);
 }
 .verdict-chart-bg svg { width: 100%; height: 100%; display: block; }
-.verdict > *:not(.verdict-chart-bg) { position: relative; z-index: 1; }
+.verdict > *:not(.verdict-chart-bg):not(.verdict-glare) { position: relative; z-index: 1; }
+/* NOTE (glare fix, 10 Dec 2026): .verdict-glare is EXCLUDED above on
+   purpose. The old selector gave it position:relative + z-index:1 —
+   same as every content child, and since the glare is 2nd in the DOM
+   the content painted over it, so opacity:1 was invisible. The glare
+   keeps its own position:absolute + z-index:2 (see the .verdict-glare
+   rule), above the content (z-index:1) but below .badge-live (z-index:3),
+   pointer-events:none so buttons stay clickable. */
 .verdict .badge-live { position: absolute; z-index: 2; }
 /* Extra transparent logos down the right side of the cover */
 .token-floats .tf-r-sol  { width: 88px; height: 88px; top: 6px;   right: 22px; opacity: 0.38; animation-duration: 10.5s; animation-delay: -3s; }
