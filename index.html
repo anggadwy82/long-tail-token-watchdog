@@ -904,6 +904,48 @@ let freshFilter = 'all';   // all | pump | raydium | other
 let freshSort = { key: null, dir: -1 };
 let freshWindow = '24h';   // trend window: 1h | 24h (API max is 24h)
 
+// ---- Price trend area chart tooltip (delegated: #checkDetail re-renders).
+// priceDetail() emits .trend-chart with data-labels/data-prices on the
+// wrapper and one .trend-pt dot per valid point (viewBox 720 wide).
+// Hover shows the nearest point's price + change vs the first point;
+// dots stay hidden except the hovered/last one.
+checkDetailEl.addEventListener('mousemove', (e) => {
+  const wrap = e.target.closest ? e.target.closest('.trend-chart') : null;
+  if (!wrap) return;
+  const svg = wrap.querySelector('svg');
+  const tip = wrap.querySelector('.trend-tip');
+  if (!svg || !tip) return;
+  const labels = (wrap.dataset.labels || '').split('|');
+  const prices = (wrap.dataset.prices || '').split('|').map(Number);
+  const dots = [...wrap.querySelectorAll('.trend-pt')];
+  if (!dots.length || prices.length < 2 || !prices[0]) return;
+  const r = svg.getBoundingClientRect();
+  const mx = (e.clientX - r.left) * (720 / r.width);
+  let best = null, bd = 1e9;
+  dots.forEach((c) => {
+    const d = Math.abs(parseFloat(c.getAttribute('cx')) - mx);
+    if (d < bd) { bd = d; best = c; }
+  });
+  if (!best) return;
+  const i = +best.dataset.i;
+  dots.forEach((c) => c.style.opacity = c === best ? '1' : '0');
+  const chg = (prices[i] - prices[0]) / prices[0] * 100;
+  tip.innerHTML = '<b>' + esc(labels[i] || '') + '</b>' +
+    '<div style="display:flex;justify-content:space-between;gap:16px;color:#9a97b5"><span>Price</span><span style="color:#e8e8ef;font-weight:700">' + esc(fmtTokenPrice(prices[i])) + '</span></div>' +
+    '<div style="display:flex;justify-content:space-between;gap:16px;color:#9a97b5"><span>vs ' + esc(labels[0] || '') + '</span><span style="color:#e8e8ef;font-weight:700">' + (chg >= 0 ? '▲ +' : '▼ ') + Math.abs(chg).toFixed(2) + '%</span></div>';
+  tip.style.display = 'block';
+  const wr = wrap.getBoundingClientRect();
+  tip.style.left = Math.min(Math.max(e.clientX - wr.left + 14, 0), Math.max(0, wr.width - 180)) + 'px';
+  tip.style.top = Math.max(e.clientY - wr.top - 20, 0) + 'px';
+});
+checkDetailEl.addEventListener('mouseleave', () => {
+  const wrap = checkDetailEl.querySelector('.trend-chart');
+  if (!wrap) return;
+  const tip = wrap.querySelector('.trend-tip');
+  if (tip) tip.style.display = 'none';
+  wrap.querySelectorAll('.trend-pt').forEach((c) => c.style.opacity = c.dataset.last === '1' ? '1' : '0');
+});
+
 function holdersRowsHtml(holders) {
   return holders.map(h => {
     const pct = h.pct == null ? '—' : h.pct.toFixed(2) + '%';
@@ -1120,24 +1162,68 @@ function priceDetail(row) {
   const chg = det.price_changes || {};
   const wins = [['m5', '5m'], ['m15', '15m'], ['m30', '30m'],
     ['h1', '1h'], ['h6', '6h'], ['h24', '24h']];
-  // Trend line derived from real % changes (same method as Fresh).
+  // Trend area chart (user pick 10 Dec, Gross Profit card model): gradient
+  // fill + smooth line + hover tooltip + window labels. Green up, red down.
+  // Points in CHRONOLOGICAL order (24h ago -> now), same honest data as
+  // before — one point per real % window, never invented. (The old code
+  // plotted wins order m5 -> h24 -> now, which is not time-ordered.)
+  // No Estimated / Target lines: there is no data for them.
   let trend = '<span class="flat">—</span>';
   const price = det.price_usd;
+  const slots = [['h24', '24h ago'], ['h6', '6h'], ['h1', '1h'],
+    ['m30', '30m'], ['m15', '15m'], ['m5', '5m'], [null, 'Now']];
   if (price && wins.some(([k]) => chg[k] != null)) {
-    const pts = wins.map(([k]) => chg[k] == null ? null : price / (1 + chg[k] / 100));
-    pts.push(price);
+    const pts = slots.map(([k]) => k == null ? price :
+      (chg[k] == null ? null : price / (1 + chg[k] / 100)));
     const vals = pts.filter(v => v != null && v > 0);
     if (vals.length >= 2) {
       const min = Math.min(...vals), max = Math.max(...vals);
-      const W = 640, H = 110, PAD = 6;
+      const W = 720, H = 200, PADX = 8, PADT = 12, PADB = 8;
       const xy = pts.map((v, i) => v == null ? null :
-        [PAD + i * (W - 2 * PAD) / (pts.length - 1),
-         max === min ? H / 2 : PAD + (1 - (v - min) / (max - min)) * (H - 2 * PAD)])
-        .filter(Boolean);
+        [PADX + i * (W - 2 * PADX) / (slots.length - 1),
+         max === min ? H / 2 : PADT + (1 - (v - min) / (max - min)) * (H - PADT - PADB)]);
+      const ptsXY = xy.filter(Boolean);
+      const smooth = (arr) => {
+        let s = 'M' + arr[0][0].toFixed(1) + ',' + arr[0][1].toFixed(1);
+        for (let i = 0; i < arr.length - 1; i++) {
+          const p0 = arr[Math.max(0, i - 1)], p1 = arr[i], p2 = arr[i + 1],
+            p3 = arr[Math.min(arr.length - 1, i + 2)];
+          const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+          const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+          s += ' C' + c1x.toFixed(1) + ',' + c1y.toFixed(1) + ' ' +
+            c2x.toFixed(1) + ',' + c2y.toFixed(1) + ' ' +
+            p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
+        }
+        return s;
+      };
+      const line = smooth(ptsXY);
+      const area = line + ' L' + ptsXY[ptsXY.length - 1][0].toFixed(1) + ',' + (H - PADB) +
+        ' L' + ptsXY[0][0].toFixed(1) + ',' + (H - PADB) + ' Z';
       const up = vals[vals.length - 1] >= vals[0];
       const col = up ? 'var(--color-real)' : '#fb7185';
-      trend = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" role="img" aria-label="Price trend from real change windows" style="display:block;width:100%;height:110px">` +
-        `<polyline points="${xy.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" style="stroke:${col}" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+      const validLabels = [], validPrices = [], dots = [];
+      let vi = 0;
+      xy.forEach((p, si) => {
+        if (!p) return;
+        validLabels.push(slots[si][1]);
+        validPrices.push(pts[si]);
+        const last = vi === vals.length - 1;
+        dots.push(`<circle class="trend-pt" data-i="${vi}" data-last="${last ? 1 : 0}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="#050505" style="stroke:${col}" stroke-width="2.5" opacity="${last ? 1 : 0}"/>`);
+        vi++;
+      });
+      const lastXY = ptsXY[ptsXY.length - 1];
+      const xlabels = slots.map(([, lbl]) => `<span>${esc(lbl)}</span>`).join('');
+      trend = `<div class="trend-chart" style="position:relative" data-labels="${esc(validLabels.join('|'))}" data-prices="${validPrices.join('|')}">` +
+        `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" role="img" aria-label="Price trend from real change windows" style="display:block;width:100%;height:${H}px">` +
+        `<defs><linearGradient id="priceTrendGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" style="stop-color:${col}" stop-opacity="0.35"/><stop offset="100%" style="stop-color:${col}" stop-opacity="0"/></linearGradient></defs>` +
+        `<path d="${area}" fill="url(#priceTrendGrad)"/>` +
+        `<path d="${line}" fill="none" style="stroke:${col}" stroke-width="2.5" stroke-linecap="round"/>` +
+        dots.join('') +
+        `<circle cx="${lastXY[0].toFixed(1)}" cy="${lastXY[1].toFixed(1)}" r="4" style="fill:${col}"/></svg>` +
+        `<div class="trend-tip" style="display:none;position:absolute;background:#14141c;border:1px solid #2a2658;border-radius:10px;padding:10px 12px;font-size:12.5px;pointer-events:none;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.6);min-width:150px"></div>` +
+        `<div style="display:flex;justify-content:space-between;color:#9a97b5;font-size:11.5px;padding:8px 8px 0">${xlabels}</div>` +
+        `<div style="display:flex;gap:18px;color:#9a97b5;font-size:12.5px;margin-top:14px"><span><i style="display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px;background:${col}"></i>Actual</span><span>No Estimated / Target line — no data for them</span></div>` +
+        `</div>`;
     }
   }
   return detailCards([
@@ -1703,32 +1789,20 @@ function sparklineHtml(p) {
   const vals = pts.filter(v => v != null && v > 0);
   if (vals.length < 2) return '<span class="flat">—</span>';
   const min = Math.min(...vals), max = Math.max(...vals);
-  const W = 84, H = 28, PAD = 2;
-  const xy = pts.map((v, i) => v == null ? null : [
-    PAD + i * (W - 2 * PAD) / (pts.length - 1),
-    max === min ? H / 2 : PAD + (1 - (v - min) / (max - min)) * (H - 2 * PAD),
-  ]).filter(Boolean);
-  // Smooth Catmull-Rom curve through the real points (Ember-style
-  // neon laser), never inventing values between windows.
-  let d = 'M' + xy[0][0].toFixed(1) + ',' + xy[0][1].toFixed(1);
-  for (let i = 0; i < xy.length - 1; i++) {
-    const p0 = xy[Math.max(0, i - 1)], p1 = xy[i], p2 = xy[i + 1],
-      p3 = xy[Math.min(xy.length - 1, i + 2)];
-    const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
-    const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
-    d += ' C' + c1x.toFixed(1) + ',' + c1y.toFixed(1) + ' ' +
-      c2x.toFixed(1) + ',' + c2y.toFixed(1) + ' ' +
-      p2[0].toFixed(1) + ',' + p2[1].toFixed(1);
-  }
-  const up = vals[vals.length - 1] >= vals[0];
-  const color = up ? 'var(--color-real)' : '#fb7185';
-  const last = xy[xy.length - 1];
-  return `<svg class="sparkline" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">` +
-    `<path d="${d}" fill="none" style="stroke:${color}" stroke-width="2" ` +
-    `stroke-linejoin="round" stroke-linecap="round" ` +
-    `style="filter:drop-shadow(0 0 2px ${color})"/>` +
-    `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.4" ` +
-    `fill="${color}" style="filter:drop-shadow(0 0 2px ${color})"/></svg>`;
+  const W = 84, H = 28, PAD = 2, GAP = 2;
+  const n = vals.length;
+  const barW = (W - 2 * PAD - (n - 1) * GAP) / n;
+  // Bar sparkline (user pick 10 Dec, demo A): purple bars, last bar
+  // (current price) lighter. Same honest data as the old line sparkline
+  // — one bar per real price point, never inventing values between windows.
+  const rects = vals.map((v, i) => {
+    const h = max === min ? H / 2 : 2 + ((v - min) / (max - min)) * (H - 2 * PAD - 2);
+    const x = PAD + i * (barW + GAP);
+    const y = H - PAD - h;
+    const fill = i === n - 1 ? '#d8b4fe' : '#a855f7';
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="${fill}"/>`;
+  }).join('');
+  return `<svg class="sparkline" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${rects}</svg>`;
 }
 let freshMaxLiq = 0;
 function freshRowHtml(p, i) {
