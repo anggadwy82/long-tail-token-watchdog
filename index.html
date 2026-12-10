@@ -17,7 +17,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209-logo93">
 <link rel="icon" href="/favicon.ico?v=20261209-logo93" sizes="any">
 <script>try{var t=localStorage.getItem('probols-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="/static/tailwind.css?v=20261210-reveal">
+<link rel="stylesheet" href="/static/tailwind.css?v=20261210-rawdata">
     <noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
 </head>
 <body>
@@ -2249,50 +2249,110 @@ function renderRawData(raw) {
   const rpcDown = raw.onchain_available === false;
   const addr = v => v == null ? unav
     : `<span class="font-mono">${esc(String(v))}</span>`;
-  const rows = [];
-  rows.push(['Mint address', addr(lastMint)]);
-  rows.push(['Mint authority', raw.mint_authority == null
-    ? (rpcDown ? unav
-      : '<b style="color:var(--color-real)">Revoked</b>') : addr(raw.mint_authority)]);
-  rows.push(['Freeze authority', raw.freeze_authority == null
-    ? (rpcDown ? unav
-      : '<b style="color:var(--color-real)">Revoked</b>') : addr(raw.freeze_authority)]);
+  // Address + copy button (delegated handler below). Copy never
+  // invents a value — it copies exactly the address on screen.
+  const addrCopy = v => v == null ? unav
+    : `<span class="raw-val"><span class="font-mono">${esc(String(v))}</span>` +
+      `<button type="button" class="raw-copy" data-copy="${esc(String(v))}">Salin</button></span>`;
+
+  // --- 4 stat tiles (option B, 10 Dec 2026) ---
   const human = humanSupply(raw.supply, raw.decimals);
-  rows.push(['Supply', human == null
-    ? unav
-    : esc(human) + (raw.supply != null
-      ? ` <span class="text-muted">(${esc(String(raw.supply))} raw units)</span>` : '')]);
-  rows.push(['Decimals', raw.decimals == null
-    ? unav : esc(String(raw.decimals))]);
-  const prog = raw.token_program;
-  rows.push(['Token program', prog == null
-    ? unav
-    : (KNOWN_PROGRAMS[prog] ? esc(KNOWN_PROGRAMS[prog]) + ' ' : '') + addr(prog)]);
-  rows.push(['Name', raw.name == null ? unav : esc(raw.name)]);
-  rows.push(['Symbol', raw.symbol == null ? unav : esc(raw.symbol)]);
-  rows.push(['Logo URL', raw.image_url == null ? unav
-    : `<a href="${esc(raw.image_url)}" target="_blank" rel="noopener" ` +
-      `class="text-link hover:underline">${esc(shortUrl(raw.image_url))}</a>`]);
+  const supplyVal = human != null ? esc(human)
+    : (raw.supply != null ? esc(String(raw.supply)) : '—');
+  const supplySub = raw.decimals != null
+    ? esc(String(raw.decimals)) + ' decimals' +
+      (raw.supply != null ? ' · ' + esc(String(raw.supply)) + ' raw' : '')
+    : 'unavailable';
   const tp = raw.top_pool;
-  rows.push(['Top pool', !tp ? unav : [
-    tp.name ? esc(tp.name) : null,
-    tp.dex ? 'DEX: ' + esc(tp.dex) : null,
-    tp.pool_address ? 'Pool: ' + esc(tp.pool_address) : null,
-    tp.liquidity_usd != null
-      ? 'Liquidity: $' + Math.round(tp.liquidity_usd).toLocaleString('en-US') : null,
-    tp.pool_created_at ? 'Created: ' + esc(fmtPoolDate(tp.pool_created_at)) : null,
-    tp.trades_24h != null
-      ? tp.trades_24h.toLocaleString('en-US') + ' trades in 24h' : null,
-  ].filter(Boolean).join('<br>') || unav]);
-  rows.push(['Top-10 holders', raw.top10_holder_pct == null ? unav
-    : esc(raw.top10_holder_pct.toFixed(2)) + '% of supply']);
+  const liqVal = tp && tp.liquidity_usd != null
+    ? '$' + Math.round(tp.liquidity_usd).toLocaleString('en-US') : '—';
+  const liqSub = tp
+    ? [tp.name ? esc(tp.name) : null, tp.dex ? esc(tp.dex) : null]
+        .filter(Boolean).join(' · ') || 'Pool data unavailable'
+    : 'No pool data';
+  const tradesVal = tp && tp.trades_24h != null
+    ? tp.trades_24h.toLocaleString('en-US') : '—';
+  const tradesSub = tp && tp.pool_created_at
+    ? 'Pool created: ' + esc(fmtPoolDate(tp.pool_created_at)) : '—';
+  const authPill = (authority, label) => {
+    if (authority == null) {
+      return rpcDown
+        ? `<span class="raw-pill raw-pill-gray">${label}: unavailable</span>`
+        : `<span class="raw-pill raw-pill-green">✓ ${label} revoked</span>`;
+    }
+    return `<span class="raw-pill raw-pill-amber">${label}: active</span>`;
+  };
+  const top10Sub = raw.top10_holder_pct == null ? 'Top-10 holders: unavailable'
+    : 'Top-10 holders: ' + esc(raw.top10_holder_pct.toFixed(2)) + '% of supply';
+  const tiles =
+    '<div class="raw-tiles">' +
+    `<div class="raw-tile"><div class="k">Supply</div><div class="v">${supplyVal}</div><div class="s">${supplySub}</div></div>` +
+    `<div class="raw-tile"><div class="k">Liquidity</div><div class="v">${liqVal}</div><div class="s">${liqSub}</div></div>` +
+    `<div class="raw-tile"><div class="k">Trades 24h</div><div class="v">${tradesVal}</div><div class="s">${tradesSub}</div></div>` +
+    `<div class="raw-tile"><div class="k">Authorities</div><div class="v" style="font-size:14px;line-height:1.7">${authPill(raw.mint_authority, 'Mint')} ${authPill(raw.freeze_authority, 'Freeze')}</div><div class="s">${top10Sub}</div></div>` +
+    '</div>';
+
+  // --- compact list: identities + addresses only ---
+  const rows = [];
+  const tokenLine = [
+    raw.name == null ? null : esc(raw.name),
+    raw.symbol == null ? null : '(' + esc(raw.symbol) + ')',
+    raw.token_program != null && KNOWN_PROGRAMS[raw.token_program]
+      ? '· ' + esc(KNOWN_PROGRAMS[raw.token_program]) : null,
+  ].filter(Boolean).join(' ') || unav;
+  rows.push(['Token', tokenLine]);
+  rows.push(['Mint address', addrCopy(lastMint)]);
+  if (tp && tp.pool_address) rows.push(['Pool address', addrCopy(tp.pool_address)]);
+  // An authority that is still set shows its address here; a revoked
+  // one is already covered by the green pill in the tiles above.
+  if (raw.mint_authority != null) rows.push(['Mint authority', addrCopy(raw.mint_authority)]);
+  if (raw.freeze_authority != null) rows.push(['Freeze authority', addrCopy(raw.freeze_authority)]);
+  if (raw.image_url != null) {
+    rows.push(['Logo URL',
+      `<a href="${esc(raw.image_url)}" target="_blank" rel="noopener" ` +
+      `class="text-link hover:underline">${esc(shortUrl(raw.image_url))}</a>`]);
+  }
   rows.push(['Sources', (raw.sources || []).map(esc).join(' · ') || unav]);
-  rawDataBody.innerHTML = '<table class="raw-tbl"><tbody>' +
+  rawDataBody.innerHTML = tiles +
+    '<table class="raw-tbl"><tbody>' +
     rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('') +
     '</tbody></table>' +
     (rpcDown ? '<p class="raw-footnote">Solana RPC did not answer — ' +
       'on-chain values above couldn\'t be fetched.</p>' : '');
 }
+
+// Copy buttons inside SHOW THE DATA (delegated — the body is
+// re-rendered on every check, so one listener on the container).
+rawDataBody.addEventListener('click', async (e) => {
+  const btn = e.target.closest('.raw-copy');
+  if (!btn) return;
+  const val = btn.getAttribute('data-copy') || '';
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(val);
+      ok = true;
+    }
+  } catch (err) { /* fall through to the execCommand fallback */ }
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = val;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    ta.remove();
+  }
+  if (ok) {
+    btn.textContent = '✓ Disalin';
+    btn.classList.add('done');
+    setTimeout(() => { btn.textContent = 'Salin'; btn.classList.remove('done'); }, 1500);
+  } else {
+    btn.textContent = 'Gagal salin';
+    setTimeout(() => { btn.textContent = 'Salin'; }, 1500);
+  }
+});
 
 // Short display form for a long URL: keep the full href, show a
 // truncated label so a 60-char asset URL doesn't wreck the table.
