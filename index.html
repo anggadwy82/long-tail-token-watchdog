@@ -17,7 +17,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209-logo93">
 <link rel="icon" href="/favicon.ico?v=20261209-logo93" sizes="any">
 <script>try{var t=localStorage.getItem('probols-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="/static/tailwind.css?v=20261210-rawdata">
+<link rel="stylesheet" href="/static/tailwind.css?v=20261210-3dglare">
     <noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
 </head>
 <body>
@@ -174,6 +174,7 @@
       <div>
         <div class="verdict" id="verdictCard">
           <div class="verdict-chart-bg" id="verdictChartBg" aria-hidden="true"></div>
+          <div class="verdict-glare" id="verdictGlare" aria-hidden="true"></div>
           <div class="badge-live">● LIVE NOW</div>
           <div class="passport-top">
             <div class="wordmark"><svg class="logo-mark-sm" viewBox="0 0 100 100" aria-hidden="true"><use href="#probolsMark"/></svg> Probols</div>
@@ -2760,6 +2761,42 @@ function autopsyRun(data) {
     }, (i + 1) * stepMs));
   });
 }
+
+// ---- Verdict card 3D tilt + glare (user, 10 Dec 2026) ----
+// Desktop mouse only: (pointer: fine) + not prefers-reduced-motion.
+// The card tilts max 9 deg toward the cursor (perspective in the
+// transform itself, so no wrapper change) and a soft white-violet
+// glare follows the cursor position inside the card, like light on a
+// glossy card. Mouse leaves: card returns flat, glare fades out.
+// Touch / reduced-motion: no tilt, no glare, card stays flat.
+// Inline transform only — autopsyFinish swaps className, never style,
+// so Bedah Skor and this never fight; the verdictIn animation (0.5s)
+// overrides the inline transform while it plays, then hands back.
+(function () {
+  const card = document.getElementById('verdictCard');
+  const glare = document.getElementById('verdictGlare');
+  if (!card || !glare) return;
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  if (!finePointer || REDUCED_MOTION) return;
+  const MAX = 9; // degrees, same as the approved demo
+  card.classList.add('tilt-on');
+  card.addEventListener('mousemove', (e) => {
+    const r = card.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;   // 0..1
+    const py = (e.clientY - r.top) / r.height;   // 0..1
+    const ry = (px - 0.5) * 2 * MAX;             // cursor right -> tilt right
+    const rx = (0.5 - py) * 2 * MAX;             // cursor down -> tilt forward
+    card.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) +
+      'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+    glare.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+    glare.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+    glare.style.opacity = '1';
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+    glare.style.opacity = '0';
+  });
+})();
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
