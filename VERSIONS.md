@@ -8,6 +8,29 @@ version stays reachable after a new deploy. Do not delete old deployments.
 
 ## History
 
+- **Verdict card 3D tilt + glare (10 Dec 2026 ~10:15 WIB)** — commits
+  `39604ab` + `8fbb76b`, tag `pre-verdict-3d-glare` (commit `746b1c0`) =
+  versi sebelum tilt+kilau. Kartu verdict miring maks 9° mengikuti
+  kursor (perspective di transform) dan kilau gradien putih-ungu
+  mengikuti posisi kursor di dalam kartu, seperti pantulan cahaya di
+  kartu mengkilap; kursor pergi: kartu kembali tegak, kilau memudar.
+  Teks tetap tajam (kilau hanya overlay tipis, tanpa blur/filter).
+  Desktop mouse only: gated on (pointer: fine) + bukan
+  prefers-reduced-motion; touch / reduced-motion: kartu diam.
+  Tilt memakai inline transform saja, jadi Bedah Skor (className
+  swaps) dan scroll reveal tidak terganggu — `autopsyFinish` /
+  `autopsyRun` kini mempertahankan class `tilt-on` saat swap
+  (ditemukan saat tes: className swap menghapusnya).
+  CSS `?v=20261210-3dglare`. Production deployment
+  https://499f50d3.probols.pages.dev, live di https://probols.pages.dev.
+  Verifikasi lokal (headed Chrome di Xvfb, pointer mouse sungguhan):
+  BONK REAL 100 SCORE-MATCH, Flokimas REAL 85 SCORE-MATCH, tilt
+  6,9°/7,4° pojok kanan-atas dan −7,6°/−7,6° kiri-bawah (maks 9°),
+  kilau opacity 1 saat miring dan 0 saat tegak, Watchlist tetap bisa
+  diklik, scroll reveal jalan, 0 error JS dari kode baru. Rollback:
+  `git checkout pre-verdict-3d-glare` lalu deploy ulang (atau
+  `git revert 39604ab 8fbb76b`).
+
 - **Bedah Skor (10 Dec 2026 ~09:40 WIB)** — commit `44ce7ae`, tag
   `pre-bedah-skor` (commit `886a58e`) = versi sebelum Bedah Skor.
   Skor mulai 100 lalu turun satu kategori penalti asli per langkah
