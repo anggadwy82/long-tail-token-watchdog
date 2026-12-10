@@ -8,6 +8,20 @@ version stays reachable after a new deploy. Do not delete old deployments.
 
 ## History
 
+- **Bedah Skor (10 Dec 2026 ~09:40 WIB)** — commit `44ce7ae`, tag
+  `pre-bedah-skor` (commit `886a58e`) = versi sebelum Bedah Skor.
+  Skor mulai 100 lalu turun satu kategori penalti asli per langkah
+  (~0,65 dtk/langkah, total ≤ ~3 dtk); alasan yang kena penalti jatuh
+  ke "Why this verdict", stacked-cards + heatmap ikut tumbuh; tombol
+  Lewati langsung ke hasil akhir; reduced-motion = hasil akhir instan.
+  Skor akhir TIDAK berubah (langkah dari data.checks[].penalty API).
+  CSS `?v=20261210-bedahskor`. Production deployment
+  https://26ea30cc.probols.pages.dev, live di https://probols.pages.dev.
+  Verifikasi lokal (headless, kode commit yang sama): BONK REAL 100
+  PASS, Flokimas REAL 85 PASS (skor akhir = skor API), Lewati PASS,
+  0 error JS dari kode baru. Rollback: `git checkout pre-bedah-skor`
+  lalu deploy ulang (atau `git revert 44ce7ae`).
+
 - **Pre-polish (5 Dec 2026)** — git tag `probols-pre-polish-20261205`
   (commit `a539624`). Workers fallback serves this era (`?v=2132`).
 - **Perf pass (5 Dec 2026)** — commits up to `7061d07`, live at
