@@ -468,6 +468,9 @@ html[data-theme="light"] {
     padding: 26px 28px 24px;
     background: #ffffff;
     border: 1px solid var(--color-line);
+    /* Box-shadow level Sedang (user, 10 Dec 2026) — static saat kartu
+       diam; JS menggesernya berlawanan arah saat kartu miring. */
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), 0 11px 20px rgba(124, 58, 237, 0.25);
   }
   /* No top gradient bar on the verdict card: the old lime → violet
      bar read as a straight line that never reached the card's curved
@@ -501,13 +504,17 @@ html[data-theme="light"] {
   .verdict.SKIP { border-color: rgba(185, 28, 28, 0.55); }
   .verdict.PARTIAL { border-color: #0284c7; }
 
-/* Verdict card 3D tilt ONLY (user, 10 Dec 2026; glare removed per user
-   correction 10 Dec ~12:39 WIB — only the glass-glare effect was to be
-   reverted, tilt stays). The card tilts max 9 deg toward the cursor.
-   JS gates on (pointer: fine) + not prefers-reduced-motion; touch /
-   reduced-motion: flat card. No glare element, no .verdict-glare CSS,
-   no glare JS anywhere. */
-.verdict.tilt-on { transition: transform .18s ease-out; }
+/* Verdict card 3D tilt ONLY + box-shadow (user, 10 Dec 2026; glare removed
+   per user correction 10 Dec ~12:39 WIB — only the glass-glare effect was
+   to be reverted, tilt stays; box-shadow level Sedang added 10 Dec
+   ~13:22 WIB, "pasang bayangan aja"). The card tilts max 9 deg toward
+   the cursor and its shadow shifts opposite the tilt (JS, same formula
+   as the approved demo verdict-box-shadow-demo.html: baseY 22, blur
+   48/20, black .55, violet .25, shift 1.8). JS gates on (pointer: fine)
+   + not prefers-reduced-motion; touch / reduced-motion: flat card with
+   the static shadow from .verdict. No glare element, no .verdict-glare
+   CSS, no glare JS, no border glow anywhere on this card. */
+.verdict.tilt-on { transition: transform .18s ease-out, box-shadow .18s ease-out; }
 
   /* Rotated LIVE NOW tag straddling the card's top edge. */
   .badge-live {

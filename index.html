@@ -17,7 +17,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209-logo93">
 <link rel="icon" href="/favicon.ico?v=20261209-logo93" sizes="any">
 <script>try{var t=localStorage.getItem('probols-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="/static/tailwind.css?v=20261210-tilt-only">
+<link rel="stylesheet" href="/static/tailwind.css?v=20261210-boxshadow">
     <noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
 </head>
 <body>
@@ -2887,20 +2887,32 @@ function autopsyRun(data) {
   });
 }
 
-// ---- Verdict card 3D tilt ONLY (user, 10 Dec 2026) ----
+// ---- Verdict card 3D tilt ONLY + box-shadow (user, 10 Dec 2026) ----
 // Desktop mouse only: (pointer: fine) + not prefers-reduced-motion.
 // The card tilts max 9 deg toward the cursor (perspective in the
-// transform itself, so no wrapper change). Mouse leaves: card returns
-// flat. Touch / reduced-motion: no tilt, card stays flat.
-// NO glare: per user correction 10 Dec ~12:39 WIB only the glass-glare
-// effect was reverted — tilt stays, and there is no glare element, CSS
-// or JS anywhere in this file.
+// transform itself, so no wrapper change) and its box-shadow shifts
+// opposite the tilt (level Sedang, same formula as the approved demo
+// verdict-box-shadow-demo.html). Mouse leaves: card returns flat and
+// the shadow returns to the static CSS value. Touch / reduced-motion:
+// no tilt, card stays flat with the static shadow.
+// NO glare, NO border glow: per user correction 10 Dec ~12:39 WIB only
+// the glass-glare effect was reverted — tilt stays, and there is no
+// glare element, CSS or JS anywhere in this file; 10 Dec ~13:22 WIB
+// the user ordered shadow only ("pasang bayangan aja").
 // Inline transform only — autopsyFinish swaps className, never style,
 // so Bedah Skor and this never fight; the verdictIn animation (0.5s)
 // overrides the inline transform while it plays, then hands back.
 (function () {
   const card = document.getElementById('verdictCard');
   if (!card) return;
+  // Box-shadow Sedang (demo): baseY 22, blur 48/20, black .55, violet .25.
+  const SH = { baseY: 22, blur1: 48, blur2: 20, a1: 0.55, a2: 0.25, shift: 1.8 };
+  function applyShadow(rx, ry) {
+    const ox = (-ry * SH.shift).toFixed(1);
+    const oy = (SH.baseY - rx * SH.shift).toFixed(1);
+    card.style.boxShadow = ox + 'px ' + oy + 'px ' + SH.blur1 + 'px rgba(0,0,0,' + SH.a1 + '), ' +
+      (ox * 0.5).toFixed(1) + 'px ' + (SH.baseY * 0.5).toFixed(1) + 'px ' + SH.blur2 + 'px rgba(124,58,237,' + SH.a2 + ')';
+  }
   const finePointer = window.matchMedia('(pointer: fine)').matches;
   if (!finePointer || REDUCED_MOTION) return;
   const MAX = 9; // degrees, same as the approved demo
@@ -2913,9 +2925,11 @@ function autopsyRun(data) {
     const rx = (0.5 - py) * 2 * MAX;             // cursor down -> tilt forward
     card.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) +
       'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+    applyShadow(rx, ry);
   });
   card.addEventListener('mouseleave', () => {
     card.style.transform = '';
+    card.style.boxShadow = ''; // back to the static CSS shadow
   });
 })();
 
