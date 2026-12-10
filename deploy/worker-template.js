@@ -646,6 +646,22 @@ async function fetchNewPools(apiKey, apiBase) {
       pool_created_at: attrs.pool_created_at ?? null,
       launchpad: mint.endsWith("pump") ? "pump.fun" : null, dex });
   }
+  // Enrich missing logos from pump.fun's own metadata. CoinGecko has no
+  // image_url for brand-new pump.fun tokens (minutes old), but pump.fun
+  // stores each token's image in its own API. Fail-silent: any error (or a
+  // block from pump.fun) leaves image_url null and the frontend falls back
+  // to the letter avatar, so Fresh never breaks.
+  const missing = out.filter(p => !p.image_url && p.mint && p.mint.endsWith("pump"));
+  if (missing.length > 0) {
+    await Promise.all(missing.map(async (p) => {
+      try {
+        const coin = await httpJson("https://frontend-api.pump.fun/coins/" + p.mint,
+          { "Accept": "application/json", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36" }, 4000);
+        const uri = coin && typeof coin.image_uri === "string" ? coin.image_uri : null;
+        if (uri && uri.startsWith("https://")) p.image_url = uri;
+      } catch (_) { /* leave null; letter fallback */ }
+    }));
+  }
   return out;
 }
 
