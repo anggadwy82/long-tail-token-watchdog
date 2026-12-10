@@ -757,6 +757,23 @@ html[data-theme="light"] {
     .steps-box .step-col + .step-col::before { top: 24px; bottom: 24px; left: 0; right: auto; width: 1px; height: auto; }
   }
   html[data-theme="dark"] .card-badge { background: rgba(168, 85, 247, 0.16); border-color: rgba(168, 85, 247, 0.35); color: #c4b5fd; }
+  /* ---- Scroll reveal (full page, left → right) ----
+     .reveal elements start 24px left + transparent, then slide to place
+     when their data-reveal-group enters the viewport (IntersectionObserver,
+     see the scrollReveal IIFE in index.html). Hero group reveals on load.
+     Honors prefers-reduced-motion; noscript + no-IO fallbacks included. */
+  .reveal {
+    opacity: 0;
+    transform: translateX(-24px);
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--d, 0ms);
+    will-change: opacity, transform;
+  }
+  .reveal.visible { opacity: 1; transform: translateX(0); }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+  }
+
 
   /* ---- Fresh feed Check buttons (rendered by JS) ---- */
   .feed button {
