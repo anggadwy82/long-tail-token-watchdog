@@ -617,12 +617,16 @@ function renderScoreInsights(data) {
   const score = data.score;
   const verdictColor = score >= 70 ? '#22c55e' : score >= 35 ? '#f59e0b' : '#ef4444';
   const verdictWord = score >= 70 ? 'REAL' : score >= 35 ? 'RISKY' : 'SKIP';
+  // stacked cards (AI model): 1 start card + 1 per penalty category.
+  // Card 50px tall, 32px step; height grows with the card count.
+  const nCards = 1 + cats.length;
+  const stackH = 6 + 50 + (nCards - 1) * 32 + 8;
 
   el.innerHTML =
     '<div class="insights-grid"><div>' +
     '<b class="text-ink">Where the score went</b>' +
     `<span class="text-sm text-muted"> ${score}/100 kept \u00b7 \u2212${lost} in penalties</span>` +
-    '<canvas id="bulletChart" width="560" height="90" style="width:100%;height:auto;display:block;margin-top:10px"></canvas>' +
+    `<canvas id="stackChart" width="560" height="${stackH}" style="width:100%;height:auto;display:block;margin-top:10px"></canvas>` +
     '<div class="stack-legends">' +
     (cats.length
       ? cats.map(c => `<span class="stack-legend"><i style="background:${c.color}"></i>${c.name} \u2212${c.pts}` +
@@ -633,15 +637,19 @@ function renderScoreInsights(data) {
     '<canvas id="penChart" width="340" height="110" style="width:100%;height:auto;display:block;margin-top:10px"></canvas>' +
     '<div class="heat-legend">Tinggi bar = poin yang dipotong.</div></div></div>';
 
-  drawBullet(score, verdictWord);
+  drawStack(cats, score, verdictWord, verdictColor);
   drawPenaltyBars(checks);
 }
 
-function drawBullet(score, verdictWord) {
-  const cv = document.getElementById('bulletChart');
+// Stacked cards (AI model): one card per step from 100 down to the final
+// score. Back card = 100 (dark purple), front card = final score (bright
+// purple) with the verdict. Cards overlap by 18px so each back card's
+// value + label stay readable in its visible strip.
+function drawStack(cats, score, verdictWord, verdictColor) {
+  const cv = document.getElementById('stackChart');
   if (!cv) return;
-  // HiDPI: render at CSS size x devicePixelRatio so the bar stays sharp
-  // on 125%/150% scaled displays (fixed 560x90 buffer upscales -> blur).
+  // HiDPI: render at CSS size x devicePixelRatio so the cards stay sharp
+  // on 125%/150% scaled displays (fixed buffer upscales -> blur).
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const rect = cv.getBoundingClientRect();
   const cssW = rect.width || cv.width, cssH = rect.height || cv.height;
@@ -651,62 +659,60 @@ function drawBullet(score, verdictWord) {
   }
   const x = cv.getContext('2d');
   x.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const W = cssW, H = cssH;
-  const lost = 100 - score;
-  const x0 = 20, y = 36, bw = W - 40, bh = 20;
-  const verdictColor = score >= 70 ? '#22c55e' : score >= 35 ? '#f59e0b' : '#ef4444';
-  // subtle zones behind the bar
-  const zones = [
-    { from: 0, to: 35, color: 'rgba(239,68,68,0.16)', label: 'SKIP' },
-    { from: 35, to: 70, color: 'rgba(245,158,11,0.16)', label: 'RISKY' },
-    { from: 70, to: 100, color: 'rgba(34,197,94,0.16)', label: 'REAL' },
-  ];
-  zones.forEach(z => {
-    const zx = x0 + (z.from / 100) * bw, zw = ((z.to - z.from) / 100) * bw;
-    x.fillStyle = z.color;
-    x.beginPath();
-    if (x.roundRect) x.roundRect(zx, y - 10, zw, bh + 20, 6);
-    else x.rect(zx, y - 10, zw, bh + 20);
-    x.fill();
-    x.fillStyle = '#9ca3af';
-    x.font = '10px system-ui';
-    x.textAlign = 'center';
-    x.fillText(z.label, zx + zw / 2, y + bh + 16);
+  const W = cssW;
+  // steps: start (100) + one per penalty category, biggest penalty first
+  const ordered = [...cats].sort((a, b) => b.pts - a.pts);
+  const steps = [{ val: '100', right: 'Skor awal' }];
+  let running = 100;
+  ordered.forEach(c => {
+    running -= c.pts;
+    steps.push({ val: String(running), right: `${c.name} \u2212${c.pts}` });
   });
-  // kept score bar (purple)
-  x.fillStyle = '#a855f7';
-  x.beginPath();
-  if (x.roundRect) x.roundRect(x0, y, (score / 100) * bw, bh, 6);
-  else x.rect(x0, y, (score / 100) * bw, bh);
-  x.fill();
-  // lost part (gray)
-  if (lost > 0) {
-    x.fillStyle = '#3f3f46';
+  const N = steps.length;
+  const cardH = 50, stepY = 32, top = 6;
+  const cw = Math.min(360, W - 24);
+  const cx0 = (W - cw) / 2;
+  const lerp = (c1, c2, t) => {
+    const a = parseInt(c1.slice(1), 16), b = parseInt(c2.slice(1), 16);
+    const r = Math.round((a >> 16) + (((b >> 16) - (a >> 16)) * t));
+    const g = Math.round(((a >> 8) & 255) + ((((b >> 8) & 255) - ((a >> 8) & 255)) * t));
+    const bl = Math.round((a & 255) + (((b & 255) - (a & 255)) * t));
+    return `rgb(${r},${g},${bl})`;
+  };
+  const verdictDark = verdictWord === 'REAL' ? '#052e16' : verdictWord === 'RISKY' ? '#451a03' : '#450a0a';
+  steps.forEach((s, i) => {
+    const isFront = i === N - 1;
+    const y = top + i * stepY;
+    const t = N === 1 ? 1 : i / (N - 1);
+    x.fillStyle = lerp('#3b0764', '#a855f7', t);
     x.beginPath();
-    if (x.roundRect) x.roundRect(x0 + (score / 100) * bw, y, (lost / 100) * bw, bh, 6);
-    else x.rect(x0 + (score / 100) * bw, y, (lost / 100) * bw, bh);
+    if (x.roundRect) x.roundRect(cx0, y, cw, cardH, 10);
+    else x.rect(cx0, y, cw, cardH);
     x.fill();
-  }
-  // tick at the score boundary
-  x.strokeStyle = '#fff';
-  x.lineWidth = 2;
-  x.beginPath();
-  x.moveTo(x0 + (score / 100) * bw, y - 5);
-  x.lineTo(x0 + (score / 100) * bw, y + bh + 5);
-  x.stroke();
-  // score label above the bar
-  x.fillStyle = '#fff';
-  x.font = 'bold 20px system-ui';
-  x.textAlign = 'left';
-  x.fillText(score + '/100', x0, y - 16);
-  x.fillStyle = verdictColor;
-  x.font = 'bold 13px system-ui';
-  x.fillText(verdictWord, x0 + 100, y - 16);
+    x.strokeStyle = '#2a2658'; x.lineWidth = 1.5; x.stroke();
+    // value left
+    x.fillStyle = '#fff';
+    x.font = 'bold 20px system-ui'; x.textAlign = 'left';
+    x.fillText(isFront ? score + '/100' : s.val, cx0 + 18, y + 28);
+    // label right (front card adds the verdict)
+    const rightText = isFront ? (N === 1 ? verdictWord : s.right + ' \u00b7 ' + verdictWord) : s.right;
+    x.fillStyle = isFront ? verdictDark : '#e5e7eb';
+    x.font = (isFront ? 'bold ' : '') + '14px system-ui'; x.textAlign = 'right';
+    x.fillText(rightText, cx0 + cw - 18, y + 27);
+    // front card sub-line
+    if (isFront) {
+      const lost = 100 - score;
+      x.fillStyle = verdictDark; x.font = '12px system-ui'; x.textAlign = 'left';
+      x.fillText(lost > 0
+        ? `Skor akhir setelah ${cats.length} penalti (total \u2212${lost})`
+        : 'No penalties \u2014 full score kept.', cx0 + 18, y + 44);
+    }
+  });
 }
 function drawPenaltyBars(checks) {
   const cv = document.getElementById('penChart');
   if (!cv) return;
-  // HiDPI: same fix as drawBullet — fixed 340x110 buffer upscales -> blur.
+  // HiDPI: same fix as drawStack — fixed 340x110 buffer upscales -> blur.
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const rect = cv.getBoundingClientRect();
   const cssW = rect.width || cv.width, cssH = rect.height || cv.height;
