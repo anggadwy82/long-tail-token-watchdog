@@ -670,8 +670,10 @@ function drawStack(cats, score, verdictWord, verdictColor) {
   });
   const N = steps.length;
   const cardH = 50, stepY = 32, top = 6;
-  const cw = Math.min(360, W - 24);
-  const cx0 = (W - cw) / 2;
+  // Full column width (like the Bullet before it) so the stack fills the
+  // panel instead of floating as a small centred widget.
+  const cw = W - 32;
+  const cx0 = 16;
   const lerp = (c1, c2, t) => {
     const a = parseInt(c1.slice(1), 16), b = parseInt(c2.slice(1), 16);
     const r = Math.round((a >> 16) + (((b >> 16) - (a >> 16)) * t));
@@ -679,7 +681,6 @@ function drawStack(cats, score, verdictWord, verdictColor) {
     const bl = Math.round((a & 255) + (((b & 255) - (a & 255)) * t));
     return `rgb(${r},${g},${bl})`;
   };
-  const verdictDark = verdictWord === 'REAL' ? '#052e16' : verdictWord === 'RISKY' ? '#451a03' : '#450a0a';
   steps.forEach((s, i) => {
     const isFront = i === N - 1;
     const y = top + i * stepY;
@@ -694,15 +695,17 @@ function drawStack(cats, score, verdictWord, verdictColor) {
     x.fillStyle = '#fff';
     x.font = 'bold 20px system-ui'; x.textAlign = 'left';
     x.fillText(isFront ? score + '/100' : s.val, cx0 + 18, y + 28);
-    // label right (front card adds the verdict)
+    // label right (front card adds the verdict). Front card: white text —
+    // dark verdict colours go muddy on bright purple (dark red SKIP on
+    // #a855f7 was barely readable).
     const rightText = isFront ? (N === 1 ? verdictWord : s.right + ' \u00b7 ' + verdictWord) : s.right;
-    x.fillStyle = isFront ? verdictDark : '#e5e7eb';
+    x.fillStyle = isFront ? '#fff' : '#e5e7eb';
     x.font = (isFront ? 'bold ' : '') + '14px system-ui'; x.textAlign = 'right';
     x.fillText(rightText, cx0 + cw - 18, y + 27);
     // front card sub-line
     if (isFront) {
       const lost = 100 - score;
-      x.fillStyle = verdictDark; x.font = '12px system-ui'; x.textAlign = 'left';
+      x.fillStyle = 'rgba(255,255,255,0.85)'; x.font = '12px system-ui'; x.textAlign = 'left';
       x.fillText(lost > 0
         ? `Skor akhir setelah ${cats.length} penalti (total \u2212${lost})`
         : 'No penalties \u2014 full score kept.', cx0 + 18, y + 44);
@@ -731,6 +734,7 @@ function drawPenaltyBars(checks) {
     'Top-10 holders': 'T10', 'Top-10 holders (CoinGecko)': 'CG',
     'Creator holding': 'Crea', 'Insider network': 'Ins',
     'Price (USD)': 'Price', 'Sell simulation': 'Sell',
+    'On-chain checks': 'Chain',
   };
   const ordered = [];
   HEAT_CATS.forEach(([name, labels]) => {
