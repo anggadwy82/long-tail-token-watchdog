@@ -923,7 +923,7 @@ checkDetailEl.addEventListener('mousemove', (e) => {
   const mx = (e.clientX - r.left) * (720 / r.width);
   let best = null, bd = 1e9;
   dots.forEach((c) => {
-    const d = Math.abs(parseFloat(c.getAttribute('cx')) - mx);
+    const d = Math.abs(parseFloat(c.dataset.x) - mx);
     if (d < bd) { bd = d; best = c; }
   });
   if (!best) return;
@@ -1208,18 +1208,25 @@ function priceDetail(row) {
         validLabels.push(slots[si][1]);
         validPrices.push(pts[si]);
         const last = vi === vals.length - 1;
-        dots.push(`<circle class="trend-pt" data-i="${vi}" data-last="${last ? 1 : 0}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="#050505" style="stroke:${col}" stroke-width="2.5" opacity="${last ? 1 : 0}"/>`);
+        // HTML dot, not an SVG circle: the svg uses
+        // preserveAspectRatio="none", which stretches the 720-wide
+        // viewBox to the panel width — an SVG circle becomes a flat
+        // ellipse ("penyok"). An HTML div stays perfectly round.
+        const lx = (p[0] / W * 100).toFixed(2), ty = (p[1] / H * 100).toFixed(2);
+        dots.push(`<div class="trend-pt" data-i="${vi}" data-last="${last ? 1 : 0}" data-x="${p[0].toFixed(1)}" style="position:absolute;left:${lx}%;top:${ty}%;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;opacity:${last ? 1 : 0};background:#050505;border:2.5px solid ${col}"></div>`);
         vi++;
       });
       const lastXY = ptsXY[ptsXY.length - 1];
+      const lastDot = `<div class="trend-last" style="position:absolute;left:${(lastXY[0] / W * 100).toFixed(2)}%;top:${(lastXY[1] / H * 100).toFixed(2)}%;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;background:${col}"></div>`;
       const xlabels = slots.map(([, lbl]) => `<span>${esc(lbl)}</span>`).join('');
       trend = `<div class="trend-chart" style="position:relative" data-labels="${esc(validLabels.join('|'))}" data-prices="${validPrices.join('|')}">` +
+        `<div style="position:relative;height:${H}px">` +
         `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" role="img" aria-label="Price trend from real change windows" style="display:block;width:100%;height:${H}px">` +
         `<defs><linearGradient id="priceTrendGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" style="stop-color:${col}" stop-opacity="0.35"/><stop offset="100%" style="stop-color:${col}" stop-opacity="0"/></linearGradient></defs>` +
         `<path d="${area}" fill="url(#priceTrendGrad)"/>` +
-        `<path d="${line}" fill="none" style="stroke:${col}" stroke-width="2.5" stroke-linecap="round"/>` +
-        dots.join('') +
-        `<circle cx="${lastXY[0].toFixed(1)}" cy="${lastXY[1].toFixed(1)}" r="4" style="fill:${col}"/></svg>` +
+        `<path d="${line}" fill="none" style="stroke:${col}" stroke-width="2.5" stroke-linecap="round"/></svg>` +
+        dots.join('') + lastDot +
+        `</div>` +
         `<div class="trend-tip" style="display:none;position:absolute;background:#14141c;border:1px solid #2a2658;border-radius:10px;padding:10px 12px;font-size:12.5px;pointer-events:none;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.6);min-width:150px"></div>` +
         `<div style="display:flex;justify-content:space-between;color:#9a97b5;font-size:11.5px;padding:8px 8px 0">${xlabels}</div>` +
         `<div style="display:flex;gap:18px;color:#9a97b5;font-size:12.5px;margin-top:14px"><span><i style="display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px;background:${col}"></i>Actual</span><span>No Estimated / Target line — no data for them</span></div>` +
