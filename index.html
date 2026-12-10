@@ -17,7 +17,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209-logo93">
 <link rel="icon" href="/favicon.ico?v=20261209-logo93" sizes="any">
 <script>try{var t=localStorage.getItem('probols-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="/static/tailwind.css?v=20261210-rollback-tilt">
+<link rel="stylesheet" href="/static/tailwind.css?v=20261210-tilt-only">
     <noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
 </head>
 <body>
@@ -2736,7 +2736,11 @@ function autopsySteps(checks) {
 function autopsyFinish(data) {
   autopsyCancel();
   const card = document.getElementById('verdictCard');
-  card.className = 'verdict ' + data.verdict;
+  // Preserve the 3D-tilt class: className swap would wipe it, and the
+  // card would lose its tilt transition (inline transform survives,
+  // but would then jump instead of easing).
+  const tiltOn = card.classList.contains('tilt-on');
+  card.className = 'verdict ' + data.verdict + (tiltOn ? ' tilt-on' : '');
   const wordEl = document.getElementById('verdictWord');
   wordEl.textContent = data.verdict;
   wordEl.classList.remove('word-in'); void wordEl.offsetWidth; wordEl.classList.add('word-in');
@@ -2763,7 +2767,10 @@ function autopsyRun(data) {
   skipBtn.style.display = 'inline-flex';
   skipBtn.onclick = () => autopsyFinish(data);
   // Start at 100: verdict word + mark stay hidden until the end.
-  document.getElementById('verdictCard').className = 'verdict';
+  // (className swap wipes tilt-on — re-add it, see autopsyFinish.)
+  const tiltCard = document.getElementById('verdictCard');
+  const tiltOn = tiltCard.classList.contains('tilt-on');
+  tiltCard.className = 'verdict' + (tiltOn ? ' tilt-on' : '');
   document.getElementById('verdictWord').textContent = '…';
   verdictMark.style.display = 'none';
   verdictBig.textContent = '100/100';
@@ -2805,6 +2812,38 @@ function autopsyRun(data) {
     }, (i + 1) * stepMs));
   });
 }
+
+// ---- Verdict card 3D tilt ONLY (user, 10 Dec 2026) ----
+// Desktop mouse only: (pointer: fine) + not prefers-reduced-motion.
+// The card tilts max 9 deg toward the cursor (perspective in the
+// transform itself, so no wrapper change). Mouse leaves: card returns
+// flat. Touch / reduced-motion: no tilt, card stays flat.
+// NO glare: per user correction 10 Dec ~12:39 WIB only the glass-glare
+// effect was reverted — tilt stays, and there is no glare element, CSS
+// or JS anywhere in this file.
+// Inline transform only — autopsyFinish swaps className, never style,
+// so Bedah Skor and this never fight; the verdictIn animation (0.5s)
+// overrides the inline transform while it plays, then hands back.
+(function () {
+  const card = document.getElementById('verdictCard');
+  if (!card) return;
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  if (!finePointer || REDUCED_MOTION) return;
+  const MAX = 9; // degrees, same as the approved demo
+  card.classList.add('tilt-on');
+  card.addEventListener('mousemove', (e) => {
+    const r = card.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;   // 0..1
+    const py = (e.clientY - r.top) / r.height;   // 0..1
+    const ry = (px - 0.5) * 2 * MAX;             // cursor right -> tilt right
+    const rx = (0.5 - py) * 2 * MAX;             // cursor down -> tilt forward
+    card.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) +
+      'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+  });
+})();
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();

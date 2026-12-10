@@ -501,6 +501,14 @@ html[data-theme="light"] {
   .verdict.SKIP { border-color: rgba(185, 28, 28, 0.55); }
   .verdict.PARTIAL { border-color: #0284c7; }
 
+/* Verdict card 3D tilt ONLY (user, 10 Dec 2026; glare removed per user
+   correction 10 Dec ~12:39 WIB — only the glass-glare effect was to be
+   reverted, tilt stays). The card tilts max 9 deg toward the cursor.
+   JS gates on (pointer: fine) + not prefers-reduced-motion; touch /
+   reduced-motion: flat card. No glare element, no .verdict-glare CSS,
+   no glare JS anywhere. */
+.verdict.tilt-on { transition: transform .18s ease-out; }
+
   /* Rotated LIVE NOW tag straddling the card's top edge. */
   .badge-live {
     position: absolute;
