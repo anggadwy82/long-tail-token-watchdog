@@ -17,7 +17,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209-logo93">
 <link rel="icon" href="/favicon.ico?v=20261209-logo93" sizes="any">
 <script>try{var t=localStorage.getItem('probols-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="/static/tailwind.css?v=20261210-cardgap2">
+<link rel="stylesheet" href="/static/tailwind.css?v=20261210-bedahskor">
 </head>
 <body>
 <!-- Probols brand mark (single definition, reused via <use>): #93 Split Bars —
@@ -203,6 +203,7 @@
           <div class="score" id="verdictScore"></div>
           <p class="memo" id="verdictMemo"></p>
           <div class="verdict-actions">
+            <button id="autopsySkipBtn" type="button" class="btn-share" style="display:none">Lewati ▸</button>
             <button id="shareBtn" type="button" class="btn-share" style="display:none">⧉ Copy result link</button>
             <button id="watchStarBtn" type="button" class="btn-share btn-star" style="display:none" title="Save to Watchlist" aria-pressed="false">☆ Watchlist</button>
           </div>
@@ -2546,10 +2547,130 @@ document.getElementById('sellPctBtn').addEventListener('click', () => {
   }
 });
 
+// ---- Bedah Skor (score autopsy) ----
+// When a verdict lands, the score starts at 100 and each real penalty
+// category drops it one step at a time (~0.65s per step, total <= ~3s):
+// the score counts down, the next flagged reason drops into "Why this
+// verdict", and the stacked-cards + heatmap grow with the revealed
+// penalties. The score math is untouched — steps come from the API's
+// own data.checks[].penalty, grouped the same way renderScoreInsights
+// groups them, so the final score is exactly data.score. "Lewati"
+// jumps straight to the final state; prefers-reduced-motion skips the
+// animation entirely. A new check cancels any running autopsy.
+let autopsyState = null; // { timers: [], data }
+function autopsyCancel() {
+  if (!autopsyState) return;
+  autopsyState.timers.forEach(t => clearTimeout(t));
+  autopsyState.timers = [];
+  autopsyState = null;
+  const skip = document.getElementById('autopsySkipBtn');
+  if (skip) skip.style.display = 'none';
+}
+function tweenScore(el, from, to, dur) {
+  if (REDUCED_MOTION || dur <= 0 || from === to) { el.textContent = to + '/100'; return; }
+  const t0 = performance.now();
+  (function frame(now) {
+    const p = Math.min(1, (now - t0) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(from + (to - from) * eased) + '/100';
+    if (p < 1) requestAnimationFrame(frame);
+  })(t0);
+}
+function autopsyCategoryOf(label) {
+  const hit = PENALTY_CATS.find(([, labels]) => labels.includes(label));
+  return hit ? hit[0] : label;
+}
+function autopsySteps(checks) {
+  // One step per penalty category, biggest penalty first — the same
+  // grouping (and order) the stacked-cards chart uses.
+  const byCat = new Map();
+  (checks || []).filter(c => (c.penalty || 0) > 0).forEach(c => {
+    const cat = autopsyCategoryOf(c.label);
+    if (!byCat.has(cat)) byCat.set(cat, { name: cat, pts: 0, labels: [] });
+    const s = byCat.get(cat);
+    s.pts += c.penalty;
+    s.labels.push(c.label);
+  });
+  return [...byCat.values()].sort((a, b) => b.pts - a.pts);
+}
+function autopsyFinish(data) {
+  autopsyCancel();
+  const card = document.getElementById('verdictCard');
+  card.className = 'verdict ' + data.verdict;
+  const wordEl = document.getElementById('verdictWord');
+  wordEl.textContent = data.verdict;
+  wordEl.classList.remove('word-in'); void wordEl.offsetWidth; wordEl.classList.add('word-in');
+  verdictBig.textContent = data.score + '/100';
+  verdictBig.classList.remove('score-pop'); void verdictBig.offsetWidth; verdictBig.classList.add('score-pop');
+  const marks = { REAL: '✓ VERIFIED', RISKY: '⚠ REVIEW', SKIP: '✕ NOT SAFE', PARTIAL: '◐ PARTIAL' };
+  verdictMark.textContent = marks[data.verdict] || '';
+  verdictMark.style.display = 'flex';
+  document.getElementById('verdictScore').textContent =
+    'Score ' + data.score + '/100 · ' + (data.market_available
+      ? 'market + on-chain data' : 'on-chain data only (no CoinGecko key)');
+  document.getElementById('verdictMemo').textContent = data.memo.join(' ');
+  renderReasons(data.reasons);
+  renderScoreInsights(data);
+  renderVerdictChart(data);
+}
+function autopsyRun(data) {
+  const steps = autopsySteps(data.checks);
+  if (REDUCED_MOTION || !steps.length) { autopsyFinish(data); return; }
+  autopsyCancel();
+  const state = { timers: [], data };
+  autopsyState = state;
+  const skipBtn = document.getElementById('autopsySkipBtn');
+  skipBtn.style.display = 'inline-flex';
+  skipBtn.onclick = () => autopsyFinish(data);
+  // Start at 100: verdict word + mark stay hidden until the end.
+  document.getElementById('verdictCard').className = 'verdict';
+  document.getElementById('verdictWord').textContent = '…';
+  verdictMark.style.display = 'none';
+  verdictBig.textContent = '100/100';
+  document.getElementById('verdictScore').textContent = 'Bedah skor — mulai dari 100…';
+  document.getElementById('verdictMemo').textContent = '';
+  renderReasons(null);
+  renderScoreInsights({ ...data, score: 100, checks: (data.checks || []).map(c => ({ ...c, penalty: 0 })) });
+  const flagged = (data.reasons || []).filter(r => r.status === 'warn' || r.status === 'bad');
+  const revealedReasons = [];
+  const revealedCats = new Set();
+  const stepMs = steps.length > 4 ? 450 : 650;
+  let running = 100;
+  steps.forEach((step, i) => {
+    state.timers.push(setTimeout(() => {
+      if (autopsyState !== state) return;
+      const from = running;
+      running -= step.pts;
+      revealedCats.add(step.name);
+      tweenScore(verdictBig, from, running, 450);
+      document.getElementById('verdictScore').textContent =
+        'Bedah skor — ' + step.name + ' −' + step.pts + ' · ' + running + '/100';
+      renderScoreInsights({ ...data, score: running,
+        checks: (data.checks || []).map(c =>
+          revealedCats.has(autopsyCategoryOf(c.label)) ? c : { ...c, penalty: 0 }) });
+      // Reveal the next flagged reason (server order); the last step
+      // reveals everything left, ok reasons included.
+      if (i === steps.length - 1) {
+        renderReasons(data.reasons);
+      } else {
+        const next = flagged.find(r => !revealedReasons.includes(r));
+        if (next) revealedReasons.push(next);
+        renderReasons(revealedReasons);
+        const last = reasonsEl.lastElementChild;
+        if (last) last.classList.add('autopsy-in');
+      }
+      if (i === steps.length - 1) {
+        state.timers.push(setTimeout(() => { if (autopsyState === state) autopsyFinish(data); }, 550));
+      }
+    }, (i + 1) * stepMs));
+  });
+}
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const mint = input.value.trim();
   if (!mint) return;
+  autopsyCancel();
   errorEl.style.display = 'none';
   menuViewEl.style.display = 'none';
   liveRow.style.display = 'none';
@@ -2575,8 +2696,6 @@ form.addEventListener('submit', async (e) => {
     const r = await fetch('/api/check?mint=' + encodeURIComponent(mint));
     const data = await r.json();
     if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
-    const card = document.getElementById('verdictCard');
-    card.className = 'verdict ' + data.verdict;
     // Token identity, straight from CoinGecko (symbol + name as listed
     // there); falls back to the mint address when CoinGecko has no record.
     const sym = (data.symbol || '').trim();
@@ -2605,21 +2724,11 @@ form.addEventListener('submit', async (e) => {
       logoEl.style.display = 'none';
     }
     document.getElementById('tokenLine').style.display = 'flex';
-    const wordEl = document.getElementById('verdictWord');
-    wordEl.textContent = data.verdict;
-    wordEl.classList.remove('word-in'); void wordEl.offsetWidth; wordEl.classList.add('word-in');
-    countUpScore(verdictBig, data.score);
-    verdictBig.classList.remove('score-pop'); void verdictBig.offsetWidth; verdictBig.classList.add('score-pop');
-    const marks = { REAL: '✓ VERIFIED', RISKY: '⚠ REVIEW', SKIP: '✕ NOT SAFE', PARTIAL: '◐ PARTIAL' };
-    verdictMark.textContent = marks[data.verdict] || '';
-    verdictMark.style.display = 'flex';
+    // Bedah Skor: the score starts at 100 and drops one real penalty
+    // category at a time; the verdict word, mark, memo, reasons and
+    // chart all land with the final state (autopsyFinish).
+    autopsyRun(data);
     liveRow.style.display = 'flex';
-    document.getElementById('verdictScore').textContent =
-      'Score ' + data.score + '/100 · ' + (data.market_available
-        ? 'market + on-chain data' : 'on-chain data only (no CoinGecko key)');
-    document.getElementById('verdictMemo').textContent = data.memo.join(' ');
-    renderReasons(data.reasons);
-    renderVerdictChart(data);
     // Shareable result URL: the address bar now holds this exact check.
     lastMint = data.mint;
     history.replaceState(null, '', shareUrl(data.mint));
@@ -2652,7 +2761,8 @@ form.addEventListener('submit', async (e) => {
     sellSimWrap.style.display = 'none';
     runSellSim();
     setChecksData(data.checks || []);
-    renderScoreInsights(data);
+    // renderScoreInsights is driven by the autopsy (progressive) or
+    // autopsyFinish (final state) — never rendered instantly here.
     // Key-number tiles (stats strip, real check data only).
     const tileDefs = [
       [null, 'Score', data.score + '/100 · ' + data.verdict],

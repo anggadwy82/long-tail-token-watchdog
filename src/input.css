@@ -651,6 +651,10 @@ html[data-theme="light"] {
   .reason.bad .ricon { background: rgba(244, 63, 94, 0.14); color: #f43f5e; }
   .reason .rbody b { display: block; color: #14202b; font-size: 14px; }
   .reason .rbody span { display: block; color: var(--color-body); font-size: 13.5px; line-height: 1.5; margin-top: 2px; }
+  /* Bedah Skor: a reason row drops in when its penalty lands. */
+  @keyframes reasonIn { from { opacity: 0; transform: translateY(-10px); } }
+  .reason.autopsy-in { animation: reasonIn .45s ease both; }
+  @media (prefers-reduced-motion: reduce) { .reason.autopsy-in { animation: none; } }
 
   /* ---- "Secure and private by design" box (lime-black, under the passport) ---- */
   .secure-box {
