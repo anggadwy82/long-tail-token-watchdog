@@ -8,6 +8,8 @@ version stays reachable after a new deploy. Do not delete old deployments.
 
 ## History
 
+- **Rollback tilt+glare verdict (10 Dec 2026 ~12:34 WIB)** — user: "bakikin aja deh ngganggu ternyta" (balikin aja, ternyata mengganggu). Seluruh efek 3D tilt + kilau gradien dihapus dari kartu verdict, kartu kembali seperti sebelum efek itu dipasang. Dilakukan dengan revert tiga commit tilt (34ce85b glare fix, 8fbb76b preserve tilt-on, 39604ab tilt+glare) di atas HEAD saat itu — BUKAN checkout tag pre-verdict-3d-glare (746b1c0), karena checkout itu akan ikut membuang footer orbit (e3449ec) dan perubahan sparkline bar yang belum di-commit di working tree. Revert 39604ab sempat konflik hanya di baris ?v= (diselesaikan dengan memakai ?v= HEAD, lalu di-bump). Hasil akhir diverifikasi identik dengan 746b1c0 untuk area tilt (0 kemunculan verdictGlare/tilt-on/.verdict-glare di index.html, src/input.css, static/tailwind.css), sementara Bedah Skor (autopsySkipBtn) + scroll reveal + footer orbit tetap ada. CSS `?v=20261210-rollback-tilt`.
+
 - **Verdict glare fix (10 Dec 2026 ~12:30 WIB)** — commit `34ce85b`,
   tag `pre-glare-fix` (commit `e3449ec`) = versi sebelum perbaikan
   ini. User: "udah 3d tapi kilauannya gak ada" — tilt jalan, kilau
