@@ -646,11 +646,31 @@ async function fetchNewPools(apiKey, apiBase) {
       pool_created_at: attrs.pool_created_at ?? null,
       launchpad: mint.endsWith("pump") ? "pump.fun" : null, dex });
   }
-  // Enrich missing logos from pump.fun's own metadata. CoinGecko has no
-  // image_url for brand-new pump.fun tokens (minutes old), but pump.fun
-  // stores each token's image in its own API. Fail-silent: any error (or a
-  // block from pump.fun) leaves image_url null and the frontend falls back
-  // to the letter avatar, so Fresh never breaks.
+  // Enrich missing logos from CoinGecko's per-token endpoint — the same
+  // source the verdict card uses (fetchMarket). The new_pools LIST often
+  // has image_url null for 1-minute-old pools while the per-token lookup
+  // already has the image. Applies to every mint, not just pump.fun.
+  // Fail-silent: a 404 (token dropped from CoinGecko) or a rate limit
+  // leaves image_url null and the frontend falls back to the letter
+  // avatar, so Fresh never breaks.
+  const cgHeaders = { "x-cg-pro-api-key": apiKey, "Accept": "application/json" };
+  const cgBase = apiBase.replace(/\/+$/, "");
+  const noLogo = out.filter(p => !p.image_url && p.mint);
+  if (noLogo.length > 0) {
+    await Promise.all(noLogo.map(async (p) => {
+      try {
+        const tok = await httpJson(cgBase + "/onchain/networks/solana/tokens/" + p.mint,
+          cgHeaders, 4000);
+        const attrs = ((tok || {}).data || {}).attributes || {};
+        const img = typeof attrs.image_url === "string" && attrs.image_url.startsWith("https://")
+          ? attrs.image_url : null;
+        if (img) p.image_url = img;
+      } catch (_) { /* leave null; letter fallback */ }
+    }));
+  }
+  // Fallback for pump.fun mints still missing a logo: pump.fun's own
+  // metadata. Often blocked from datacenter IPs (HTTP 530), so this is
+  // best-effort only; fail-silent as above.
   const missing = out.filter(p => !p.image_url && p.mint && p.mint.endsWith("pump"));
   if (missing.length > 0) {
     await Promise.all(missing.map(async (p) => {
