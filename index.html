@@ -3323,10 +3323,8 @@ if (MINT_RE.test(urlMint)) {
       by = ((by + 250) % span + span) % span - 250;
       drawBlob(bx, by, b.rad, b.r, b.g, b.b, light ? b.a * 0.45 : b.a);
     }
-    // Cursor glow (aurora light that follows the mouse).
-    if (mouse.x > -100) {
-      drawBlob(mouse.x, mouse.y, 280, 167, 139, 250, light ? 0.22 : 0.5);
-    }
+    // (Cursor glow removed 11 Dec 2026 on user request — it washed out the
+    // fluid smoke. The mouse still steers embers via the wind below.)
 
     // Falling embers (on top of the aurora). They fall slowly, sway,
     // and the cursor wind pushes them aside. They are painted on the hero
@@ -3360,14 +3358,7 @@ if (MINT_RE.test(urlMint)) {
 
     ctx.globalCompositeOperation = 'source-over';
 
-    // Soft glow at the cursor.
-    if (mouse.x > -100) {
-      var g = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 150);
-      g.addColorStop(0, light ? 'rgba(168,85,247,0.10)' : 'rgba(168,85,247,0.18)');
-      g.addColorStop(1, 'rgba(168,85,247,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(mouse.x - 150, mouse.y - 150, 300, 300);
-    }
+    // (Soft glow at the cursor removed 11 Dec 2026 — same reason as above.)
 
     if (!reduced && !document.hidden) requestAnimationFrame(draw);
   }
