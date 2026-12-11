@@ -17,7 +17,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261209-logo93">
 <link rel="icon" href="/favicon.ico?v=20261209-logo93" sizes="any">
 <script>try{var t=localStorage.getItem('probols-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
-<link rel="stylesheet" href="/static/tailwind.css?v=20261211-fluid">
+<link rel="stylesheet" href="/static/tailwind.css?v=20261211-tilt">
     <noscript><style>.reveal{opacity:1 !important;transform:none !important;}</style></noscript>
 </head>
 <body>
@@ -2895,18 +2895,28 @@ function autopsyRun(data) {
   });
 }
 
-// ---- Verdict card 3D tilt ONLY + box-shadow (user, 10 Dec 2026) ----
+// ---- Verdict card 3D tilt ONLY + box-shadow (user, 10 Dec 2026;
+// smoothing fix 11 Dec 2026) ----
 // Desktop mouse only: (pointer: fine) + not prefers-reduced-motion.
 // The card tilts max 9 deg toward the cursor (perspective in the
 // transform itself, so no wrapper change) and its box-shadow shifts
 // opposite the tilt (level Sedang, same formula as the approved demo
-// verdict-box-shadow-demo.html). Mouse leaves: card returns flat and
+// verdict-box-shadow-demo.html). Mouse leaves: card eases back flat and
 // the shadow returns to the static CSS value. Touch / reduced-motion:
 // no tilt, card stays flat with the static shadow.
 // NO glare, NO border glow: per user correction 10 Dec ~12:39 WIB only
 // the glass-glare effect was reverted — tilt stays, and there is no
 // glare element, CSS or JS anywhere in this file; 10 Dec ~13:22 WIB
 // the user ordered shadow only ("pasang bayangan aja").
+// SMOOTHING (11 Dec 2026, user: tilt felt rough): the old code set the
+// angle raw from every mousemove AND had a .18s CSS transition on
+// transform — each update restarted the transition mid-flight, so the
+// card lagged and stuttered. Now there is NO CSS transition on the card
+// (see .verdict.tilt-on in src/input.css): mousemove only sets a TARGET
+// angle, and a requestAnimationFrame loop lerps the current angle toward
+// it (0.12/frame), writing transform + shadow once per frame. The loop
+// sleeps when settled. Rect is cached on mouseenter (was re-read per
+// mousemove, a layout read per event).
 // Inline transform only — autopsyFinish swaps className, never style,
 // so Bedah Skor and this never fight; the verdictIn animation (0.5s)
 // overrides the inline transform while it plays, then hands back.
@@ -2924,21 +2934,52 @@ function autopsyRun(data) {
   const finePointer = window.matchMedia('(pointer: fine)').matches;
   if (!finePointer || REDUCED_MOTION) return;
   const MAX = 9; // degrees, same as the approved demo
+  // Time-based easing (~90ms time constant): the lerp factor is computed
+  // from real elapsed time, so the feel is identical at 30/60/120Hz and
+  // on slow machines. A fixed per-frame factor would make the tilt lag
+  // on low frame rates (headless test: rAF ran at ~8fps, so 0.12/frame
+  // only reached ~3.5deg after 500ms — diag-tilt.mjs, 11 Dec 2026).
+  const TAU = 90; // ms
   card.classList.add('tilt-on');
+  let tx = 0, ty = 0; // target rx, ry
+  let cx = 0, cy = 0; // current rx, ry
+  let rect = null;
+  let running = false;
+  let last = 0;
+  function tick(now) {
+    const dt = Math.min(50, now - (last || now)); // ms; clamp tab-switch jumps
+    last = now;
+    const a = 1 - Math.exp(-dt / TAU);
+    cx += (tx - cx) * a;
+    cy += (ty - cy) * a;
+    if (Math.abs(tx - cx) < 0.01) cx = tx;
+    if (Math.abs(ty - cy) < 0.01) cy = ty;
+    card.style.transform = 'perspective(900px) rotateX(' + cx.toFixed(2) +
+      'deg) rotateY(' + cy.toFixed(2) + 'deg)';
+    applyShadow(cx, cy);
+    if (cx === tx && cy === ty) { // settled: sleep; clear inline styles when flat
+      running = false;
+      if (tx === 0 && ty === 0) { card.style.transform = ''; card.style.boxShadow = ''; }
+      return;
+    }
+    requestAnimationFrame(tick);
+  }
+  function kick() { if (!running) { running = true; last = 0; requestAnimationFrame(tick); } }
+  card.addEventListener('mouseenter', () => { rect = card.getBoundingClientRect(); });
   card.addEventListener('mousemove', (e) => {
-    const r = card.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width;   // 0..1
-    const py = (e.clientY - r.top) / r.height;   // 0..1
-    const ry = (px - 0.5) * 2 * MAX;             // cursor right -> tilt right
-    const rx = (0.5 - py) * 2 * MAX;             // cursor down -> tilt forward
-    card.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) +
-      'deg) rotateY(' + ry.toFixed(2) + 'deg)';
-    applyShadow(rx, ry);
+    if (!rect) rect = card.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;   // 0..1
+    const py = (e.clientY - rect.top) / rect.height;   // 0..1
+    ty = (px - 0.5) * 2 * MAX;             // cursor right -> tilt right
+    tx = (0.5 - py) * 2 * MAX;             // cursor down -> tilt forward
+    kick();
   });
   card.addEventListener('mouseleave', () => {
-    card.style.transform = '';
-    card.style.boxShadow = ''; // back to the static CSS shadow
+    tx = 0; ty = 0; // ease back flat via the same lerp loop
+    rect = null;
+    kick();
   });
+  window.addEventListener('resize', () => { rect = null; });
 })();
 
 form.addEventListener('submit', async (e) => {
