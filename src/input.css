@@ -275,12 +275,28 @@ html[data-theme="light"] {
     color: transparent;
   }
 
-  /* Interactive background (aurora gradient + wave lines, v2): fixed canvas
-     behind all content. Draws aurora blobs + thick wave lines; reacts to
-     cursor and to scroll (parallax + phase shift). Replaces .bg-glow.
-     (Dipindah ke src/input.css 10 Des 2026 — sebelumnya cuma ada di
-     static/tailwind.css hasil compile, jadi hilang tiap rebuild Tailwind.) */
+  /* Interactive background (aurora gradient + falling embers): fixed
+     canvas behind all content. Draws aurora blobs + embers; reacts to
+     cursor and to scroll (parallax). The wave lines that used to flow
+     here were replaced 11 Dec 2026 by the WebGL fluid sim (#bg-fluid,
+     below the aurora in paint order). (Dipindah ke src/input.css
+     10 Des 2026 — sebelumnya cuma ada di static/tailwind.css hasil
+     compile, jadi hilang tiap rebuild Tailwind.) */
   #bg-interactive {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* WebGL fluid ink (11 Dec 2026): fixed canvas above the aurora, below
+     the content (same z-index 0 — DOM order puts it on top of
+     #bg-interactive). Transparent so the aurora shows through; the ink
+     floats over it. pointer-events:none so it never blocks clicks — the
+     sim is driven from window mouse/touch listeners instead. */
+  #bg-fluid {
     position: fixed;
     inset: 0;
     width: 100%;
