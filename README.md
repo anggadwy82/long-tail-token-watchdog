@@ -154,8 +154,7 @@ labelled **PARTIAL**.
 - Team: Angga Prahara ([@anggadwy82](https://x.com/anggadwy82)),
   [Superteam Earn](https://earn.superteam.fun/t/Nitroboy27)
 - Submission: Long Tail hackathon, 15 Dec 2026 23:59 UTC
-- Demo video: _TODO — max 3 min, Jupiter Lend v2.5 branded-spot style
-  (5-act structure) + the combined 14-tools flow_
+- Demo video: https://youtu.be/z5vrgHpctcg
 
 ## License
 
